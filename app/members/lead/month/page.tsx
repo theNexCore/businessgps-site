@@ -131,11 +131,12 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} /></div>}
           {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn’t work: {book.audio_error}</p>}
           <p className="mb-3 text-sm text-navy/65">
-            Paste the written summary and save. ElevenLabs reads it twice, in a man’s voice ({VOICES.male.name}) and a woman’s voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
+            Upload or paste the written summary and save. ElevenLabs reads it twice, in a man’s voice ({VOICES.male.name}) and a woman’s voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
           </p>
           <ActionForm action={saveBookSummary} className="space-y-3">
             <input type="hidden" name="book" value={book.id} />
-            <TextArea label="Summary text" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
+            <Field label="Upload the summary document" hint="(PDF, Word or text; or paste below)" name="summary_doc" type="file" accept=".pdf,.docx,.txt,.md" />
+            <TextArea label="Or paste the summary text" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
             <Submit variant="navy">{book.summary_text ? "Save and remake audio" : "Save and make audio"}</Submit>
           </ActionForm>
           <details className="mt-5 text-sm">

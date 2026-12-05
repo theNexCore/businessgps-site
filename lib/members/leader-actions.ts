@@ -443,7 +443,29 @@ export async function registerBlobUpload(input: {
 export async function saveBookSummary(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireLeader();
   const id = Number(clean(form.get("book")));
-  const text = clean(form.get("summary_text"));
+  let text = clean(form.get("summary_text"));
+  // A summary document (PDF, Word or text) can be uploaded instead of pasted.
+  const doc = form.get("summary_doc");
+  if (doc instanceof File && doc.size > 0) {
+    if (doc.size > MAX_UPLOAD) return { error: "That document is over 4 MB. Paste the text instead." };
+    const buf = new Uint8Array(await doc.arrayBuffer());
+    const name = doc.name.toLowerCase();
+    try {
+      if (name.endsWith(".pdf")) {
+        const { extractText, getDocumentProxy } = await import("unpdf");
+        const { text: pages } = await extractText(await getDocumentProxy(buf), { mergePages: false });
+        text = (pages as string[]).map((p) => p.replace(/[ \t]+\n/g, "\n").trim()).join("\n\n");
+      } else if (name.endsWith(".docx")) {
+        const mammoth = await import("mammoth");
+        text = (await mammoth.extractRawText({ buffer: Buffer.from(buf) })).value;
+      } else if (name.endsWith(".txt") || name.endsWith(".md")) {
+        text = new TextDecoder().decode(buf);
+      } else return { error: "Use a PDF, Word (.docx) or text file." };
+    } catch {
+      return { error: "Couldn’t read that document. Paste the text instead." };
+    }
+    text = text.replace(/\n{3,}/g, "\n\n").trim();
+  }
   if (text.length < 200) return { error: "Paste the full summary (at least a few paragraphs)." };
   if (text.length > 40000) return { error: "That’s longer than a summary should be. Keep it under about 6,000 words." };
   const rows = await sql<{ id: number }>`
