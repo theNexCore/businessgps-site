@@ -15,7 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   }
   const headers: Record<string, string> = {
     "Content-Type": f.content_type,
-    "Content-Disposition": `${f.content_type.startsWith("audio/") ? "inline" : "attachment"}; filename="${f.filename.replace(/"/g, "")}"`,
+    "Content-Disposition": `${f.content_type.startsWith("audio/") && !new URL(req.url).searchParams.has("download") ? "inline" : "attachment"}; filename="${f.filename.replace(/"/g, "")}"`,
     "Cache-Control": "private, no-store",
     "Accept-Ranges": "bytes",
   };
