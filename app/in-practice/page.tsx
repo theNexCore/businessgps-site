@@ -5,7 +5,6 @@ import { MeetingBlocks } from "@/components/MeetingBlocks";
 import { MeetingWheel } from "@/components/MeetingWheel";
 import { PhotoTile } from "@/components/PhotoTile";
 import { MonthStructure } from "@/components/MonthStructure";
-import { GrowthLoop } from "@/components/GrowthLoop";
 import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { TOTAL_MINUTES } from "@/data/meeting";
 import { photoSets } from "@/data/photos";
@@ -133,19 +132,6 @@ export default function InPracticePage() {
         </p>
         <div className="mt-12">
           <MonthStructure />
-        </div>
-      </Band>
-
-      {/* Why "BusinessGPS": it is about you, and it is about business. */}
-      <Band tone="navy">
-        <Eyebrow tone="light">Why BusinessGPS</Eyebrow>
-        <SectionHeading tone="light" className="max-w-3xl">It&rsquo;s not just about you. It&rsquo;s about business.</SectionHeading>
-        <p className="prose-body mt-6 max-w-3xl text-lg text-white/80">
-          We call it BusinessGPS because everything in it is built to do three things: improve you, improve
-          your business results, and challenge traditional thinking. Growth in one feeds the others.
-        </p>
-        <div className="mt-12">
-          <GrowthLoop />
         </div>
       </Band>
 
