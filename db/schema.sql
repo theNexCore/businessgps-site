@@ -89,3 +89,12 @@ CREATE TABLE payments (
 );
 -- Card on file (display only; the card itself lives in Square).
 ALTER TABLE members ADD COLUMN card_brand text, ADD COLUMN card_last4 text;
+-- Materials can belong to a specific meeting (week by week).
+ALTER TABLE materials ADD COLUMN meeting_id int REFERENCES meetings(id) ON DELETE SET NULL;
+-- Who's in the spotlight at which meeting (and in which format).
+CREATE TABLE spotlights (
+  meeting_id int NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  format text, created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (meeting_id, member_id)
+);

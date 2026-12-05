@@ -134,6 +134,9 @@ export type Book = {
 
 export type MaterialRow = {
   id: number;
+  meeting_id: number | null;
+  meets_on: string | null;
+  meeting_title: string | null;
   title: string;
   filename: string;
   audience: string[];

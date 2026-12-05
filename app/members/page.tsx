@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { attendance, currentBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
+import { materialsReleased, materialsList, attendance, currentBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
+import { canSeeMaterial } from "@/lib/members/db";
 
 export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
-  const [meeting, upcoming, att, stats, feed, recentWins, book] = await Promise.all([
+  const [meeting, upcoming, att, stats, feed, recentWins, book, files] = await Promise.all([
     nextMeeting(me.chapter_id),
     upcomingMeetings(me.chapter_id, 10),
     attendance(me),
@@ -17,7 +18,9 @@ export default async function MembersHome() {
     posts(me.chapter_id, 6),
     wins(me.chapter_id, 5),
     currentBook(me.chapter_id),
+    materialsList(me.chapter_id),
   ]);
+  const weekFiles = meeting ? files.filter((f) => f.meeting_id === meeting.id && (me.role === "admin" || (canSeeMaterial(f.audience, me) && materialsReleased(f.meets_on)))) : [];
 
   const needsMembership = me.payment_status === "not set up" || me.payment_status === "past due" || me.payment_status === "cancelled";
 
@@ -40,6 +43,15 @@ export default async function MembersHome() {
                 <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">Your work before the meeting</p>
                   <p className="mt-2 whitespace-pre-line text-navy">{meeting.prep}</p>
+                </div>
+              )}
+              {weekFiles.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {weekFiles.map((f) => (
+                    <a key={f.id} href={`/members/files/${f.id}`} className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">
+                      {f.title}
+                    </a>
+                  ))}
                 </div>
               )}
             </>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
-import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
+import { addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
+import { BulkUpload } from "@/components/members/BulkUpload";
 import { PAYMENT_LABELS, PAYMENT_STATUSES } from "@/lib/members/db";
 import { Card, Field, Select, TextArea, fmtDate, inputClass, money } from "@/components/members/fields";
 
@@ -17,7 +18,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const requested = (await searchParams).chapter;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
-  const [people, att, meetings, feed, files, book, refs] = await Promise.all([
+  const [people, att, meetings, feed, files, book, refs, weekRows] = await Promise.all([
     showAll ? allMembers(true) : chapterMembers(filter, true),
     showAll ? Promise.resolve([]) : chapterAttendance(filter),
     upcomingMeetings(me.chapter_id, 10, null),
@@ -25,7 +26,14 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     materialsList(me.chapter_id),
     currentBook(me.chapter_id),
     chapterReferrals(me.chapter_id),
+    recentMeetings(me.chapter_id, 20),
   ]);
+  const [spots, lastSpots] = await Promise.all([
+    spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
+    lastSpotlights(showAll ? me.chapter_id : filter),
+  ]);
+  const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
+  const weekOptions = weekRows.filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
   const pending = people.filter((p) => p.status === "pending");
   const active = people.filter((p) => p.status === "active");
   const attBy = new Map(att.map((a) => [a.member_id, a]));
@@ -96,6 +104,15 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   <div>
                     <Link href={`/members/lead/member/${p.id}${showAll ? "" : `?chapter=${filter}`}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
                     <p className="text-sm text-navy/60">{p.email}</p>
+                    {!showAll && (
+                      <p className="mt-1 text-xs font-bold text-blue">
+                        {spotBy.get(p.id)?.next_on
+                          ? `Spotlight scheduled ${fmtDate(spotBy.get(p.id)!.next_on!)}`
+                          : spotBy.get(p.id)?.last_on
+                            ? `Last spotlight ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", day: "numeric", year: "numeric" })}`
+                            : "No spotlight yet"}
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-4">
                     {!showAll && <p className={`text-sm font-bold ${pct !== null && pct < 75 ? "text-redink" : "text-navy"}`}>
@@ -190,6 +207,34 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         </ul>
       </Card>
 
+      <Card eyebrow="Spotlights" title="Schedule spotlights">
+        <ActionForm action={addSpotlight} className="grid gap-4 md:grid-cols-4" resetOnSuccess>
+          <Select label="Meeting" name="meeting" defaultValue="" required>
+            <option value="" disabled>Pick a meeting</option>
+            {weekOptions.filter((m) => m.meets_on >= todayCentral()).map((m) => <option key={m.id} value={m.id}>{fmtDate(m.meets_on)} · {m.title}</option>)}
+          </Select>
+          <Select label="Member" name="member" defaultValue="" required>
+            <option value="" disabled>Pick a member</option>
+            {active.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </Select>
+          <Select label="Format" name="format" defaultValue="">
+            <option value="">Not chosen yet</option>
+            {SPOTLIGHT_FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
+          </Select>
+          <div className="flex items-end"><Submit variant="navy">Add spotlight</Submit></div>
+        </ActionForm>
+        <ul className="mt-5 divide-y divide-faint border-t border-faint text-sm">
+          {spots.map((s) => (
+            <li key={`${s.meeting_id}-${s.member_id}`} className="flex items-center justify-between gap-3 py-2.5">
+              <span><span className="font-bold">{fmtDate(s.meets_on)}</span> · {s.name}{s.format ? <span className="text-navy/60"> · {s.format}</span> : null}</span>
+              <form action={removeSpotlight}><input type="hidden" name="meeting" value={s.meeting_id} /><input type="hidden" name="member" value={s.member_id} />
+                <button className="text-xs font-bold text-redink hover:underline">Remove</button></form>
+            </li>
+          ))}
+          {!spots.length && <li className="py-2.5 text-navy/60">No upcoming spotlights scheduled.</li>}
+        </ul>
+      </Card>
+
       <Card eyebrow={`${refs.length} referrals · ${money(refs.filter((r) => r.status === "won").reduce((s, r) => s + (r.value_cents ?? 0), 0))} closed`} title="Chapter referrals">
         {refs.length ? (
           <ul className="divide-y divide-faint">
@@ -278,10 +323,21 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         </ActionForm>
       </Card>
 
-      <Card eyebrow="Materials" title="Upload a file">
+      <Card eyebrow="Materials" title="Upload a month at once">
+        <BulkUpload />
+        <p className="mt-3 text-xs text-navy/55">
+          Names decide where files go: a date like 2027-01-07 puts it on that week; “Facilitator”, “Cheat sheet” or “Huddle” makes it leaders-only; anything else goes to every member. Weekly files unlock for leaders and members on the 20th of the month before.
+        </p>
+      </Card>
+
+      <Card eyebrow="Materials" title="Upload a single file">
         <ActionForm action={uploadMaterial} className="grid gap-4 md:grid-cols-2" resetOnSuccess>
           <Field label="File" hint="(PDF or audio, up to 4 MB)" name="file" type="file" accept=".pdf,.mp3,.m4a,.docx,.pptx" required />
           <Field label="Title" name="title" required />
+          <Select label="For which week?" name="meeting" defaultValue="">
+            <option value="">Not tied to a week (monthly or reference)</option>
+            {weekOptions.map((m) => <option key={m.id} value={m.id}>{fmtDate(m.meets_on)} · {m.title}</option>)}
+          </Select>
           <Field label="Month" hint="(optional)" name="month" placeholder="January 2027" />
           <Field label="Note" hint="(optional)" name="note" />
           <fieldset className="md:col-span-2">
@@ -298,7 +354,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         <ul className="mt-6 divide-y divide-faint border-t border-faint text-sm">
           {files.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-              <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {f.audience.join(", ")}{!f.chapter_id ? " · all chapters" : ""}</span></span>
+              <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {f.meets_on ? `${fmtDate(f.meets_on)} · ` : ""}{f.audience.join(", ")}{!f.chapter_id ? " · all chapters" : ""}</span></span>
               {(admin || f.chapter_id) && <form action={deleteMaterial}><input type="hidden" name="id" value={f.id} /><button className="text-xs font-bold text-redink hover:underline">Delete</button></form>}
             </li>
           ))}

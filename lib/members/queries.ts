@@ -102,8 +102,10 @@ export function wins(chapterId: string, limit = 20) {
 
 export function materialsList(chapterId: string) {
   return sql<MaterialRow>`
-    SELECT id, title, filename, audience, chapter_id, month, note, size_bytes, uploaded_at FROM materials
-    WHERE chapter_id = ${chapterId} OR chapter_id IS NULL ORDER BY uploaded_at DESC`;
+    SELECT m.id, m.title, m.filename, m.audience, m.chapter_id, m.month, m.note, m.size_bytes, m.uploaded_at,
+           m.meeting_id, mt.meets_on, mt.title AS meeting_title
+    FROM materials m LEFT JOIN meetings mt ON mt.id = m.meeting_id
+    WHERE m.chapter_id = ${chapterId} OR m.chapter_id IS NULL ORDER BY m.uploaded_at DESC`;
 }
 
 /** The chapter's current book: its own pick if it has one, else the all-chapters pick. */
@@ -157,6 +159,36 @@ export function chapterReferrals(chapterId: string, limit = 50) {
     WHERE EXISTS (SELECT 1 FROM member_chapters mc WHERE mc.member_id = r.from_member AND mc.chapter_id = ${chapterId})
       AND EXISTS (SELECT 1 FROM member_chapters mc WHERE mc.member_id = r.to_member AND mc.chapter_id = ${chapterId})
     ORDER BY r.created_at DESC LIMIT ${limit}`;
+}
+
+/**
+ * Weekly materials unlock on the 20th of the month before their meeting
+ * (January's leader guides and handouts appear on December 20). Admins see everything.
+ */
+export function materialsReleased(meetsOn: string | null, today = todayCentral()): boolean {
+  if (!meetsOn) return true;
+  const [y, m] = meetsOn.split("-").map(Number);
+  const release = new Date(Date.UTC(y, m - 2, 20)).toISOString().slice(0, 10);
+  return today >= release;
+}
+
+/** Spotlights for this chapter's meetings in a date range. */
+export function spotlightsBetween(chapterId: string, from: string, to: string) {
+  return sql<{ meeting_id: number; meets_on: string; member_id: number; name: string; business: string | null; format: string | null }>`
+    SELECT s.meeting_id, mt.meets_on, s.member_id, m.name, m.business, s.format
+    FROM spotlights s JOIN meetings mt ON mt.id = s.meeting_id JOIN members m ON m.id = s.member_id
+    WHERE mt.chapter_id = ${chapterId} AND mt.meets_on BETWEEN ${from}::date AND ${to}::date
+    ORDER BY mt.meets_on, m.name`;
+}
+
+/** Each member's most recent spotlight date in this chapter (past or scheduled). */
+export function lastSpotlights(chapterId: string) {
+  return sql<{ member_id: number; last_on: string | null; next_on: string | null }>`
+    SELECT s.member_id,
+           max(mt.meets_on) FILTER (WHERE mt.meets_on <= ${todayCentral()}) AS last_on,
+           min(mt.meets_on) FILTER (WHERE mt.meets_on > ${todayCentral()}) AS next_on
+    FROM spotlights s JOIN meetings mt ON mt.id = s.meeting_id
+    WHERE mt.chapter_id = ${chapterId} GROUP BY s.member_id`;
 }
 
 export function membershipsFor(ids: number[]) {

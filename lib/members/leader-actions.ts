@@ -5,6 +5,8 @@ import { sql, PAYMENT_STATUSES, type PaymentStatus } from "./db";
 import { requireAdmin, requireLeader } from "./dal";
 import { seatNames } from "./seats";
 import { chapters } from "@/data/chapters";
+import { guessFromFilename } from "./smart-upload";
+import { todayCentral } from "./queries";
 import type { FormState } from "./auth-actions";
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -173,6 +175,28 @@ export async function removeGuestVisit(form: FormData) {
   done();
 }
 
+export async function addSpotlight(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const meetingId = Number(clean(form.get("meeting")));
+  const memberId = Number(clean(form.get("member")));
+  if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return { error: "Pick the meeting." };
+  if (!memberId) return { error: "Pick the member." };
+  const format = clean(form.get("format"));
+  await sql`
+    INSERT INTO spotlights (meeting_id, member_id, format) VALUES (${meetingId}, ${memberId}, ${orNull(format)})
+    ON CONFLICT (meeting_id, member_id) DO UPDATE SET format = EXCLUDED.format`;
+  done();
+  return { ok: "Spotlight scheduled." };
+}
+
+export async function removeSpotlight(form: FormData) {
+  const me = await requireLeader();
+  const meetingId = Number(clean(form.get("meeting")));
+  if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return;
+  await sql`DELETE FROM spotlights WHERE meeting_id = ${meetingId} AND member_id = ${Number(clean(form.get("member")))}`;
+  done();
+}
+
 /* ---------- Posts: announcements, events, giveback, news ---------- */
 
 export async function savePost(_: FormState, form: FormData): Promise<FormState> {
@@ -236,13 +260,39 @@ export async function uploadMaterial(_: FormState, form: FormData): Promise<Form
   const audience = form.getAll("audience").map(String).filter((a) => a === "all" || a === "leaders" || seatNames.includes(a));
   if (!audience.length) return { error: "Pick who should see it." };
   const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  const meetingId = Number(clean(form.get("meeting"))) || null;
+  if (meetingId && !(await meetingInMyChapter(meetingId, me.chapter_id))) return { error: "Pick a meeting in this chapter." };
   const buf = Buffer.from(await file.arrayBuffer());
   await sql`
-    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, note, size_bytes, content, uploaded_by)
-    VALUES (${title}, ${file.name}, ${file.type || "application/octet-stream"}, ${audience}, ${scope},
-            ${orNull(clean(form.get("month")))}, ${orNull(clean(form.get("note")))}, ${buf.length}, ${buf}, ${me.id})`;
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, note, size_bytes, content, uploaded_by, meeting_id)
+    VALUES (${title}, ${file.name}, ${file.type || "application/octet-stream"}, ${audience}, ${meetingId ? me.chapter_id : scope},
+            ${orNull(clean(form.get("month")))}, ${orNull(clean(form.get("note")))}, ${buf.length}, ${buf}, ${me.id}, ${meetingId})`;
   done();
   return { ok: "Uploaded." };
+}
+
+/** One file from the bulk uploader: placed by its file name (see smart-upload.ts). */
+export async function uploadSmart(form: FormData): Promise<{ ok?: string; error?: string }> {
+  const me = await requireLeader();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Empty file." };
+  if (file.size > MAX_UPLOAD) return { error: "Over 4 MB. Compress it and try again." };
+  const g = guessFromFilename(file.name, todayCentral());
+  let meetingId: number | null = null;
+  let label = g.month ?? "no week";
+  if (g.date) {
+    const m = await sql<{ id: number; title: string }>`SELECT id, title FROM meetings WHERE chapter_id = ${me.chapter_id} AND meets_on = ${g.date}`;
+    if (!m[0]) return { error: `No meeting on ${g.date} in this chapter. Add the meeting first.` };
+    meetingId = m[0].id;
+    label = `${g.date} · ${m[0].title}`;
+  }
+  const buf = Buffer.from(await file.arrayBuffer());
+  await sql`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, size_bytes, content, uploaded_by, meeting_id)
+    VALUES (${g.title}, ${file.name}, ${file.type || "application/octet-stream"}, ${g.audience}, ${me.chapter_id},
+            ${g.month}, ${buf.length}, ${buf}, ${me.id}, ${meetingId})`;
+  done();
+  return { ok: `${label} · ${g.audience[0] === "all" ? "every member" : "leaders only"}` };
 }
 
 export async function deleteMaterial(form: FormData) {

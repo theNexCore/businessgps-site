@@ -19,5 +19,7 @@ export const ORG_LEADERSHIP = { name: "BusinessGPS Leadership", does: "Leads Bus
 export type SeatName = (typeof SEATS)[number]["name"];
 export const seatNames = SEATS.map((s) => s.name) as string[];
 
+export const SPOTLIGHT_FORMATS = ["The Presentation", "What I’m Working On", "The Struggle", "The Interview"] as const;
+
 /** A guest who reaches this many visits is flagged for a membership conversation. */
 export const GUEST_VISIT_LIMIT = 3;

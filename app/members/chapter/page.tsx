@@ -1,5 +1,6 @@
 import { requireMember } from "@/lib/members/dal";
-import { chapterMembers } from "@/lib/members/queries";
+import { chapterMembers, lastSpotlights, spotlightsBetween, todayCentral } from "@/lib/members/queries";
+import { fmtDate } from "@/components/members/fields";
 import { ORG_LEADERSHIP, SEATS } from "@/lib/members/seats";
 import { Card } from "@/components/members/fields";
 
@@ -8,6 +9,11 @@ export const metadata = { title: "My Chapter" };
 export default async function ChapterPage() {
   const me = await requireMember();
   const people = await chapterMembers(me.chapter_id);
+  const [ty, tm] = todayCentral().split("-").map(Number);
+  const monthStart = `${ty}-${String(tm).padStart(2, "0")}-01`;
+  const monthEnd = new Date(Date.UTC(ty, tm, 0)).toISOString().slice(0, 10);
+  const [monthSpots, lastSpots] = await Promise.all([spotlightsBetween(me.chapter_id, monthStart, monthEnd), lastSpotlights(me.chapter_id)]);
+  const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const orgLeaders = people.filter((p) => p.role !== "member");
   const bySeat = new Map(people.filter((p) => p.seat).map((p) => [p.seat as string, p]));
 
@@ -18,6 +24,21 @@ export default async function ChapterPage() {
           <p className="text-navy/70">{ORG_LEADERSHIP.does}</p>
         </Card>
       )}
+
+      <Card eyebrow="Spotlights" title="This month’s spotlights">
+        {monthSpots.length ? (
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {monthSpots.map((s) => (
+              <li key={`${s.meeting_id}-${s.member_id}`} className="rounded-2xl bg-wash p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue">{fmtDate(s.meets_on)}</p>
+                <p className="mt-1 text-lg font-bold">{s.name}</p>
+                {s.business && <p className="text-sm text-navy/70">{s.business}</p>}
+                {s.format && <p className="mt-1 text-xs font-semibold text-navy/60">{s.format}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-navy/60">No spotlights scheduled this month yet.</p>}
+      </Card>
 
       <Card eyebrow="Leadership" title="The eight seats">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -40,6 +61,9 @@ export default async function ChapterPage() {
             <li key={p.id} className="rounded-2xl border border-faint p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-lg font-bold">{p.name}</p>
+                <span className="text-xs font-bold text-blue">
+                  {spotBy.get(p.id)?.next_on ? `Spotlight ${fmtDate(spotBy.get(p.id)!.next_on!)}` : spotBy.get(p.id)?.last_on ? `Last spotlight ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", year: "numeric" })}` : "No spotlight yet"}
+                </span>
                 {p.seat && <span className="rounded-full bg-navy px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{p.seat}</span>}
               </div>
               {(p.business || p.industry) && (
