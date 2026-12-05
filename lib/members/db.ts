@@ -37,6 +37,14 @@ export async function sqlRaw<T = Record<string, unknown>>(text: string, values: 
 
 export type PaymentStatus = "not set up" | "current" | "past due" | "cancelled" | "comped";
 export const PAYMENT_STATUSES: PaymentStatus[] = ["not set up", "current", "past due", "cancelled", "comped"];
+/** What people see for each membership payment status. */
+export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
+  "not set up": "Not set up",
+  current: "Active",
+  "past due": "Past due",
+  cancelled: "Cancelled",
+  comped: "Comped",
+};
 
 export type Role = "member" | "leader" | "admin";
 export type Status = "pending" | "active" | "inactive";
