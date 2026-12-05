@@ -67,7 +67,7 @@ CREATE TABLE member_chapters (
   joined_on date NOT NULL DEFAULT CURRENT_DATE,
   PRIMARY KEY (member_id, chapter_id)
 );
-CREATE UNIQUE INDEX member_chapters_one_per_seat ON member_chapters (chapter_id, seat) WHERE seat IS NOT NULL AND seat <> 'BusinessGPS Leadership';
+CREATE UNIQUE INDEX member_chapters_one_per_seat ON member_chapters (chapter_id, seat) WHERE seat IS NOT NULL;
 -- This month's book: shown on every member's home page.
 CREATE TABLE books (
   id serial PRIMARY KEY, chapter_id text, month text NOT NULL, title text NOT NULL, author text,

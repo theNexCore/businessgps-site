@@ -75,7 +75,7 @@ export default async function LeadPage() {
                         <form action={setRole} className="flex gap-2">
                           <input type="hidden" name="id" value={p.id} />
                           <select name="role" defaultValue={p.role} aria-label={`Access for ${p.name}`} className={small}>
-                            <option value="member">Member</option><option value="leader">Leader</option><option value="admin">Admin</option>
+                            <option value="member">Member</option><option value="leader">BusinessGPS Leadership</option><option value="admin">Admin (BusinessGPS Leadership)</option>
                           </select>
                           <button className="rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white">Set</button>
                         </form>
