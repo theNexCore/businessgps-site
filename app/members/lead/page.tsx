@@ -1,9 +1,10 @@
 import { requireLeader } from "@/lib/members/dal";
 import { allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
+import { PAYMENT_STATUSES } from "@/lib/members/db";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
 
 export const metadata = { title: "Leadership" };
@@ -125,6 +126,20 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                           <option value="member">Member</option>
                           <option value="leader">BusinessGPS Leadership</option>
                           <option value="admin">Admin</option>
+                        </select>
+                      </label>
+                      <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
+                    </form>
+                  )}
+
+                  {admin && (
+                    <form action={setPaymentStatus} className="flex items-end gap-2">
+                      <input type="hidden" name="id" value={p.id} />
+                      <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                        Dues{p.paid_through ? <span className="ml-1 normal-case tracking-normal">· paid through {fmtDate(p.paid_through)}</span> : null}
+                        <select name="payment_status" defaultValue={p.payment_status} className={`${small} mt-1 w-full normal-case tracking-normal ${
+                          p.payment_status === "past due" ? "font-bold text-redink" : p.payment_status === "current" ? "font-bold text-tealink" : ""}`}>
+                          {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
                         </select>
                       </label>
                       <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>

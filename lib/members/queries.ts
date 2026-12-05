@@ -111,7 +111,7 @@ export async function currentBook(chapterId: string): Promise<Book | null> {
 export function allMembers(includePending = false) {
   return sqlRaw<Member>(
     `SELECT m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral,
-            m.chapter_id, NULL AS seat, m.role, m.status, m.must_change_password, m.created_at::date::text AS joined_on,
+            m.chapter_id, NULL AS seat, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, m.created_at::date::text AS joined_on,
             '[]'::json AS chapters
      FROM members m WHERE m.status = 'active' OR ($1 AND m.status = 'pending') ORDER BY m.name`,
     [includePending],

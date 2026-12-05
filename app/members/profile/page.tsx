@@ -2,7 +2,7 @@ import { requireMember } from "@/lib/members/dal";
 import { updateProfile } from "@/lib/members/actions";
 import { changePassword } from "@/lib/members/auth-actions";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
-import { Card, Field, TextArea } from "@/components/members/fields";
+import { Card, Field, TextArea, fmtDate } from "@/components/members/fields";
 
 export const metadata = { title: "Profile" };
 
@@ -33,7 +33,11 @@ export default async function ProfilePage() {
           </ActionForm>
         </Card>
         <Card eyebrow="Membership" title="Billing">
-          <p className="text-navy/70">Online dues, automatic monthly billing and payment-method changes are coming soon. Until then, talk to your Chapter Lead.</p>
+          <p className="text-lg font-bold capitalize">
+            {me.payment_status === "not set up" ? "Not set up yet" : me.payment_status}
+          </p>
+          {me.paid_through && <p className="text-sm text-navy/70">Paid through {fmtDate(me.paid_through, { month: "long", day: "numeric", year: "numeric" })}</p>}
+          <p className="mt-3 text-sm text-navy/70">Updating your card online is coming soon. Until then, talk to your Chapter Lead.</p>
           <p className="mt-3 text-sm text-navy/55">Signed in as {me.email}</p>
         </Card>
       </div>

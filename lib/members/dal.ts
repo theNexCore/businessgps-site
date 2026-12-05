@@ -16,7 +16,7 @@ export const currentMember = cache(async (): Promise<Member | null> => {
   const session = decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!session) return null;
   const rows = await sql<Omit<Member, "chapters" | "seat" | "joined_on">>`
-    SELECT id, email, name, business, industry, phone, website, bio, ideal_referral, chapter_id, role, status, must_change_password
+    SELECT id, email, name, business, industry, phone, website, bio, ideal_referral, chapter_id, role, status, must_change_password, payment_status, paid_through
     FROM members WHERE id = ${session.id} AND status = 'active'`;
   const base = rows[0];
   if (!base) return null;

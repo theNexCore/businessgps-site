@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sql } from "./db";
+import { sql, PAYMENT_STATUSES, type PaymentStatus } from "./db";
 import { requireAdmin, requireLeader } from "./dal";
 import { seatNames } from "./seats";
 import { chapters } from "@/data/chapters";
@@ -63,6 +63,15 @@ export async function setSeat(form: FormData) {
   // One person per seat per chapter, so clear whoever held it first.
   if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${chapter} AND seat = ${seat} AND member_id <> ${id}`;
   await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${chapter}`;
+  done();
+}
+
+export async function setPaymentStatus(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const status = clean(form.get("payment_status"));
+  if (!PAYMENT_STATUSES.includes(status as PaymentStatus)) return;
+  await sql`UPDATE members SET payment_status = ${status} WHERE id = ${id}`;
   done();
 }
 

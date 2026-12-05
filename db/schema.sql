@@ -75,3 +75,8 @@ CREATE TABLE books (
   summary_material_id int REFERENCES materials(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Dues (kept in sync from Square by /api/square/webhook).
+ALTER TABLE members
+  ADD COLUMN square_customer_id text UNIQUE, ADD COLUMN square_subscription_id text,
+  ADD COLUMN payment_status text NOT NULL DEFAULT 'not set up' CHECK (payment_status IN ('not set up','current','past due','cancelled','comped')),
+  ADD COLUMN paid_through date, ADD COLUMN last_payment_at timestamptz, ADD COLUMN last_payment_cents int;

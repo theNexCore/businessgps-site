@@ -35,6 +35,9 @@ export async function sqlRaw<T = Record<string, unknown>>(text: string, values: 
   return (await pool().query(text, values)).rows as T[];
 }
 
+export type PaymentStatus = "not set up" | "current" | "past due" | "cancelled" | "comped";
+export const PAYMENT_STATUSES: PaymentStatus[] = ["not set up", "current", "past due", "cancelled", "comped"];
+
 export type Role = "member" | "leader" | "admin";
 export type Status = "pending" | "active" | "inactive";
 
@@ -53,6 +56,8 @@ export type Member = {
   role: Role;
   status: Status;
   must_change_password: boolean;
+  payment_status: PaymentStatus;
+  paid_through: string | null;
   /** Active chapter's join date (from member_chapters). */
   joined_on: string;
   /** Every chapter this member belongs to, with their seat there. */
@@ -64,7 +69,7 @@ export type Member = {
  * chapter_id, seat and joined_on come from the membership, not the member row.
  */
 export const MEMBER_COLUMNS =
-  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, mc.joined_on";
+  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, mc.joined_on";
 
 export type Meeting = {
   id: number;
