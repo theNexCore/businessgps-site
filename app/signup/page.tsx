@@ -15,7 +15,7 @@ export default function SignupPage() {
         <p className="text-eyebrow font-bold uppercase tracking-[0.2em] text-blue">Members</p>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-navy">Create your account</h1>
         <p className="mt-3 text-navy/70">
-          For BusinessGPS members. A chapter leader approves new accounts, then you sign in with the password you set here.
+          For BusinessGPS members. Create your login, then start your membership right on your Profile page.
         </p>
         <ActionForm action={signup} className="mt-8 space-y-4" resetOnSuccess>
           <div className="grid gap-4 sm:grid-cols-2">

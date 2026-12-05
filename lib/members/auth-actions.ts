@@ -56,27 +56,35 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   const existing = await sql<{ id: number; password_hash: string | null; status: string }>`
     SELECT id, password_hash, status FROM members WHERE lower(email) = ${email}`;
   if (existing[0]?.password_hash) return { error: "There’s already an account with that email. Try signing in." };
+  const chapterName = chapters.find((c) => c.id === chapter)?.name ?? chapter;
+  // Every sign-up is announced the same way the site's other forms are: Formspree → email → CRM.
+  const crm = {
+    source: "member-sign-up",
+    _subject: `New BusinessGPS member: ${name}`,
+    name,
+    email,
+    mobile: phone,
+    business,
+    chapter: chapterName,
+  };
   if (existing[0]) {
     // A leader already put them on the roster: this sign-up claims that account.
     await sql`
       UPDATE members SET password_hash = ${await hashPassword(password)}, name = ${name}, phone = ${phone},
-        business = COALESCE(${business || null}, business)
+        business = COALESCE(${business || null}, business), status = 'active'
       WHERE id = ${existing[0].id}`;
     await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${chapter}) ON CONFLICT DO NOTHING`;
-    if (existing[0].status === "active") {
-      return { ok: "You’re all set. Your chapter already added you, so you can sign in now with this email and password." };
-    }
-    return { ok: "You’re signed up. A chapter leader will approve your account, then sign in with this email and password." };
+    return { ok: "You’re all set. Sign in now with this email and password.", crm };
   }
 
   await sql`
     WITH m AS (
       INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
-      VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'pending')
+      VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'active')
       RETURNING id, chapter_id
     )
     INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
-  return { ok: "You’re signed up. A chapter leader will approve your account, usually at the next meeting. Then sign in with this email and password." };
+  return { ok: "You’re in. Sign in now with this email and password, then start your membership on your Profile page.", crm };
 }
 
 /** Switch which of your chapters the back office shows. */

@@ -5,7 +5,7 @@ import { sql } from "./db";
 import { requireMember } from "./dal";
 import { ensureCustomer, saveCard, setSubscriptionCard, squareLocationId, squarePlan, startSubscription } from "./square";
 
-export type BillingResult = { ok?: string; error?: string };
+export type BillingResult = { ok?: string; error?: string; crm?: Record<string, string> };
 
 type BillingRow = { square_customer_id: string | null; square_subscription_id: string | null; payment_status: string; paid_through: string | null };
 
@@ -42,6 +42,15 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
       WHERE id = ${me.id}`;
     revalidatePath("/members", "layout");
     return {
+      crm: {
+        source: "membership-started",
+        _subject: `New paid BusinessGPS membership: ${me.name}`,
+        name: me.name,
+        email: me.email,
+        mobile: me.phone ?? "",
+        business: me.business ?? "",
+        billing_starts: startDate ?? "today",
+      },
       ok: startDate
         ? `You’re set. Your card will be charged monthly starting ${startDate}, when your current month runs out.`
         : "You’re in. Your membership is active and renews monthly on this card.",

