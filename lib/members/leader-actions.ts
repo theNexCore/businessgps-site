@@ -8,6 +8,7 @@ import { chapters } from "@/data/chapters";
 import { guessFromFilename } from "./smart-upload";
 import { squareLocationId, squarePlan, startSubscription } from "./square";
 import { bookMonthKey, monthLabel, todayCentral } from "./queries";
+import { routeNotice, sendEmail } from "./notify";
 import type { FormState } from "./auth-actions";
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -50,13 +51,23 @@ export async function setMemberStatus(form: FormData) {
   const status = clean(form.get("status"));
   if (!["active", "inactive", "pending", "denied"].includes(status)) return;
   const denied = status === "denied";
-  await sql`
+  const before = (await sql<{ status: string; name: string; email: string }>`SELECT status, name, email FROM members WHERE id = ${id}`)[0];
+  const rows = await sql<{ id: number }>`
     UPDATE members SET status = ${status},
       denied_reason = CASE WHEN ${denied} THEN ${orNull(clean(form.get("reason")))} ELSE NULL END,
       denied_by = CASE WHEN ${denied} THEN ${me.id}::int ELSE NULL END,
       denied_at = CASE WHEN ${denied} THEN now() ELSE NULL END
     WHERE id = ${id}
-      AND (${me.role === "admin"} OR EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}))`;
+      AND (${me.role === "admin"} OR EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}))
+    RETURNING id`;
+  // Approved: tell them they can sign in.
+  if (rows.length && before?.status === "pending" && status === "active") {
+    await sendEmail({
+      to: before.email,
+      subject: "You’re approved for BusinessGPS",
+      text: `Hi ${before.name.split(" ")[0]},\n\nYour BusinessGPS account is approved. Sign in here:\nhttps://www.ourbizgps.com/login\n\nSee you at the next meeting.\nBusinessGPS`,
+    });
+  }
   done();
 }
 
@@ -237,7 +248,7 @@ export async function registerGuest(_: FormState, form: FormData): Promise<FormS
   }
   await sql`INSERT INTO guest_visits (guest_id, meeting_id) VALUES (${guestId}, ${meetingId}) ON CONFLICT DO NOTHING`;
   done();
-  return { ok: "Guest checked in.", crm };
+  return { ok: "Guest checked in.", crm: await routeNotice(crm) };
 }
 
 export async function removeGuestVisit(form: FormData) {

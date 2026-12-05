@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "./db";
 import { requireMember } from "./dal";
+import { sendEmail } from "./notify";
 import type { FormState } from "./auth-actions";
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -63,6 +64,15 @@ export async function logReferral(_: FormState, form: FormData): Promise<FormSta
   await sql`
     INSERT INTO referrals (from_member, to_member, contact_name, contact_info, notes, value_cents)
     VALUES (${from}, ${to}, ${contact}, ${orNull(clean(form.get("contact_info")))}, ${orNull(notes)}, ${cents})`;
+  if (direction !== "got") {
+    const [to_] = await sql<{ name: string; email: string }>`SELECT name, email FROM members WHERE id = ${to}`;
+    if (to_) await sendEmail({
+      to: to_.email,
+      replyTo: me.email,
+      subject: `${me.name} sent you a referral`,
+      text: `Hi ${to_.name.split(" ")[0]},\n\n${me.name} sent you a referral through BusinessGPS.\n\nWho: ${contact}${clean(form.get("contact_info")) ? `\nHow to reach them: ${clean(form.get("contact_info"))}` : ""}${notes ? `\nWhat they need: ${notes}` : ""}\n\nSee it and update its status:\nhttps://www.ourbizgps.com/members/referrals?tab=got\n\nReply to this email to reach ${me.name.split(" ")[0]}.`,
+    });
+  }
   revalidatePath("/members", "layout");
   return { ok: direction === "got" ? "Referral logged. Thank them at the next meeting." : "Referral sent. They’ll see it in their back office." };
 }

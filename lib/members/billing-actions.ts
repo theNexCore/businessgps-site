@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { routeNotice } from "./notify";
 import { sql } from "./db";
 import { requireMember } from "./dal";
 import { chapterLaunched } from "./queries";
@@ -51,7 +52,7 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
       revalidatePath("/members", "layout");
       return {
         ok: "You’re in. Today’s payment covers your chapter’s launch month; monthly billing starts the month after launch.",
-        crm: { source: "membership-reserved", _subject: `BusinessGPS pre-launch card saved: ${me.name}`, name: me.name, email: me.email, mobile: me.phone ?? "", business: me.business ?? "" },
+        crm: await routeNotice({ source: "membership-reserved", _subject: `BusinessGPS pre-launch card saved: ${me.name}`, name: me.name, email: me.email, mobile: me.phone ?? "", business: me.business ?? "" }),
       };
     }
 
@@ -68,7 +69,7 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
       WHERE id = ${me.id}`;
     revalidatePath("/members", "layout");
     return {
-      crm: {
+      crm: await routeNotice({
         source: "membership-started",
         _subject: `New paid BusinessGPS membership: ${me.name}`,
         name: me.name,
@@ -76,7 +77,7 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
         mobile: me.phone ?? "",
         business: me.business ?? "",
         billing_starts: startDate ?? "today",
-      },
+      }),
       ok: startDate
         ? `You’re set. Your card will be charged monthly starting ${startDate}, when your current month runs out.`
         : "You’re in. Your membership is active and renews monthly on this card.",

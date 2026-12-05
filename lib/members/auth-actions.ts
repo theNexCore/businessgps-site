@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "./password";
 import { createSession, deleteSession } from "./session";
 import { CHAPTER_COOKIE, requireMember } from "./dal";
 import { cookies } from "next/headers";
+import { routeNotice } from "./notify";
 import { chapters } from "@/data/chapters";
 
 /** crm: when set, the browser also sends these fields to the site's Formspree form, which feeds the NexCore CRM. */
@@ -76,7 +77,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
     await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${chapter}) ON CONFLICT DO NOTHING`;
     // A leader already put them on the roster, which counts as approval.
     if (existing[0].status === "active") return { ok: "You’re all set. Your chapter already added you, so sign in now with this email and password." };
-    return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm };
+    return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm: await routeNotice(crm) };
   }
 
   await sql`
@@ -86,7 +87,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       RETURNING id, chapter_id
     )
     INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
-  return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm };
+  return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm: await routeNotice(crm) };
 }
 
 /** Switch which of your chapters the back office shows. */
