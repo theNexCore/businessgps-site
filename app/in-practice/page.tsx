@@ -4,7 +4,6 @@ import { CTAPanel } from "@/components/CTAPanel";
 import { MeetingBlocks } from "@/components/MeetingBlocks";
 import { MeetingWheel } from "@/components/MeetingWheel";
 import { PhotoTile } from "@/components/PhotoTile";
-import { StatCards } from "@/components/StatCards";
 import { MonthStructure } from "@/components/MonthStructure";
 import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { TOTAL_MINUTES } from "@/data/meeting";
@@ -134,14 +133,6 @@ export default function InPracticePage() {
         <div className="mt-12">
           <MonthStructure />
         </div>
-      </Band>
-
-      {/* The chapter-mechanics row from the home page, kept well clear of the
-          summary run at the top so the two do not collide. */}
-      <Band tone="white">
-        <Eyebrow>Chapter mechanics</Eyebrow>
-        <SectionHeading className="mb-10 max-w-2xl">The shape of a chapter.</SectionHeading>
-        <StatCards />
       </Band>
 
       {/* 22 — closing statement */}
