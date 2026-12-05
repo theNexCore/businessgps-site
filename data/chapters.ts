@@ -33,7 +33,7 @@ export const chapters: Chapter[] = [
   {
     id: "nexcore-south-county",
     name: "NexCore Thursday (Morning)",
-    status: "launching",
+    status: "meeting",
     day: "Thursdays",
     time: "9:30 AM",
     locationName: "NexCore South County",
