@@ -40,7 +40,7 @@ export default async function ChapterPage() {
         ) : <p className="text-navy/60">No spotlights scheduled this month yet.</p>}
       </Card>
 
-      <Card eyebrow="Leadership" title="The eight seats">
+      <Card eyebrow="Leadership" title="Leadership seats">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SEATS.map((s) => {
             const holder = bySeat.get(s.name);
