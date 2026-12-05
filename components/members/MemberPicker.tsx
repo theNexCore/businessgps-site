@@ -73,7 +73,7 @@ export function IndustryDirectory({ members: everyone, myChapter }: { members: D
   return (
     <div>
       <div className="mb-3 flex gap-2">
-        {([[true, "My chapter"], [false, "All chapters"]] as const).map(([v, l]) => (
+        {([[true, "My chapter"], [false, "Search our entire network"]] as const).map(([v, l]) => (
           <button key={l} type="button" onClick={() => { setMine(v); setIndustry(null); }}
             className={`rounded-full px-4 py-2 text-sm font-bold ${mine === v ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
             {l}
