@@ -42,7 +42,8 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   const password = clean(form.get("password"));
   const confirm = clean(form.get("confirm"));
 
-  if (!name || !email || !chapter || !password) return { error: "Name, email, chapter and password are required." };
+  if (!name || !email || !phone || !chapter || !password) return { error: "Name, email, phone, chapter and password are required." };
+  if (phone.replace(/\D/g, "").length < 10) return { error: "Add a phone number with area code." };
   if (!emailOk(email)) return { error: "That email doesn’t look right." };
   if (!chapters.some((c) => c.id === chapter)) return { error: "Pick your chapter." };
   if (password.length < 8) return { error: "Use at least 8 characters for your password." };
@@ -53,7 +54,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
 
   await sql`
     INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
-    VALUES (${email}, ${name}, ${business || null}, ${phone || null}, ${chapter}, ${await hashPassword(password)}, 'pending')`;
+    VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'pending')`;
   return { ok: "You’re signed up. A chapter leader will approve your account, usually at the next meeting. Then sign in with this email and password." };
 }
 

@@ -21,7 +21,7 @@ export default function SignupPage() {
           <Field label="Your name" name="name" autoComplete="name" required />
           <Field label="Email" name="email" type="email" autoComplete="email" required />
           <Field label="Business" hint="(optional)" name="business" autoComplete="organization" />
-          <Field label="Phone" hint="(optional)" name="phone" type="tel" autoComplete="tel" />
+          <Field label="Phone" name="phone" type="tel" autoComplete="tel" required />
           <Select label="Your chapter" name="chapter" required defaultValue="">
             <option value="" disabled>Pick your chapter</option>
             {chapters.map((c) => (
