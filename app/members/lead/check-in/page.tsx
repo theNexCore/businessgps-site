@@ -35,6 +35,9 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
   ]);
   const present = new Map(att.map((a) => [a.member_id, a.present]));
   const hereIds = new Set(here.map((g) => g.id));
+  // Returning-guest list: anyone seen in the last 180 days.
+  const [cy, cm, cd] = today.split("-").map(Number);
+  const recentCutoff = new Date(Date.UTC(cy, cm - 1, cd - 180)).toISOString().slice(0, 10);
   const visitsBy = new Map(guests.map((g) => [g.id, g.visits]));
   const count = att.filter((a) => a.present).length;
 
@@ -81,7 +84,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
             <ActionForm action={registerGuest} className="space-y-4" resetOnSuccess>
               <input type="hidden" name="meeting" value={meeting.id} />
               <GuestFields
-                guests={guests.filter((g) => !hereIds.has(g.id)).map((g) => ({ id: g.id, name: g.name, visits: g.visits, flagged: g.visits >= GUEST_VISIT_LIMIT }))}
+                guests={guests.filter((g) => !hereIds.has(g.id) && (!g.last_visit || g.last_visit >= recentCutoff)).map((g) => ({ id: g.id, name: g.name, visits: g.visits, flagged: g.visits >= GUEST_VISIT_LIMIT }))}
                 members={people.map((p) => ({ id: p.id, name: p.name }))}
                 limit={GUEST_VISIT_LIMIT}
               />

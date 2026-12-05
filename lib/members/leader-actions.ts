@@ -150,6 +150,7 @@ export async function registerGuest(_: FormState, form: FormData): Promise<FormS
   if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return { error: "Pick the meeting." };
 
   let guestId = Number(clean(form.get("guest")));
+  let crm: Record<string, string> | undefined;
   if (!guestId) {
     const name = clean(form.get("name"));
     if (!name) return { error: "Add the guest’s name, or pick a returning guest." };
@@ -160,10 +161,24 @@ export async function registerGuest(_: FormState, form: FormData): Promise<FormS
               ${orNull(clean(form.get("business")))}, ${invitedBy}, ${orNull(clean(form.get("notes")))})
       RETURNING id`;
     guestId = rows[0].id;
+    const meeting = await sql<{ meets_on: string }>`SELECT meets_on FROM meetings WHERE id = ${meetingId}`;
+    const inviter = invitedBy ? await sql<{ name: string }>`SELECT name FROM members WHERE id = ${invitedBy}` : [];
+    crm = {
+      source: "guest-check-in",
+      _subject: "BusinessGPS guest check-in",
+      name,
+      email: clean(form.get("email")),
+      mobile: clean(form.get("phone")),
+      business: clean(form.get("business")),
+      chapter: chapters.find((c) => c.id === me.chapter_id)?.name ?? me.chapter_id,
+      visited: meeting[0]?.meets_on ?? "",
+      invited_by: inviter[0]?.name ?? "",
+      checked_in_by: me.name,
+    };
   }
   await sql`INSERT INTO guest_visits (guest_id, meeting_id) VALUES (${guestId}, ${meetingId}) ON CONFLICT DO NOTHING`;
   done();
-  return { ok: "Guest checked in." };
+  return { ok: "Guest checked in.", crm };
 }
 
 export async function removeGuestVisit(form: FormData) {

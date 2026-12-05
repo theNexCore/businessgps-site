@@ -8,7 +8,8 @@ import { CHAPTER_COOKIE, requireMember } from "./dal";
 import { cookies } from "next/headers";
 import { chapters } from "@/data/chapters";
 
-export type FormState = { error?: string; ok?: string } | undefined;
+/** crm: when set, the browser also sends these fields to the site's Formspree form, which feeds the NexCore CRM. */
+export type FormState = { error?: string; ok?: string; crm?: Record<string, string> } | undefined;
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);

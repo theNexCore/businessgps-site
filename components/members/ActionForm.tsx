@@ -22,6 +22,12 @@ export function ActionForm({
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (resetOnSuccess && state?.ok) ref.current?.reset();
+    // Same path as the public guest form: Formspree emails it, and the CRM picks it up from Gmail.
+    if (state?.crm) {
+      const body = new FormData();
+      for (const [k, v] of Object.entries(state.crm)) body.append(k, v);
+      fetch("https://formspree.io/f/maeydybz", { method: "POST", headers: { Accept: "application/json" }, body }).catch(() => {});
+    }
   }, [state, resetOnSuccess]);
   return (
     <form ref={ref} action={formAction} className={className}>
