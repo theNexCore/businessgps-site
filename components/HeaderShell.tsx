@@ -113,6 +113,16 @@ function NavRow({ pathname }: { pathname: string }) {
           </a>
         </li>
 
+        {/* Logged-in members go straight in; everyone else is sent to log in first. */}
+        <li>
+          <a
+            href="/members"
+            className="inline-flex whitespace-nowrap rounded-full border-2 border-blue px-5 py-1.5 text-[0.95rem] font-bold text-blue transition-colors hover:bg-blue/5"
+          >
+            Members
+          </a>
+        </li>
+
         {/* Apply is the last item, but stays a button — the verb implies a bar. */}
         <li>
           <Link
@@ -197,6 +207,13 @@ function MobileMenu({ pathname }: { pathname: string }) {
           >
             Apply to be a member
           </Link>
+
+          <a
+            href="/members"
+            className="mt-3 flex w-full items-center justify-center rounded-full border-2 border-blue px-6 py-3.5 text-base font-bold text-blue"
+          >
+            Members
+          </a>
 
           {/* Same page, so the pathname check above won't close the menu. */}
           <a
