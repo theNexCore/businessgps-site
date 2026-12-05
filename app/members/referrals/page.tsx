@@ -1,50 +1,86 @@
 import { requireMember } from "@/lib/members/dal";
-import { chapterMembers, referralsFor, wins } from "@/lib/members/queries";
-import { addWin, logReferral, updateReferral } from "@/lib/members/actions";
+import { allMembers, openNeeds, referralsFor, wins } from "@/lib/members/queries";
+import Link from "next/link";
+import { chapters } from "@/data/chapters";
+import { IndustryDirectory, MemberPicker, type DirectoryMember } from "@/components/members/MemberPicker";
+import { addWin, closeNeed, logReferral, postNeed, updateReferral } from "@/lib/members/actions";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
-import { Card, Field, Select, TextArea, fmtDate, inputClass, money } from "@/components/members/fields";
+import { Card, Field, TextArea, fmtDate, inputClass, money } from "@/components/members/fields";
 
 export const metadata = { title: "Referrals & Wins" };
 
 const STATUSES = ["new", "contacted", "won", "not a fit"] as const;
 
-export default async function ReferralsPage() {
+export default async function ReferralsPage({ searchParams }: { searchParams: Promise<{ to?: string; tab?: string }> }) {
   const me = await requireMember();
-  const [people, refs, chapterWins] = await Promise.all([chapterMembers(me.chapter_id), referralsFor(me.id), wins(me.chapter_id, 30)]);
-  const others = people.filter((p) => p.id !== me.id);
+  const { to, tab: requested } = await searchParams;
+  const tab = requested === "got" || requested === "need" ? requested : "give";
+  const [people, refs, chapterWins, needs] = await Promise.all([allMembers(), referralsFor(me.id), wins(me.chapter_id, 30), openNeeds()]);
+  const chapterName = (id: string) => (chapters.find((c) => c.id === id)?.name ?? "").replace(/^NexCore /, "");
+  // Referrals go to any BusinessGPS member, in any chapter.
+  const others: DirectoryMember[] = people.filter((p) => p.id !== me.id).map((p) => ({
+    id: p.id, name: p.name, business: p.business, industry: p.industry, chapter: chapterName(p.chapter_id), email: p.email, phone: p.phone,
+  }));
   const received = refs.filter((r) => r.to_member === me.id);
   const given = refs.filter((r) => r.from_member === me.id);
 
-  const memberOptions = others.map((p) => (
-    <option key={p.id} value={p.id}>{p.name}{p.business ? ` · ${p.business}` : ""}</option>
-  ));
-
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <nav className="flex flex-wrap gap-2 lg:col-span-2" aria-label="Referrals">
+        {([["give", "Give a referral"], ["got", "Got a referral"], ["need", "Need a referral"]] as const).map(([k, l]) => (
+          <Link key={k} href={`/members/referrals?tab=${k}`}
+            className={`rounded-full px-5 py-2.5 text-sm font-bold ${tab === k ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
+            {l}{k === "need" && needs.length ? ` (${needs.length})` : ""}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "give" && (<>
+      <Card eyebrow="Find a referral" title="Who do you know that needs…" className="lg:col-span-2">
+        <IndustryDirectory members={others} />
+      </Card>
+
+      <div id="send" className="lg:col-span-2 -mb-6" />
       <Card eyebrow="Give" title="I have a referral for…">
         <ActionForm action={logReferral} className="space-y-4" resetOnSuccess>
           <input type="hidden" name="direction" value="give" />
-          <Select label="Member" name="member" required defaultValue="">
-            <option value="" disabled>Pick a BusinessGPS member</option>
-            {memberOptions}
-          </Select>
+          <MemberPicker members={others} initial={Number(to) || undefined} />
           <Field label="Who’s the referral?" name="contact_name" placeholder="Name" required />
           <Field label="How to reach them" hint="(phone or email)" name="contact_info" />
-          <TextArea label="What do they need?" name="notes" />
+          <TextArea label="What do they need?" name="notes" required />
           <Submit>Send referral</Submit>
         </ActionForm>
       </Card>
 
+      <Card eyebrow={`${given.length}`} title="Referrals you gave" className="lg:col-span-2">
+        {given.length ? (
+          <ul className="divide-y divide-faint">
+            {given.map((r) => (
+              <li key={r.id} className="flex flex-wrap justify-between gap-2 py-3">
+                <div>
+                  <p><span className="font-bold">{r.contact_name}</span> <span className="text-navy/60">to {r.to_name} · {fmtDate(r.created_at)}</span></p>
+                  {r.notes && <p className="text-sm text-navy/75">{r.notes}</p>}
+                </div>
+                <p className="text-sm font-bold capitalize text-blue">{r.status}{r.value_cents ? ` · ${money(r.value_cents)}` : ""}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-navy/60">You haven’t sent one yet.</p>
+        )}
+      </Card>
+
+      </>)}
+
+      {tab === "got" && (<>
       <Card eyebrow="Got one" title="I received a referral from…">
         <ActionForm action={logReferral} className="space-y-4" resetOnSuccess>
           <input type="hidden" name="direction" value="got" />
-          <Select label="Member" name="member" required defaultValue="">
-            <option value="" disabled>Pick a BusinessGPS member</option>
-            {memberOptions}
-          </Select>
+          <MemberPicker members={others} />
           <Field label="Who was the referral?" name="contact_name" required />
           <Field label="How to reach them" hint="(optional)" name="contact_info" />
-          <TextArea label="Notes" hint="(optional)" name="notes" />
+          <TextArea label="What was the referral for?" name="notes" placeholder="New roof estimate, payroll setup…" />
+          <Field label="Dollar amount" hint="(if you know it)" name="value" inputMode="decimal" placeholder="$2,500" />
           <Submit variant="navy">Log it</Submit>
         </ActionForm>
       </Card>
@@ -55,7 +91,7 @@ export default async function ReferralsPage() {
             {received.map((r) => (
               <li key={r.id} className="grid gap-3 py-4 md:grid-cols-[1fr_auto] md:items-center">
                 <div>
-                  <p className="font-bold">{r.contact_name} <span className="font-normal text-navy/60">from {r.from_name} · {fmtDate(r.created_at)}</span></p>
+                  <p className="font-bold">{r.contact_name} <span className="font-normal text-navy/60">from {r.from_name} · {fmtDate(r.created_at)}{r.value_cents ? ` · ${money(r.value_cents)}` : ""}</span></p>
                   {r.contact_info && <p className="text-sm text-blue">{r.contact_info}</p>}
                   {r.notes && <p className="text-sm text-navy/75">{r.notes}</p>}
                 </div>
@@ -75,20 +111,44 @@ export default async function ReferralsPage() {
         )}
       </Card>
 
-      <Card eyebrow={`${given.length}`} title="Referrals you gave" className="lg:col-span-2">
-        {given.length ? (
+      </>)}
+
+      {tab === "need" && (<>
+      <Card eyebrow="Need a referral" title="Ask the network">
+        <ActionForm action={postNeed} className="space-y-4" resetOnSuccess>
+          <Field label="What do you need?" name="need" required placeholder="A commercial roofer · An intro to a school principal" />
+          <TextArea label="Details" hint="(optional)" name="details" />
+          <Submit>Post it</Submit>
+        </ActionForm>
+        <p className="mt-3 text-xs text-navy/55">Every BusinessGPS member sees this, in every chapter. Posts drop off after 90 days.</p>
+      </Card>
+
+      <Card eyebrow={`${needs.length} open`} title="Members who need a referral">
+        {needs.length ? (
           <ul className="divide-y divide-faint">
-            {given.map((r) => (
-              <li key={r.id} className="flex flex-wrap justify-between gap-2 py-3">
-                <p><span className="font-bold">{r.contact_name}</span> <span className="text-navy/60">to {r.to_name} · {fmtDate(r.created_at)}</span></p>
-                <p className="text-sm font-bold capitalize text-blue">{r.status}{r.status === "won" && r.value_cents ? ` · ${money(r.value_cents)}` : ""}</p>
+            {needs.map((n) => (
+              <li key={n.id} className="py-3">
+                <p className="font-bold">{n.need}</p>
+                {n.details && <p className="text-sm text-navy/75">{n.details}</p>}
+                <p className="mt-1 text-sm text-navy/60">
+                  {n.name}{n.business ? ` · ${n.business}` : ""} · {fmtDate(n.created_at)}
+                </p>
+                {n.member_id === me.id ? (
+                  <form action={closeNeed} className="mt-2"><input type="hidden" name="id" value={n.id} />
+                    <button className="text-xs font-bold text-tealink hover:underline">Got it, close this</button></form>
+                ) : (
+                  <p className="mt-2 flex flex-wrap gap-3 text-sm font-bold">
+                    <a href={`mailto:${n.email}?subject=${encodeURIComponent(`Re: ${n.need}`)}`} className="text-blue hover:underline">Email {n.name.split(" ")[0]}</a>
+                    {n.phone && <a href={`tel:${n.phone}`} className="text-blue hover:underline">Call</a>}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-navy/60">You haven’t sent one yet.</p>
-        )}
+        ) : <p className="text-navy/60">Nobody’s asking right now.</p>}
       </Card>
+
+      </>)}
 
       <div id="wins" className="lg:col-span-2">
         <Card eyebrow="Wins" title="Share a win">

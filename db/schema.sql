@@ -115,3 +115,13 @@ ALTER TABLE members ADD CONSTRAINT members_payment_status_check
 ALTER TABLE members DROP CONSTRAINT members_status_check;
 ALTER TABLE members ADD CONSTRAINT members_status_check CHECK (status IN ('pending','active','inactive','denied'));
 ALTER TABLE members ADD COLUMN denied_reason text, ADD COLUMN denied_by int REFERENCES members(id) ON DELETE SET NULL, ADD COLUMN denied_at timestamptz;
+
+-- "Need a referral": a member asks the network for someone or something.
+CREATE TABLE referral_needs (
+  id serial PRIMARY KEY,
+  member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  chapter_id text NOT NULL,
+  need text NOT NULL, details text,
+  closed boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);

@@ -317,3 +317,12 @@ export function meetingsInMonth(chapterId: string, key: string) {
       AND meets_on >= ${key + "-01"}::date AND meets_on < (${key + "-01"}::date + interval '1 month')
     ORDER BY meets_on`;
 }
+
+/** Open "need a referral" posts across every chapter, newest first. */
+export function openNeeds() {
+  return sql<{ id: number; member_id: number; name: string; business: string | null; email: string; phone: string | null; chapter_id: string; need: string; details: string | null; created_at: Date }>`
+    SELECT n.id, n.member_id, m.name, m.business, m.email, m.phone, n.chapter_id, n.need, n.details, n.created_at
+    FROM referral_needs n JOIN members m ON m.id = n.member_id
+    WHERE NOT n.closed AND m.status = 'active' AND n.created_at > now() - interval '90 days'
+    ORDER BY n.created_at DESC LIMIT 100`;
+}

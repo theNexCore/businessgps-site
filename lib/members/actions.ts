@@ -50,14 +50,19 @@ export async function logReferral(_: FormState, form: FormData): Promise<FormSta
   if (!other || other === me.id) return { error: "Pick the member." };
   if (!contact) return { error: "Who is the referral? Add a name." };
 
-  const ok = await sql`SELECT 1 FROM members m JOIN member_chapters mc ON mc.member_id = m.id WHERE m.id = ${other} AND mc.chapter_id = ${me.chapter_id} AND m.status = 'active'`;
-  if (!ok.length) return { error: "That member isn’t in your chapter." };
+  const ok = await sql`SELECT 1 FROM members m WHERE m.id = ${other} AND m.status = 'active'`;
+  if (!ok.length) return { error: "Pick a member from the list." };
+
+  const notes = clean(form.get("notes"));
+  const dollars = Number(clean(form.get("value")).replace(/[$,]/g, ""));
+  const cents = Number.isFinite(dollars) && dollars > 0 ? Math.round(dollars * 100) : null;
+  if (!notes && !cents) return { error: direction === "got" ? "Add what the referral was for, or a dollar amount." : "Add what they need." };
 
   const from = direction === "got" ? other : me.id;
   const to = direction === "got" ? me.id : other;
   await sql`
-    INSERT INTO referrals (from_member, to_member, contact_name, contact_info, notes)
-    VALUES (${from}, ${to}, ${contact}, ${orNull(clean(form.get("contact_info")))}, ${orNull(clean(form.get("notes")))})`;
+    INSERT INTO referrals (from_member, to_member, contact_name, contact_info, notes, value_cents)
+    VALUES (${from}, ${to}, ${contact}, ${orNull(clean(form.get("contact_info")))}, ${orNull(notes)}, ${cents})`;
   revalidatePath("/members", "layout");
   return { ok: direction === "got" ? "Referral logged. Thank them at the next meeting." : "Referral sent. They’ll see it in their back office." };
 }
@@ -73,5 +78,24 @@ export async function updateReferral(form: FormData) {
   await sql`
     UPDATE referrals SET status = ${status}, value_cents = COALESCE(${cents}, value_cents), updated_at = now()
     WHERE id = ${id} AND to_member = ${me.id}`;
+  revalidatePath("/members", "layout");
+}
+
+/** "Need a referral": ask every BusinessGPS member for someone or something. */
+export async function postNeed(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireMember();
+  const need = clean(form.get("need"));
+  if (!need) return { error: "Tell everyone what you need." };
+  if (need.length > 200) return { error: "Keep the headline under 200 characters." };
+  await sql`INSERT INTO referral_needs (member_id, chapter_id, need, details)
+            VALUES (${me.id}, ${me.chapter_id}, ${need}, ${orNull(clean(form.get("details")).slice(0, 1000))})`;
+  revalidatePath("/members", "layout");
+  return { ok: "Posted. Every BusinessGPS member can see it now." };
+}
+
+export async function closeNeed(form: FormData) {
+  const me = await requireMember();
+  const id = Number(clean(form.get("id")));
+  await sql`UPDATE referral_needs SET closed = true WHERE id = ${id} AND member_id = ${me.id}`;
   revalidatePath("/members", "layout");
 }
