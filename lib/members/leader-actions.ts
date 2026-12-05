@@ -64,8 +64,21 @@ export async function setMemberStatus(form: FormData) {
   if (rows.length && before?.status === "pending" && status === "active") {
     await sendEmail({
       to: before.email,
-      subject: "You’re approved for BusinessGPS",
-      text: `Hi ${before.name.split(" ")[0]},\n\nYour BusinessGPS account is approved. Sign in here:\nhttps://www.ourbizgps.com/login\n\nSee you at the next meeting.\nBusinessGPS`,
+      subject: "You’re approved: welcome to BusinessGPS",
+      text: [
+        `Hi ${before.name.split(" ")[0]},`,
+        "",
+        "Your BusinessGPS membership has been approved. Here's what to do next:",
+        "",
+        "1. Sign in at https://www.ourbizgps.com/login with the email and password you signed up with.",
+        "2. Start your membership: go to Profile and add your card. Square is the only way we take membership payments.",
+        "3. Finish your profile: your business, your industry and what a great referral looks like for you. Members find you by industry.",
+        "4. Check Home before each meeting for this week's work and the book of the month.",
+        "5. Give, log and ask for referrals under Referrals & Wins.",
+        "",
+        "Questions? Reply to this email or write join@ourbizgps.com.",
+        "BusinessGPS",
+      ].join("\n"),
     });
   }
   done();
