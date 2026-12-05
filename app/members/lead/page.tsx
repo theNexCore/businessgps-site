@@ -11,11 +11,11 @@ import { Card, Field, Select, TextArea, fmtDate, inputClass, money } from "@/com
 
 export const metadata = { title: "Leadership" };
 
-export default async function LeadPage({ searchParams }: { searchParams: Promise<{ chapter?: string }> }) {
+export default async function LeadPage({ searchParams }: { searchParams: Promise<{ chapter?: string; status?: string }> }) {
   const me = await requireLeader();
   const admin = me.role === "admin";
   // Admins can filter the member list by any chapter, or see everyone. Leaders see their chapter.
-  const requested = (await searchParams).chapter;
+  const { chapter: requested, status: statusFilter } = await searchParams;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
   const [people, att, meetings, feed, files, book, refs, weekRows] = await Promise.all([
@@ -35,7 +35,9 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const weekOptions = weekRows.filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
   const pending = people.filter((p) => p.status === "pending");
-  const active = people.filter((p) => p.status === "active");
+  const allActive = people.filter((p) => p.status === "active");
+  const counts = Object.fromEntries(PAYMENT_STATUSES.map((s) => [s, allActive.filter((p) => p.payment_status === s).length]));
+  const active = statusFilter && PAYMENT_STATUSES.includes(statusFilter as never) ? allActive.filter((p) => p.payment_status === statusFilter) : allActive;
   const attBy = new Map(att.map((a) => [a.member_id, a]));
   const [memberships, totals] = admin
     ? await Promise.all([membershipsFor(active.map((p) => p.id)), paymentTotals(active.map((p) => p.id))])
@@ -78,7 +80,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       </Card>
 
       <Card
-        eyebrow={`${active.length} active · ${filterName}`}
+        eyebrow={`${allActive.length} members · ${filterName}`}
         title="Members, seats and attendance"
         action={
           admin ? (
@@ -93,6 +95,19 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           ) : undefined
         }
       >
+        {admin && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Link href={`?chapter=${filter}`} className={`rounded-full px-3 py-1.5 text-xs font-bold ${!statusFilter ? "bg-navy text-white" : "bg-wash text-navy"}`}>
+              All · {allActive.length}
+            </Link>
+            {PAYMENT_STATUSES.map((s) => (
+              <Link key={s} href={`?chapter=${filter}&status=${encodeURIComponent(s)}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold ${statusFilter === s ? "bg-navy text-white" : s === "past due" && counts[s] ? "bg-red/10 text-redink" : "bg-wash text-navy"}`}>
+                {PAYMENT_LABELS[s]} · {counts[s]}
+              </Link>
+            ))}
+          </div>
+        )}
         <ul className="divide-y divide-faint">
           {active.map((p) => {
             const a = attBy.get(p.id);
