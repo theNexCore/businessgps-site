@@ -4,7 +4,8 @@ import { attendanceFor, chapterMembers, guestsAt, guestsFor, recentMeetings, tod
 import { checkIn, registerGuest, removeGuestVisit } from "@/lib/members/leader-actions";
 import { GUEST_VISIT_LIMIT } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
-import { Card, Field, Select, fmtDate } from "@/components/members/fields";
+import { GuestFields } from "@/components/members/GuestFields";
+import { Card, fmtDate, ordinal } from "@/components/members/fields";
 
 export const metadata = { title: "Check-In" };
 
@@ -34,6 +35,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
   ]);
   const present = new Map(att.map((a) => [a.member_id, a.present]));
   const hereIds = new Set(here.map((g) => g.id));
+  const visitsBy = new Map(guests.map((g) => [g.id, g.visits]));
   const count = att.filter((a) => a.present).length;
 
   return (
@@ -78,29 +80,19 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
           <Card eyebrow="Guests" title={`Register a guest · ${here.length} today`}>
             <ActionForm action={registerGuest} className="space-y-4" resetOnSuccess>
               <input type="hidden" name="meeting" value={meeting.id} />
-              <Select label="Returning guest?" name="guest" defaultValue="">
-                <option value="">No, first visit (fill in below)</option>
-                {guests.filter((g) => !hereIds.has(g.id)).map((g) => (
-                  <option key={g.id} value={g.id}>{g.name} · {g.visits} visit{g.visits === 1 ? "" : "s"}{g.visits >= GUEST_VISIT_LIMIT ? " ⚠" : ""}</option>
-                ))}
-              </Select>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Name" name="name" />
-                <Field label="Business" name="business" />
-                <Field label="Email" name="email" type="email" />
-                <Field label="Phone" name="phone" type="tel" />
-              </div>
-              <Select label="Invited by" name="invited_by" defaultValue="">
-                <option value="">Nobody / walked in</option>
-                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </Select>
+              <GuestFields
+                guests={guests.filter((g) => !hereIds.has(g.id)).map((g) => ({ id: g.id, name: g.name, visits: g.visits, flagged: g.visits >= GUEST_VISIT_LIMIT }))}
+                members={people.map((p) => ({ id: p.id, name: p.name }))}
+                limit={GUEST_VISIT_LIMIT}
+              />
               <Submit>Check in guest</Submit>
             </ActionForm>
             {here.length > 0 && (
               <ul className="mt-5 divide-y divide-faint border-t border-faint">
                 {here.map((g) => (
                   <li key={g.id} className="flex items-center justify-between py-2.5">
-                    <span className="font-semibold">{g.name}{g.business ? <span className="font-normal text-navy/60"> · {g.business}</span> : null}</span>
+                    <span className="font-semibold">{g.name}{g.business ? <span className="font-normal text-navy/60"> · {g.business}</span> : null}
+                      <span className={`ml-2 text-xs font-bold ${(visitsBy.get(g.id) ?? 1) >= GUEST_VISIT_LIMIT ? "text-redink" : "text-blue"}`}>{ordinal(visitsBy.get(g.id) ?? 1)} meeting</span></span>
                     <form action={removeGuestVisit}>
                       <input type="hidden" name="meeting" value={meeting.id} /><input type="hidden" name="guest" value={g.id} />
                       <button className="text-sm font-bold text-redink hover:underline">Remove</button>

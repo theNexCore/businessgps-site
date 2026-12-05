@@ -63,3 +63,6 @@ export function fmtDate(d: string | Date, opts: Intl.DateTimeFormatOptions = { w
 
 export const money = (cents: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
+
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 11 → "11th". */
+export const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0]}`;
