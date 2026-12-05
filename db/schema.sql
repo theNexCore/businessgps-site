@@ -136,3 +136,9 @@ CREATE TABLE subscribers (
 ALTER TABLE materials ADD COLUMN blob_url text;
 ALTER TABLE materials ALTER COLUMN content DROP NOT NULL;
 ALTER TABLE books ADD COLUMN audio_material_id int REFERENCES materials(id) ON DELETE SET NULL;
+
+-- Book summary audio made with ElevenLabs: two versions (man's and woman's voice).
+ALTER TABLE books ADD COLUMN summary_text text;
+ALTER TABLE books ADD COLUMN audio_alt_material_id int REFERENCES materials(id) ON DELETE SET NULL;
+ALTER TABLE books ADD COLUMN audio_status text;
+ALTER TABLE books ADD COLUMN audio_error text;

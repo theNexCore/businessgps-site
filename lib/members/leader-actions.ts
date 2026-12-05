@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { sql, PAYMENT_STATUSES, type PaymentStatus } from "./db";
 import { requireAdmin, requireLeader } from "./dal";
 import { seatNames } from "./seats";
@@ -436,4 +437,23 @@ export async function registerBlobUpload(input: {
   }
   done();
   return { ok: input.bookMonth ? "Audio added to the book." : "Uploaded." };
+}
+
+/** Saves the written summary for a month's book and starts the two audio versions (man's and woman's voice). */
+export async function saveBookSummary(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const id = Number(clean(form.get("book")));
+  const text = clean(form.get("summary_text"));
+  if (text.length < 200) return { error: "Paste the full summary (at least a few paragraphs)." };
+  if (text.length > 40000) return { error: "That’s longer than a summary should be. Keep it under about 6,000 words." };
+  const rows = await sql<{ id: number }>`
+    UPDATE books SET summary_text = ${text}, audio_status = 'queued', audio_error = NULL,
+      audio_material_id = NULL, audio_alt_material_id = NULL
+    WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR (chapter_id IS NULL AND ${me.role === "admin"}))
+    RETURNING id`;
+  if (!rows.length) return { error: "Couldn’t find that book." };
+  const { generateBookAudio } = await import("./book-audio");
+  after(() => generateBookAudio(id));
+  done();
+  return { ok: "Saved. Both audio versions are being made now; refresh in a few minutes." };
 }

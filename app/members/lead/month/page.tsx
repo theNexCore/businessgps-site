@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
-import { deleteMaterial, saveBook, saveMeeting, uploadMaterial } from "@/lib/members/leader-actions";
+import { deleteMaterial, saveBook, saveBookSummary, saveMeeting, uploadMaterial } from "@/lib/members/leader-actions";
+import { BookAudio } from "@/components/members/BookAudio";
+import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
 import { BigUpload } from "@/components/members/BigUpload";
@@ -9,6 +11,8 @@ import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fie
 import type { MaterialRow } from "@/lib/members/db";
 
 export const metadata = { title: "Plan a month" };
+// Saving the summary makes the audio right after the response; give it room.
+export const maxDuration = 300;
 
 const leadersOnly = (f: MaterialRow) => !f.audience.includes("all");
 
@@ -82,7 +86,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         <ul className="divide-y divide-faint">
           <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
           <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
-          <Check ok={!!book?.audio_material_id}>Book summary audio</Check>
+          <Check ok={!!book?.audio_material_id && !!book?.audio_alt_material_id}>Book summary audio (both voices)</Check>
           <Check ok={monthFiles.some((f) => !leadersOnly(f))}>Member packet for the month (month at a glance)</Check>
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
           {held.map((x) => {
@@ -123,10 +127,21 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
       </Card>
 
       {book && (
-        <Card eyebrow="Book audio" title={book.audio_material_id ? "Summary audio is attached" : "Add the summary audio"}>
-          {book.audio_material_id && <audio controls preload="none" src={`/members/files/${book.audio_material_id}`} className="mb-4 w-full" />}
-          <p className="mb-3 text-sm text-navy/65">MP3 from ElevenLabs (or your own recording), up to 200 MB. Members hear it on their home page during {label}.{book.audio_material_id ? " Uploading again replaces it." : ""}</p>
-          <BigUpload bookMonth={key} label={book.audio_material_id ? "Replace audio" : "Upload audio"} />
+        <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
+          {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} /></div>}
+          {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn’t work: {book.audio_error}</p>}
+          <p className="mb-3 text-sm text-navy/65">
+            Paste the written summary and save. ElevenLabs reads it twice, in a man’s voice ({VOICES.male.name}) and a woman’s voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
+          </p>
+          <ActionForm action={saveBookSummary} className="space-y-3">
+            <input type="hidden" name="book" value={book.id} />
+            <TextArea label="Summary text" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
+            <Submit variant="navy">{book.summary_text ? "Save and remake audio" : "Save and make audio"}</Submit>
+          </ActionForm>
+          <details className="mt-5 text-sm">
+            <summary className="cursor-pointer font-bold text-navy">Or upload your own recording</summary>
+            <div className="mt-3"><BigUpload bookMonth={key} label="Upload audio" /></div>
+          </details>
         </Card>
       )}
 
