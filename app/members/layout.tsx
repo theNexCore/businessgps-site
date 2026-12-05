@@ -5,6 +5,7 @@ import { requireMember, isLeader } from "@/lib/members/dal";
 import { retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
+import { ReferralAlert } from "@/components/members/ReferralAlert";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
 
@@ -72,6 +73,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
           </Container>
         </div>
       )}
+      <ReferralAlert />
       <Container className="pt-8">{children}</Container>
     </div>
   );
