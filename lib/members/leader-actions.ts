@@ -75,6 +75,26 @@ export async function setPaymentStatus(form: FormData) {
   done();
 }
 
+export async function recordPayment(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const dollars = Number(clean(form.get("amount")).replace(/[$,]/g, ""));
+  if (!id || !Number.isFinite(dollars) || dollars <= 0) return { error: "Enter the amount paid." };
+  const paidOn = clean(form.get("paid_on"));
+  await sql`
+    INSERT INTO payments (member_id, amount_cents, paid_on, method, note, recorded_by)
+    VALUES (${id}, ${Math.round(dollars * 100)}, ${/^\d{4}-\d{2}-\d{2}$/.test(paidOn) ? paidOn : new Date().toISOString().slice(0, 10)},
+            ${clean(form.get("method")) || "other"}, ${orNull(clean(form.get("note")))}, ${me.id})`;
+  done();
+  return { ok: "Payment recorded." };
+}
+
+export async function deletePayment(form: FormData) {
+  await requireAdmin();
+  await sql`DELETE FROM payments WHERE id = ${Number(clean(form.get("id")))} AND square_invoice_id IS NULL`;
+  done();
+}
+
 export async function setRole(form: FormData) {
   await requireAdmin();
   const id = Number(clean(form.get("id")));

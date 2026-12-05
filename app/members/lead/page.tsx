@@ -1,11 +1,12 @@
+import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
 import { setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { PAYMENT_STATUSES } from "@/lib/members/db";
-import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
+import { Card, Field, Select, TextArea, fmtDate, inputClass, money } from "@/components/members/fields";
 
 export const metadata = { title: "Leadership" };
 
@@ -27,7 +28,10 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const pending = people.filter((p) => p.status === "pending");
   const active = people.filter((p) => p.status === "active");
   const attBy = new Map(att.map((a) => [a.member_id, a]));
-  const memberships = admin ? await membershipsFor(active.map((p) => p.id)) : [];
+  const [memberships, totals] = admin
+    ? await Promise.all([membershipsFor(active.map((p) => p.id)), paymentTotals(active.map((p) => p.id))])
+    : [[], []];
+  const paidBy = new Map(totals.map((t) => [t.member_id, t]));
   const filterName = showAll ? "All chapters" : chapters.find((c) => c.id === filter)?.name ?? filter;
   const chapterName = (id: string) => chapters.find((c) => c.id === id)?.name ?? id;
   const small = `${inputClass} mt-0 py-2 text-sm`;
@@ -89,7 +93,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
               <li key={p.id} className="py-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-lg font-bold">{p.name}</p>
+                    <Link href={`/members/lead/member/${p.id}${showAll ? "" : `?chapter=${filter}`}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
                     <p className="text-sm text-navy/60">{p.email}</p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -136,7 +140,11 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                     <form action={setPaymentStatus} className="flex items-end gap-2">
                       <input type="hidden" name="id" value={p.id} />
                       <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
-                        Dues{p.paid_through ? <span className="ml-1 normal-case tracking-normal">· paid through {fmtDate(p.paid_through)}</span> : null}
+                        Dues
+                        <span className="ml-1 normal-case tracking-normal">
+                          · {money(paidBy.get(p.id)?.total_cents ?? 0)} paid
+                          {p.paid_through ? ` · through ${fmtDate(p.paid_through)}` : paidBy.get(p.id)?.last_paid ? ` · last ${fmtDate(paidBy.get(p.id)!.last_paid!)}` : ""}
+                        </span>
                         <select name="payment_status" defaultValue={p.payment_status} className={`${small} mt-1 w-full normal-case tracking-normal ${
                           p.payment_status === "past due" ? "font-bold text-redink" : p.payment_status === "current" ? "font-bold text-tealink" : ""}`}>
                           {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}

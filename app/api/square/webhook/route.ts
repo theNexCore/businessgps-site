@@ -12,6 +12,7 @@ type Event = {
   data?: {
     object?: {
       invoice?: {
+        id?: string;
         primary_recipient?: { customer_id?: string };
         subscription_id?: string;
         payment_requests?: { computed_amount_money?: { amount?: number } }[];
@@ -45,6 +46,12 @@ export async function POST(req: Request) {
     if (memberId) {
       if (event.type === "invoice.payment_made") {
         const cents = obj?.invoice?.payment_requests?.[0]?.computed_amount_money?.amount ?? null;
+        if (cents) {
+          await sql`
+            INSERT INTO payments (member_id, amount_cents, method, square_invoice_id)
+            VALUES (${memberId}, ${cents}, 'square', ${obj?.invoice?.id ?? null})
+            ON CONFLICT (square_invoice_id) DO NOTHING`;
+        }
         await sql`
           UPDATE members SET payment_status = 'current', last_payment_at = now(), last_payment_cents = ${cents},
             square_subscription_id = COALESCE(${obj?.invoice?.subscription_id ?? null}, square_subscription_id)

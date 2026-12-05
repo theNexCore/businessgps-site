@@ -118,6 +118,30 @@ export function allMembers(includePending = false) {
   );
 }
 
+export function paymentsFor(memberId: number) {
+  return sql<{ id: number; amount_cents: number; paid_on: string; method: string; note: string | null; square_invoice_id: string | null }>`
+    SELECT id, amount_cents, paid_on, method, note, square_invoice_id FROM payments WHERE member_id = ${memberId}
+    ORDER BY paid_on DESC, id DESC`;
+}
+
+export function paymentTotals(ids: number[]) {
+  return sql<{ member_id: number; total_cents: number; last_paid: string | null }>`
+    SELECT member_id, sum(amount_cents)::int AS total_cents, max(paid_on) AS last_paid
+    FROM payments WHERE member_id = ANY(${ids}) GROUP BY member_id`;
+}
+
+/** Every meeting this member could have attended in a chapter, with what was recorded. */
+export function attendanceHistory(memberId: number, chapterId: string) {
+  return sql<{ id: number; meets_on: string; title: string; present: boolean | null; taken: boolean }>`
+    SELECT mt.id, mt.meets_on, mt.title, a.present,
+           EXISTS (SELECT 1 FROM attendance x WHERE x.meeting_id = mt.id) AS taken
+    FROM meetings mt
+    JOIN member_chapters mc ON mc.member_id = ${memberId} AND mc.chapter_id = mt.chapter_id
+    LEFT JOIN attendance a ON a.meeting_id = mt.id AND a.member_id = ${memberId}
+    WHERE mt.chapter_id = ${chapterId} AND NOT mt.cancelled AND mt.meets_on <= ${todayCentral()} AND mt.meets_on >= mc.joined_on
+    ORDER BY mt.meets_on DESC`;
+}
+
 export function membershipsFor(ids: number[]) {
   return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
     SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;
