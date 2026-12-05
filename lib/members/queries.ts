@@ -149,6 +149,16 @@ export function attendanceHistory(memberId: number, chapterId: string) {
     ORDER BY mt.meets_on DESC`;
 }
 
+/** Every referral between members of a chapter, newest first (for leaders). */
+export function chapterReferrals(chapterId: string, limit = 50) {
+  return sql<Referral>`
+    SELECT r.*, f.name AS from_name, t.name AS to_name
+    FROM referrals r JOIN members f ON f.id = r.from_member JOIN members t ON t.id = r.to_member
+    WHERE EXISTS (SELECT 1 FROM member_chapters mc WHERE mc.member_id = r.from_member AND mc.chapter_id = ${chapterId})
+      AND EXISTS (SELECT 1 FROM member_chapters mc WHERE mc.member_id = r.to_member AND mc.chapter_id = ${chapterId})
+    ORDER BY r.created_at DESC LIMIT ${limit}`;
+}
+
 export function membershipsFor(ids: number[]) {
   return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
     SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;

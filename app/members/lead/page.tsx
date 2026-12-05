@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
 import { setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
@@ -17,13 +17,14 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const requested = (await searchParams).chapter;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
-  const [people, att, meetings, feed, files, book] = await Promise.all([
+  const [people, att, meetings, feed, files, book, refs] = await Promise.all([
     showAll ? allMembers(true) : chapterMembers(filter, true),
     showAll ? Promise.resolve([]) : chapterAttendance(filter),
     upcomingMeetings(me.chapter_id, 10, null),
     posts(me.chapter_id, 30),
     materialsList(me.chapter_id),
     currentBook(me.chapter_id),
+    chapterReferrals(me.chapter_id),
   ]);
   const pending = people.filter((p) => p.status === "pending");
   const active = people.filter((p) => p.status === "active");
@@ -187,6 +188,19 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
             );
           })}
         </ul>
+      </Card>
+
+      <Card eyebrow={`${refs.length} referrals · ${money(refs.filter((r) => r.status === "won").reduce((s, r) => s + (r.value_cents ?? 0), 0))} closed`} title="Chapter referrals">
+        {refs.length ? (
+          <ul className="divide-y divide-faint">
+            {refs.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <span><span className="font-bold">{r.from_name}</span> → <span className="font-bold">{r.to_name}</span> · {r.contact_name} <span className="text-navy/55">· {fmtDate(r.created_at)}</span></span>
+                <span className={`font-bold capitalize ${r.status === "won" ? "text-tealink" : "text-navy/70"}`}>{r.status}{r.status === "won" && r.value_cents ? ` · ${money(r.value_cents)}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-navy/60">No referrals logged in this chapter yet.</p>}
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
