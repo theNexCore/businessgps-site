@@ -1,8 +1,8 @@
 import type { Book } from "@/lib/members/db";
-import { Card, fmtDate } from "./fields";
+import { Card } from "./fields";
 import { BookAudio } from "./BookAudio";
 
-export function BookCard({ book, next = false }: { book: Book; next?: boolean }) {
+export function BookCard({ book, next = false, discussed }: { book: Book; next?: boolean; discussed?: string | null }) {
   const links = [
     { href: book.kindle_url, label: "Kindle" },
     { href: book.paperback_url, label: "Order the book" },
@@ -12,9 +12,7 @@ export function BookCard({ book, next = false }: { book: Book; next?: boolean })
   return (
     <Card eyebrow={`${next ? "Next" : "This"} month’s book · ${book.month}`} title={book.title}>
       {book.author && <p className="-mt-3 font-semibold text-navy/70">by {book.author}</p>}
-      {book.discuss_on && (
-        <p className="mt-2 font-bold text-blue">We discuss it {fmtDate(book.discuss_on, { weekday: "long", month: "long", day: "numeric" })}</p>
-      )}
+      {discussed && <p className="mt-2 font-bold text-blue">We discuss it {discussed}</p>}
       {book.why && <p className="mt-2 text-navy/80">{book.why}</p>}
       {(book.audio_material_id || book.audio_alt_material_id) && (
         <BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} />

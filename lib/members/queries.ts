@@ -327,3 +327,20 @@ export function openNeeds() {
     WHERE NOT n.closed AND m.status = 'active' AND n.created_at > now() - interval '90 days'
     ORDER BY n.created_at DESC LIMIT 100`;
 }
+
+/**
+ * When this chapter discusses a book. The book's discussion date only marks the week
+ * of the month (the same in every chapter); each chapter's own meeting that week is the date.
+ */
+export async function bookDiscussion(chapterId: string, discussOn: string | null): Promise<string | null> {
+  if (!discussOn) return null;
+  const key = discussOn.slice(0, 7);
+  const week = Math.ceil(Number(discussOn.slice(8, 10)) / 7);
+  const meetings = (await meetingsInMonth(chapterId, key)).filter((m) => !m.cancelled);
+  const m = meetings[week - 1];
+  if (m) {
+    const d = new Date(`${m.meets_on}T12:00:00Z`);
+    return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  }
+  return `${monthLabel(key).split(" ")[0]}, week ${week}`;
+}

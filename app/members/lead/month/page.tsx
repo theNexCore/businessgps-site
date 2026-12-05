@@ -109,7 +109,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <input type="hidden" name="month" value={key} />
           <Field label="Title" name="title" required defaultValue={book?.title ?? ""} />
           <Field label="Author" name="author" defaultValue={book?.author ?? ""} />
-          <Field label="Discussion date" name="discuss_on" type="date" min={`${key}-01`} defaultValue={book?.discuss_on ?? ""} />
+          <Field label="Discussion week" hint="(any date that week; each chapter shows its own meeting that week)" name="discuss_on" type="date" min={`${key}-01`} defaultValue={book?.discuss_on ?? ""} />
           <Select label="Our summary" name="summary" defaultValue={book?.summary_material_id ? String(book.summary_material_id) : ""}>
             <option value="">None yet</option>
             {files.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
