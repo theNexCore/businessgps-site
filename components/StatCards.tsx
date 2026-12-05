@@ -12,10 +12,10 @@ const stats: { value: string; label: string; tight?: boolean }[] = [
   { value: "A room", label: "transformed" },
 ];
 
-export function StatCards() {
+export function StatCards({ core = false }: { core?: boolean }) {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-      {stats.map((stat) => (
+      {(core ? stats.slice(0, 4) : stats).map((stat) => (
         <li
           key={stat.value + stat.label}
           className="rounded-2xl border border-faint bg-wash px-6 py-8 sm:px-7 sm:py-9"

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const seats = [
   { name: "Chapter Lead", body: "Owns the room and the standard." },
-  { name: "Onboarding Facilitator", body: "Every new member's first thirteen weeks." },
+  { name: "Onboarding Facilitator", body: "Every new member's first months in the room." },
   { name: "Chapter Coach", body: "Develops the members developing everyone else." },
   {
     name: "Growth Keeper",

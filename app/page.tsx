@@ -171,7 +171,19 @@ export default function HomePage() {
       <Band tone="wash">
         <Eyebrow>Chapter mechanics</Eyebrow>
         <SectionHeading className="mb-10 max-w-2xl">The shape of a chapter.</SectionHeading>
-        <StatCards />
+        <StatCards core />
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5">
+          {[
+            { href: "/in-practice#the-meeting", eyebrow: "The meeting", title: "Seventy minutes, five blocks.", cta: "See the meeting" },
+            { href: "/in-practice#the-structure", eyebrow: "The structure", title: "The same month in every chapter.", cta: "See the structure" },
+          ].map((c) => (
+            <Link key={c.href} href={c.href} className="group rounded-2xl bg-navy px-7 py-8 text-white transition-colors hover:bg-blue">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal">{c.eyebrow}</p>
+              <p className="mt-2 text-2xl font-extrabold tracking-tight">{c.title}</p>
+              <p className="mt-4 font-bold underline underline-offset-4">{c.cta} &rarr;</p>
+            </Link>
+          ))}
+        </div>
       </Band>
 
       {/* 3.8 Referrals — the honest position */}

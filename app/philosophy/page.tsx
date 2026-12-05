@@ -22,7 +22,7 @@ const beliefs = [
   "we have a responsibility to build each other.",
   "that when everyone teaches and everyone learns, transformation happens.",
   "short bursts can equal big gains.",
-  "you can do anything for ninety days — one quarter is a commitment anyone can make, and long enough for something to actually change.",
+  "you can do anything for ninety days — a commitment anyone can make, and long enough for something to actually change.",
   "BusinessGPS can become the driving force behind real growth — the kind that changes the shape of someone's life, not just their pipeline.",
   "that when L.I.N.K. is practiced, the relationships that come out of it don't have an equal. Nothing else holds up as long.",
   "The Focus10 covers every area of your life worth your attention.",

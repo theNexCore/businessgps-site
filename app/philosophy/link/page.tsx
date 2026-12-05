@@ -36,7 +36,7 @@ const practices = [
     initial: "N",
     rest: "urture.",
     definition: "Relationships are maintained on purpose. Consistency, not intensity.",
-    body: "Most business relationships die of neglect, not conflict. Nurture is the unglamorous middle: showing up next week, and the week after, remembering what someone told you a month ago and asking how it went. One grand gesture builds nothing; fifty ordinary Thursdays build something nobody can take from you. This is where the thirteen-week rhythm does its quiet work.",
+    body: "Most business relationships die of neglect, not conflict. Nurture is the unglamorous middle: showing up next week, and the week after, remembering what someone told you a month ago and asking how it went. One grand gesture builds nothing; fifty ordinary Thursdays build something nobody can take from you.",
   },
   {
     initial: "K",
@@ -123,7 +123,7 @@ export default function LinkPage() {
       <Band tone="white" top={false} bottom={false}>
         <CTAPanel
           heading="See it in the room."
-          body="The practices only mean something in practice. Here is what a week, a quarter, and a year actually look like."
+          body="The practices only mean something in practice. Here is what a week and a month actually look like."
           primary={{ href: "/in-practice", label: "In Practice" }}
           secondary={{ href: "/join", label: "Apply to be a member" }}
         />

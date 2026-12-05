@@ -3,10 +3,9 @@ import { BrandArc, CompassPoint, TealArc } from "@/components/BrandGeometry";
 import { CTAPanel } from "@/components/CTAPanel";
 import { MeetingBlocks } from "@/components/MeetingBlocks";
 import { MeetingWheel } from "@/components/MeetingWheel";
-import { NestedYear } from "@/components/NestedYear";
 import { PhotoTile } from "@/components/PhotoTile";
 import { StatCards } from "@/components/StatCards";
-import { YearLegend, YearWheel } from "@/components/YearWheel";
+import { MonthStructure } from "@/components/MonthStructure";
 import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { TOTAL_MINUTES } from "@/data/meeting";
 import { photoSets } from "@/data/photos";
@@ -14,7 +13,7 @@ import { photoSets } from "@/data/photos";
 export const metadata: Metadata = {
   title: "In Practice",
   description:
-    "What it looks like in practice: the meeting and the year. Seventy minutes hard stop, thirteen-week cycles, four quarters.",
+    "What it looks like in practice: the meeting and the month. Seventy minutes, hard stop, and the same weekly rhythm in every chapter.",
   alternates: { canonical: "/in-practice" },
 };
 
@@ -47,10 +46,6 @@ export default function InPracticePage() {
           professionally.
         </p>
         <TealArc className="mt-8 w-40" />
-
-        <div className="mt-12">
-          <NestedYear />
-        </div>
 
         {/* The visual lays out the system; the quote lands it. */}
         <figure className="mt-12 max-w-3xl border-l-4 border-teal pl-7 sm:pl-10">
@@ -127,21 +122,17 @@ export default function InPracticePage() {
         </div>
       </Band>
 
-      {/* ---------- THE YEAR ---------- */}
-      <Band tone="wash" id="the-year">
+      {/* ---------- THE STRUCTURE ---------- */}
+      <Band tone="wash" id="the-structure">
         <BrandArc position="top-left" tone="navy" size={520} />
-        <Eyebrow>The year</Eyebrow>
-        <SectionHeading className="max-w-3xl">Four quarters, thirteen weeks each.</SectionHeading>
+        <Eyebrow>The structure</Eyebrow>
+        <SectionHeading className="max-w-3xl">The same month in every chapter.</SectionHeading>
         <TealArc className="mt-5 w-40" />
         <p className="prose-body mt-8 max-w-3xl text-lg text-navy/80">
-          The same curriculum at any BusinessGPS chapter at any given time.
+          Every BusinessGPS chapter runs the same month, week by week. Each meeting stands on its own, so you can walk in any week and get the full value of the room.
         </p>
-
-        <div className="mt-12 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div className="flex justify-center">
-            <YearWheel />
-          </div>
-          <YearLegend />
+        <div className="mt-12">
+          <MonthStructure />
         </div>
       </Band>
 
