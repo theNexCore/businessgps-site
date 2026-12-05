@@ -368,7 +368,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       </div>
 
       <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "Set this month’s book"}>
-        <p className="mb-4 text-sm text-navy/65">Saving a new book replaces the one on everyone’s home page. Upload the summary below first, then pick it here.</p>
+        <p className="mb-4 text-sm text-navy/65">Each book shows on everyone’s home page during its month, so next month’s can be saved ahead. Upload the summary below first, then pick it here.</p>
         <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2" resetOnSuccess>
           <Field label="Title" name="title" required />
           <Field label="Author" name="author" />

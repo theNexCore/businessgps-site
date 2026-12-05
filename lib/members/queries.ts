@@ -109,11 +109,25 @@ export function materialsList(chapterId: string) {
 }
 
 /** The chapter's current book: its own pick if it has one, else the all-chapters pick. */
+/** "January 2027" → "2027-01"; anything unreadable → null. */
+function bookMonthKey(month: string): string | null {
+  const d = new Date(`1 ${month.trim()}`);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * The book for this month. Books can be saved ahead: January's book stays
+ * hidden until January 1, then replaces December's on its own.
+ */
 export async function currentBook(chapterId: string): Promise<Book | null> {
   const rows = await sql<Book>`
     SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL
-    ORDER BY created_at DESC, (chapter_id IS NULL) LIMIT 1`;
-  return rows[0] ?? null;
+    ORDER BY created_at DESC, (chapter_id IS NULL)`;
+  const thisMonth = todayCentral().slice(0, 7);
+  const exact = rows.find((b) => bookMonthKey(b.month) === thisMonth);
+  if (exact) return exact;
+  return rows.find((b) => { const k = bookMonthKey(b.month); return !k || k <= thisMonth; }) ?? null;
 }
 
 /** Every active (and optionally pending) member across all chapters, for admins. */
