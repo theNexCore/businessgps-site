@@ -407,3 +407,33 @@ export async function deleteMaterial(form: FormData) {
   await sql`DELETE FROM materials WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`;
   done();
 }
+
+/**
+ * Records a large file the browser already uploaded to private Blob storage (see /members/upload).
+ * With book_month set, the file also becomes that month's book audio.
+ */
+export async function registerBlobUpload(input: {
+  url: string; filename: string; title: string; audience: string; month?: string; meetingId?: number; bookMonth?: string;
+}): Promise<{ ok?: string; error?: string }> {
+  const me = await requireLeader();
+  const { head } = await import("@vercel/blob");
+  let info: { size: number; contentType: string };
+  try { info = await head(input.url); } catch { return { error: "That upload didn’t finish. Try again." }; }
+  const title = input.title.trim() || input.filename;
+  const audience = input.audience === "leaders" ? ["leaders"] : ["all"];
+  const meetingId = input.meetingId && (await meetingInMyChapter(input.meetingId, me.chapter_id)) ? input.meetingId : null;
+  const month = input.bookMonth && /^\d{4}-\d{2}$/.test(input.bookMonth) ? monthLabel(input.bookMonth) : orNull(input.month?.trim() ?? "");
+  const [row] = await sql<{ id: number }>`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, size_bytes, content, blob_url, uploaded_by, meeting_id)
+    VALUES (${title}, ${input.filename}, ${info.contentType}, ${audience}, ${me.chapter_id}, ${month}, ${info.size}, NULL, ${input.url}, ${me.id}, ${meetingId})
+    RETURNING id`;
+  if (input.bookMonth) {
+    const books = await sql<{ id: number; month: string; chapter_id: string | null }>`
+      SELECT id, month, chapter_id FROM books WHERE chapter_id = ${me.chapter_id} OR chapter_id IS NULL ORDER BY (chapter_id IS NULL), created_at DESC`;
+    const book = books.find((b) => bookMonthKey(b.month) === input.bookMonth);
+    if (!book) return { error: `Saved the file, but ${monthLabel(input.bookMonth)} has no book yet to attach it to.` };
+    await sql`UPDATE books SET audio_material_id = ${row.id} WHERE id = ${book.id}`;
+  }
+  done();
+  return { ok: input.bookMonth ? "Audio added to the book." : "Uploaded." };
+}

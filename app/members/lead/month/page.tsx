@@ -4,6 +4,7 @@ import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, 
 import { deleteMaterial, saveBook, saveMeeting, uploadMaterial } from "@/lib/members/leader-actions";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
+import { BigUpload } from "@/components/members/BigUpload";
 import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fields";
 import type { MaterialRow } from "@/lib/members/db";
 
@@ -81,6 +82,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         <ul className="divide-y divide-faint">
           <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
           <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
+          <Check ok={!!book?.audio_material_id}>Book summary audio</Check>
           <Check ok={monthFiles.some((f) => !leadersOnly(f))}>Member packet for the month (month at a glance)</Check>
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
           {held.map((x) => {
@@ -119,6 +121,14 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           </div>
         </ActionForm>
       </Card>
+
+      {book && (
+        <Card eyebrow="Book audio" title={book.audio_material_id ? "Summary audio is attached" : "Add the summary audio"}>
+          {book.audio_material_id && <audio controls preload="none" src={`/members/files/${book.audio_material_id}`} className="mb-4 w-full" />}
+          <p className="mb-3 text-sm text-navy/65">MP3 from ElevenLabs (or your own recording), up to 200 MB. Members hear it on their home page during {label}.{book.audio_material_id ? " Uploading again replaces it." : ""}</p>
+          <BigUpload bookMonth={key} label={book.audio_material_id ? "Replace audio" : "Upload audio"} />
+        </Card>
+      )}
 
       <Card eyebrow="Whole month" title="Member packet and monthly files">
         <FileList files={monthFiles} />

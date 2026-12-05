@@ -131,6 +131,7 @@ export type Book = {
   paperback_url: string | null;
   audible_url: string | null;
   summary_material_id: number | null;
+  audio_material_id: number | null;
 };
 
 export type MaterialRow = {

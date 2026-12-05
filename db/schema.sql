@@ -131,3 +131,8 @@ CREATE TABLE subscribers (
   id serial PRIMARY KEY, email text UNIQUE NOT NULL, name text,
   sent_to_sender boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Large files (book audio) live in Vercel Blob (private); the row keeps the URL instead of the bytes.
+ALTER TABLE materials ADD COLUMN blob_url text;
+ALTER TABLE materials ALTER COLUMN content DROP NOT NULL;
+ALTER TABLE books ADD COLUMN audio_material_id int REFERENCES materials(id) ON DELETE SET NULL;

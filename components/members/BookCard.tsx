@@ -15,6 +15,12 @@ export function BookCard({ book, next = false }: { book: Book; next?: boolean })
         <p className="mt-2 font-bold text-blue">We discuss it {fmtDate(book.discuss_on, { weekday: "long", month: "long", day: "numeric" })}</p>
       )}
       {book.why && <p className="mt-2 text-navy/80">{book.why}</p>}
+      {book.audio_material_id && (
+        <div className="mt-5">
+          <p className="text-sm font-bold text-navy">Listen to our summary</p>
+          <audio controls preload="none" src={`/members/files/${book.audio_material_id}`} className="mt-2 w-full" />
+        </div>
+      )}
       <div className="mt-5 flex flex-wrap gap-2">
         {book.summary_material_id && (
           <a href={`/members/files/${book.summary_material_id}`} className="rounded-full bg-redink px-5 py-2.5 text-sm font-bold text-white hover:bg-[#b30000]">
