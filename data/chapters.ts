@@ -24,7 +24,7 @@ export type Chapter = {
 };
 
 export const statusLabels: Record<ChapterStatus, string> = {
-  meeting: "Now meeting",
+  meeting: "Active",
   launching: "Launching",
   coming: "Coming soon",
 };
