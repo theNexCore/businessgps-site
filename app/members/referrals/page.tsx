@@ -36,7 +36,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
       </nav>
 
       {tab === "give" && (<>
-      <Card eyebrow="Find a referral" title="Who do you know that needs…" className="lg:col-span-2">
+      <Card eyebrow="Give a referral" title="Find a member by industry" className="lg:col-span-2">
         <IndustryDirectory members={others} />
       </Card>
 
