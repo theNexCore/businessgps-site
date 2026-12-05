@@ -19,8 +19,16 @@ export default async function MembersHome() {
     currentBook(me.chapter_id),
   ]);
 
+  const needsMembership = me.payment_status === "not set up" || me.payment_status === "past due" || me.payment_status === "cancelled";
+
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      {needsMembership && (
+        <Link href="/members/profile" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-navy px-6 py-4 text-white lg:col-span-3">
+          <span className="font-bold">{me.payment_status === "past due" ? "Your last membership payment didn’t go through." : "Your membership isn’t set up yet."}</span>
+          <span className="rounded-full bg-redink px-4 py-2 text-sm font-bold">{me.payment_status === "past due" ? "Update your card" : "Start your membership"}</span>
+        </Link>
+      )}
       <div className="space-y-6 lg:col-span-2">
         <Card eyebrow="This week" title={meeting ? meeting.title : "No meeting scheduled"}>
           {meeting ? (

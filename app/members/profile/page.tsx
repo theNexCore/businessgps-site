@@ -1,10 +1,9 @@
 import { requireMember } from "@/lib/members/dal";
 import { updateProfile } from "@/lib/members/actions";
 import { changePassword } from "@/lib/members/auth-actions";
-import { SQUARE_LINK } from "@/components/SquareNote";
-import { PAYMENT_LABELS } from "@/lib/members/db";
+import { MembershipBilling } from "@/components/members/MembershipBilling";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
-import { Card, Field, TextArea, fmtDate } from "@/components/members/fields";
+import { Card, Field, TextArea } from "@/components/members/fields";
 
 export const metadata = { title: "Profile" };
 
@@ -26,6 +25,7 @@ export default async function ProfilePage() {
       </Card>
 
       <div className="space-y-6">
+        <MembershipBilling me={me} />
         <Card eyebrow="Security" title="Change password">
           <ActionForm action={changePassword} className="space-y-4" resetOnSuccess>
             <Field label="Current password" name="current" type="password" autoComplete="current-password" required />
@@ -33,20 +33,7 @@ export default async function ProfilePage() {
             <Field label="Confirm new password" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
             <Submit variant="navy">Change password</Submit>
           </ActionForm>
-        </Card>
-        <Card eyebrow="Membership" title="Billing">
-          <p className="text-lg font-bold">
-            {PAYMENT_LABELS[me.payment_status]}
-          </p>
-          {me.paid_through && <p className="text-sm text-navy/70">Paid through {fmtDate(me.paid_through, { month: "long", day: "numeric", year: "numeric" })}</p>}
-          {me.payment_status !== "current" && me.payment_status !== "comped" && (
-            <a href={SQUARE_LINK} target="_blank" rel="noopener noreferrer"
-              className="mt-4 inline-flex rounded-full bg-redink px-5 py-2.5 text-sm font-bold text-white hover:bg-[#b30000]">
-              Pay your membership
-            </a>
-          )}
-          <p className="mt-3 text-sm text-navy/70">Payments go through Square, and you’re invoiced monthly after the first one. To change your card, use the link in your Square invoice email.</p>
-          <p className="mt-3 text-sm text-navy/55">Signed in as {me.email}</p>
+          <p className="mt-4 text-sm text-navy/55">Signed in as {me.email}</p>
         </Card>
       </div>
     </div>

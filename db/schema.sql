@@ -87,3 +87,5 @@ CREATE TABLE payments (
   note text, square_invoice_id text UNIQUE, recorded_by int REFERENCES members(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Card on file (display only; the card itself lives in Square).
+ALTER TABLE members ADD COLUMN card_brand text, ADD COLUMN card_last4 text;
