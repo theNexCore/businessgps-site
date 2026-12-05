@@ -2,7 +2,7 @@ import { requireLeader } from "@/lib/members/dal";
 import { chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
 import { addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
-import { seatNames } from "@/lib/members/seats";
+import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
 
@@ -59,77 +59,90 @@ export default async function LeadPage() {
       </Card>
 
       <Card eyebrow={`${active.length} active`} title="Members, seats and attendance">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wider text-navy/55">
-              <tr><th className="py-2">Member</th><th>Attendance</th><th>Seat in this chapter</th>{admin && <th>Access</th>}{admin && <th>Chapters</th>}<th></th></tr>
-            </thead>
-            <tbody className="divide-y divide-faint">
-              {active.map((p) => {
-                const a = attBy.get(p.id);
-                const pct = a && a.held ? Math.round((a.attended / a.held) * 100) : null;
-                return (
-                  <tr key={p.id}>
-                    <td className="py-3"><p className="font-bold">{p.name}</p><p className="text-navy/55">{p.email}</p></td>
-                    <td className={pct !== null && pct < 75 ? "font-bold text-redink" : "font-bold"}>{pct === null ? "—" : `${pct}% (${a!.attended}/${a!.held})`}</td>
-                    <td>
-                      <form action={setSeat} className="flex gap-2">
-                        <input type="hidden" name="id" value={p.id} />
-                        <select name="seat" defaultValue={p.seat ?? ""} aria-label={`Seat for ${p.name}`} className={small}>
-                          <option value="">No seat</option>
-                          {seatNames.map((s) => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                        <button className="rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white">Set</button>
-                      </form>
-                    </td>
-                    {admin && (
-                      <td>
-                        <form action={setRole} className="flex gap-2">
-                          <input type="hidden" name="id" value={p.id} />
-                          <select name="role" defaultValue={p.role} aria-label={`Access for ${p.name}`} className={small}>
-                            <option value="member">Member</option><option value="leader">BusinessGPS Leadership</option><option value="admin">Admin (BusinessGPS Leadership)</option>
-                          </select>
-                          <button className="rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white">Set</button>
-                        </form>
-                      </td>
+        <ul className="divide-y divide-faint">
+          {active.map((p) => {
+            const a = attBy.get(p.id);
+            const pct = a && a.held ? Math.round((a.attended / a.held) * 100) : null;
+            const mine = memberships.filter((x) => x.member_id === p.id);
+            return (
+              <li key={p.id} className="py-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-lg font-bold">{p.name}</p>
+                    <p className="text-sm text-navy/60">{p.email}</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <p className={`text-sm font-bold ${pct !== null && pct < 75 ? "text-redink" : "text-navy"}`}>
+                      Attendance: {pct === null ? "—" : `${pct}% (${a!.attended}/${a!.held})`}
+                    </p>
+                    {p.id !== me.id && (
+                      <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
+                        <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
                     )}
-                    {admin && (
-                      <td className="py-3">
-                        <ul className="space-y-1">
-                          {memberships.filter((x) => x.member_id === p.id).map((x) => (
-                            <li key={x.chapter_id} className="flex items-center gap-2 text-xs">
-                              <span className="font-semibold">{chapterName(x.chapter_id)}{x.seat ? ` · ${x.seat}` : ""}</span>
-                              {memberships.filter((y) => y.member_id === p.id).length > 1 && (
-                                <form action={removeFromChapter}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="chapter" value={x.chapter_id} />
-                                  <button aria-label={`Remove from ${chapterName(x.chapter_id)}`} className="font-bold text-redink hover:underline">×</button></form>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                        <form action={addToChapter} className="mt-1.5 flex gap-1.5">
-                          <input type="hidden" name="id" value={p.id} />
-                          <select name="chapter" aria-label={`Add ${p.name} to a chapter`} className={`${small} w-40 py-1 text-xs`} defaultValue="">
-                            <option value="" disabled>Add to chapter…</option>
-                            {chapters.filter((c) => !memberships.some((x) => x.member_id === p.id && x.chapter_id === c.id)).map((c) => (
+                  </div>
+                </div>
+
+                <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <form action={setSeat} className="flex items-end gap-2">
+                    <input type="hidden" name="id" value={p.id} />
+                    <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                      Seat in this chapter
+                      <select name="seat" defaultValue={p.seat ?? ""} className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                        <option value="">No seat</option>
+                        {SEAT_NAMES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </label>
+                    <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
+                  </form>
+
+                  {admin && (
+                    <form action={setRole} className="flex items-end gap-2">
+                      <input type="hidden" name="id" value={p.id} />
+                      <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                        Access
+                        <select name="role" defaultValue={p.role} className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                          <option value="member">Member</option>
+                          <option value="leader">BusinessGPS Leadership</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </label>
+                      <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
+                    </form>
+                  )}
+
+                  {admin && (
+                    <div>
+                      <form action={addToChapter} className="flex items-end gap-2">
+                        <input type="hidden" name="id" value={p.id} />
+                        <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                          Chapters
+                          <select name="chapter" defaultValue="" className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                            <option value="" disabled>Add to a chapter…</option>
+                            {chapters.filter((c) => !mine.some((x) => x.chapter_id === c.id)).map((c) => (
                               <option key={c.id} value={c.id}>{c.name}</option>
                             ))}
                           </select>
-                          <button className="rounded-full bg-navy px-2.5 py-1 text-xs font-bold text-white">Add</button>
-                        </form>
-                      </td>
-                    )}
-                    <td className="text-right">
-                      {p.id !== me.id && (
-                        <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
-                          <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        </label>
+                        <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Add</button>
+                      </form>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {mine.map((x) => (
+                          <li key={x.chapter_id} className="flex items-center gap-1.5 rounded-full bg-wash px-3 py-1 text-xs font-semibold">
+                            {chapterName(x.chapter_id)}{x.seat ? ` · ${x.seat}` : ""}
+                            {mine.length > 1 && (
+                              <form action={removeFromChapter}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="chapter" value={x.chapter_id} />
+                                <button aria-label={`Remove from ${chapterName(x.chapter_id)}`} className="font-bold text-redink">×</button></form>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -218,7 +231,7 @@ export default async function LeadPage() {
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <label className="flex items-center gap-2"><input type="checkbox" name="audience" value="all" /> Every member</label>
               <label className="flex items-center gap-2"><input type="checkbox" name="audience" value="leaders" /> All leadership</label>
-              {seatNames.map((s) => <label key={s} className="flex items-center gap-2"><input type="checkbox" name="audience" value={s} /> {s}</label>)}
+              {SEAT_NAMES.map((s) => <label key={s} className="flex items-center gap-2"><input type="checkbox" name="audience" value={s} /> {s}</label>)}
               {admin && <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
             </div>
           </fieldset>
