@@ -128,7 +128,7 @@ export default function InPracticePage() {
         <SectionHeading className="max-w-3xl">The same month in every chapter.</SectionHeading>
         <TealArc className="mt-5 w-40" />
         <p className="prose-body mt-8 max-w-3xl text-lg text-navy/80">
-          Every BusinessGPS chapter runs the same month, week by week. Each meeting stands on its own, so you can walk in any week and get the full value of the room.
+          Every BusinessGPS chapter runs the same month, week by week. Any week is a good week to visit. But the value compounds: the same practices come back month after month, and the members who show up every week are the ones who grow.
         </p>
         <div className="mt-12">
           <MonthStructure />
