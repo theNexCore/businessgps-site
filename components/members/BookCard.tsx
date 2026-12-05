@@ -1,7 +1,7 @@
 import type { Book } from "@/lib/members/db";
 import { Card, fmtDate } from "./fields";
 
-export function BookCard({ book }: { book: Book }) {
+export function BookCard({ book, next = false }: { book: Book; next?: boolean }) {
   const links = [
     { href: book.kindle_url, label: "Kindle" },
     { href: book.paperback_url, label: "Order the book" },
@@ -9,7 +9,7 @@ export function BookCard({ book }: { book: Book }) {
   ].filter((l): l is { href: string; label: string } => !!l.href);
 
   return (
-    <Card eyebrow={`This month’s book · ${book.month}`} title={book.title}>
+    <Card eyebrow={`${next ? "Next" : "This"} month’s book · ${book.month}`} title={book.title}>
       {book.author && <p className="-mt-3 font-semibold text-navy/70">by {book.author}</p>}
       {book.discuss_on && (
         <p className="mt-2 font-bold text-blue">We discuss it {fmtDate(book.discuss_on, { weekday: "long", month: "long", day: "numeric" })}</p>

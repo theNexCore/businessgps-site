@@ -1,0 +1,183 @@
+import Link from "next/link";
+import { requireLeader } from "@/lib/members/dal";
+import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
+import { deleteMaterial, saveBook, saveMeeting, uploadMaterial } from "@/lib/members/leader-actions";
+import { ActionForm, Submit } from "@/components/members/ActionForm";
+import { BulkUpload } from "@/components/members/BulkUpload";
+import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fields";
+import type { MaterialRow } from "@/lib/members/db";
+
+export const metadata = { title: "Plan a month" };
+
+const leadersOnly = (f: MaterialRow) => !f.audience.includes("all");
+
+function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3 py-2">
+      <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${ok ? "bg-tealink" : "bg-redink"}`}>{ok ? "✓" : "!"}</span>
+      <span className={ok ? "text-navy/70" : "font-semibold text-navy"}>{children}</span>
+    </li>
+  );
+}
+
+function FileList({ files }: { files: MaterialRow[] }) {
+  if (!files.length) return <p className="text-sm text-navy/55">No files yet.</p>;
+  return (
+    <ul className="divide-y divide-faint text-sm">
+      {files.map((f) => (
+        <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+          <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {leadersOnly(f) ? "leaders" : "every member"}</span></span>
+          {f.chapter_id && <form action={deleteMaterial}><input type="hidden" name="id" value={f.id} /><button className="text-xs font-bold text-redink hover:underline">Delete</button></form>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Audience() {
+  return (
+    <div className="flex gap-5 text-sm font-semibold">
+      <label className="flex items-center gap-2"><input type="radio" name="audience" value="all" defaultChecked /> Every member</label>
+      <label className="flex items-center gap-2"><input type="radio" name="audience" value="leaders" /> Leaders only</label>
+    </div>
+  );
+}
+
+export default async function MonthPlanner({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+  const me = await requireLeader();
+  const thisMonth = todayCentral().slice(0, 7);
+  const tabs = [0, 1, 2].map((n) => addMonths(thisMonth, n));
+  const { m } = await searchParams;
+  const key = m && /^\d{4}-\d{2}$/.test(m) ? m : tabs[1];
+  const label = monthLabel(key);
+  const [meetings, book, files, spots] = await Promise.all([
+    meetingsInMonth(me.chapter_id, key),
+    bookForMonth(me.chapter_id, key),
+    materialsList(me.chapter_id),
+    spotlightsBetween(me.chapter_id, `${key}-01`, `${addMonths(key, 1)}-01`),
+  ]);
+  const held = meetings.filter((x) => !x.cancelled);
+  const ids = new Set(meetings.map((x) => x.id));
+  const weekFiles = (id: number) => files.filter((f) => f.meeting_id === id);
+  const monthFiles = files.filter((f) => !f.meeting_id && f.month && bookMonthKey(f.month) === key);
+  const opens = key <= thisMonth ? "now" : `on ${fmtDate(`${addMonths(key, -1)}-20`, { month: "long", day: "numeric" })}`;
+  const spotCount = spots.length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/members/lead" className="text-sm font-bold text-blue hover:underline">← Leadership</Link>
+        <nav className="flex gap-2">
+          {tabs.map((t) => (
+            <Link key={t} href={`/members/lead/month?m=${t}`}
+              className={`rounded-full px-4 py-2 text-sm font-bold ${t === key ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
+              {monthLabel(t)}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      <Card eyebrow={`Members see this ${opens}`} title={`${label}: what’s ready`}>
+        <ul className="divide-y divide-faint">
+          <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
+          <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
+          <Check ok={monthFiles.some((f) => !leadersOnly(f))}>Member packet for the month (month at a glance)</Check>
+          <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
+          {held.map((x) => {
+            const wf = weekFiles(x.id);
+            return (
+              <Check key={x.id} ok={!!x.prep && wf.some((f) => !leadersOnly(f)) && wf.some(leadersOnly)}>
+                {fmtDate(x.meets_on)} · {x.title}: {[x.prep ? null : "work before the meeting", wf.some((f) => !leadersOnly(f)) ? null : "member file", wf.some(leadersOnly) ? null : "facilitator guide"].filter(Boolean).join(", ") || "ready"}
+              </Check>
+            );
+          })}
+          <Check ok={spotCount >= 3}>Spotlights scheduled: {spotCount} of 3</Check>
+        </ul>
+      </Card>
+
+      <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
+        <p className="mb-4 text-sm text-navy/65">
+          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick “Replace it”." : ""} Upload the summary first (below), then pick it here.
+        </p>
+        <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2">
+          <input type="hidden" name="month" value={key} />
+          <Field label="Title" name="title" required defaultValue={book?.title ?? ""} />
+          <Field label="Author" name="author" defaultValue={book?.author ?? ""} />
+          <Field label="Discussion date" name="discuss_on" type="date" min={`${key}-01`} defaultValue={book?.discuss_on ?? ""} />
+          <Select label="Our summary" name="summary" defaultValue={book?.summary_material_id ? String(book.summary_material_id) : ""}>
+            <option value="">None yet</option>
+            {files.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+          </Select>
+          <div className="md:col-span-2"><TextArea label="Why this book" name="why" defaultValue={book?.why ?? ""} /></div>
+          <Field label="Kindle link" name="kindle_url" type="url" defaultValue={book?.kindle_url ?? ""} />
+          <Field label="Order (paperback) link" name="paperback_url" type="url" defaultValue={book?.paperback_url ?? ""} />
+          <Field label="Audible link" name="audible_url" type="url" defaultValue={book?.audible_url ?? ""} />
+          <div className="flex flex-wrap items-center gap-5 md:col-span-2">
+            {book && <label className="flex items-center gap-2 text-sm font-bold text-redink"><input type="checkbox" name="replace" /> Replace it</label>}
+            {me.role === "admin" && <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
+            <Submit variant="navy">{book ? "Save changes" : `Save ${label} book`}</Submit>
+          </div>
+        </ActionForm>
+      </Card>
+
+      <Card eyebrow="Whole month" title="Member packet and monthly files">
+        <FileList files={monthFiles} />
+        <ActionForm action={uploadMaterial} className="mt-5 grid gap-4 md:grid-cols-2" resetOnSuccess>
+          <input type="hidden" name="month" value={label} />
+          <Field label="File" hint="(up to 4 MB)" name="file" type="file" accept=".pdf,.mp3,.m4a,.docx,.pptx" required />
+          <Field label="Title" name="title" required placeholder={`${label} member packet`} />
+          <div className="md:col-span-2"><Audience /></div>
+          <div className="md:col-span-2"><Submit variant="navy">Upload</Submit></div>
+        </ActionForm>
+      </Card>
+
+      {meetings.map((x) => (
+        <Card key={x.id} eyebrow={fmtDate(x.meets_on, { weekday: "long", month: "long", day: "numeric" })} title={x.cancelled ? `${x.title} (no meeting)` : x.title}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ActionForm action={saveMeeting} className="space-y-4">
+              <input type="hidden" name="meets_on" value={x.meets_on} />
+              <Field label="Title" name="title" required defaultValue={x.title} />
+              <Field label="Focus" name="focus" defaultValue={x.focus ?? ""} placeholder="Focus10 · Associations" />
+              <TextArea label="Work before the meeting" hint="(shows on every member’s home page)" name="prep" defaultValue={x.prep ?? ""} />
+              <TextArea label="What it’s about" name="summary" defaultValue={x.summary ?? ""} />
+              <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="cancelled" defaultChecked={x.cancelled} /> No meeting this week</label>
+              <Submit variant="outline">Save this week</Submit>
+            </ActionForm>
+            <div>
+              <p className="mb-2 text-sm font-bold text-navy">Files for this week</p>
+              <FileList files={weekFiles(x.id)} />
+              {spots.filter((s) => s.meeting_id === x.id).length > 0 && (
+                <p className="mt-3 text-sm text-navy/70">Spotlights: {spots.filter((s) => s.meeting_id === x.id).map((s) => s.name).join(", ")}</p>
+              )}
+              <ActionForm action={uploadMaterial} className="mt-4 space-y-3" resetOnSuccess>
+                <input type="hidden" name="meeting" value={x.id} />
+                <Field label="Add a file" name="file" type="file" accept=".pdf,.mp3,.m4a,.docx,.pptx" required />
+                <Field label="Title" name="title" required />
+                <Audience />
+                <Submit variant="navy">Upload</Submit>
+              </ActionForm>
+            </div>
+          </div>
+        </Card>
+      ))}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card eyebrow="Calendar" title={`Add a ${label} meeting`}>
+          <ActionForm action={saveMeeting} className="space-y-4" resetOnSuccess>
+            <Field label="Date" name="meets_on" type="date" required min={`${key}-01`} max={`${key}-31`} />
+            <Field label="Title" name="title" required />
+            <Field label="Focus" name="focus" />
+            <TextArea label="Work before the meeting" name="prep" />
+            <Submit variant="navy">Add meeting</Submit>
+          </ActionForm>
+        </Card>
+        <Card eyebrow="Upload a month at once" title="Drop all the files">
+          <BulkUpload />
+          <p className="mt-3 text-xs text-navy/55">
+            A date in the file name (like {ids.size ? meetings[0].meets_on : `${key}-07`}) puts it on that week. “Facilitator”, “Cheat sheet” or “Huddle” in the name makes it leaders-only.
+          </p>
+        </Card>
+      </div>
+    </div>
+  );
+}

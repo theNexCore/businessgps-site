@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { materialsReleased, materialsList, attendance, currentBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
+import { materialsReleased, materialsList, attendance, currentBook, nextBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -10,7 +10,7 @@ export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
-  const [meeting, upcoming, att, stats, feed, recentWins, book, files] = await Promise.all([
+  const [meeting, upcoming, att, stats, feed, recentWins, book, files, upcomingBook] = await Promise.all([
     nextMeeting(me.chapter_id),
     upcomingMeetings(me.chapter_id, 10),
     attendance(me),
@@ -19,6 +19,7 @@ export default async function MembersHome() {
     wins(me.chapter_id, 5),
     currentBook(me.chapter_id),
     materialsList(me.chapter_id),
+    nextBook(me.chapter_id),
   ]);
   const weekFiles = meeting ? files.filter((f) => f.meeting_id === meeting.id && (me.role === "admin" || (canSeeMaterial(f.audience, me) && materialsReleased(f.meets_on)))) : [];
 
@@ -61,6 +62,7 @@ export default async function MembersHome() {
         </Card>
 
         {book && <BookCard book={book} />}
+        {upcomingBook && <BookCard book={upcomingBook} next />}
 
         <Card eyebrow="Chapter news" title="Announcements, events and giveback">
           <PostList items={feed} />

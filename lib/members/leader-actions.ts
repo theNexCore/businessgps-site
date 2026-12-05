@@ -7,7 +7,7 @@ import { seatNames } from "./seats";
 import { chapters } from "@/data/chapters";
 import { guessFromFilename } from "./smart-upload";
 import { squareLocationId, squarePlan, startSubscription } from "./square";
-import { todayCentral } from "./queries";
+import { bookMonthKey, monthLabel, todayCentral } from "./queries";
 import type { FormState } from "./auth-actions";
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -305,11 +305,19 @@ const urlOrNull = (v: string) => (/^https?:\/\//i.test(v) ? v : null);
 export async function saveBook(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireLeader();
   const title = clean(form.get("title"));
-  const month = clean(form.get("month"));
-  if (!title || !month) return { error: "A title and a month are required." };
+  const key = clean(form.get("month"));
+  if (!title || !/^\d{4}-\d{2}$/.test(key)) return { error: "A title and a month are required." };
+  const month = monthLabel(key);
   const discussOn = clean(form.get("discuss_on"));
   const summary = Number(clean(form.get("summary"))) || null;
   const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  // Each month holds one book. Changing a month that already has one takes a deliberate tick.
+  const existing = (await sql<{ id: number; month: string; title: string }>`
+    SELECT id, month, title FROM books WHERE chapter_id IS NOT DISTINCT FROM ${scope}`)
+    .filter((b) => bookMonthKey(b.month) === key);
+  if (existing.length && form.get("replace") !== "on")
+    return { error: `${month} already has “${existing[0].title}”. Tick “Replace it” to change it.` };
+  if (existing.length) await sql`DELETE FROM books WHERE id = ANY(${existing.map((b) => b.id)}::int[])`;
   await sql`
     INSERT INTO books (chapter_id, month, title, author, discuss_on, why, kindle_url, paperback_url, audible_url, summary_material_id)
     VALUES (${scope}, ${month}, ${title}, ${orNull(clean(form.get("author")))},
@@ -317,7 +325,7 @@ export async function saveBook(_: FormState, form: FormData): Promise<FormState>
             ${urlOrNull(clean(form.get("kindle_url")))}, ${urlOrNull(clean(form.get("paperback_url")))},
             ${urlOrNull(clean(form.get("audible_url")))}, ${summary})`;
   done();
-  return { ok: "Book of the month saved." };
+  return { ok: `${month} book saved.` };
 }
 
 /* ---------- Materials ---------- */

@@ -1,8 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+
 import type { FormState } from "@/lib/members/auth-actions";
+
+/** Pending state for forms submitted through onSubmit (useFormStatus only sees `action=` submissions). */
+const Pending = createContext(false);
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
@@ -18,7 +22,7 @@ export function ActionForm({
   className?: string;
   resetOnSuccess?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, undefined);
+  const [state, formAction, pending] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (resetOnSuccess && state?.ok) ref.current?.reset();
@@ -29,19 +33,29 @@ export function ActionForm({
       fetch("https://formspree.io/f/maeydybz", { method: "POST", headers: { Accept: "application/json" }, body }).catch(() => {});
     }
   }, [state, resetOnSuccess]);
+  // Submitting through onSubmit instead of action= keeps what was typed when the
+  // server sends back an error; React resets action= forms after every submit.
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+    startTransition(() => formAction(data));
+  }
   return (
-    <form ref={ref} action={formAction} className={className}>
+    <Pending.Provider value={pending}>
+    <form ref={ref} onSubmit={onSubmit} className={className}>
       {children}
       <div aria-live="polite">
         {state?.error && <p className="mt-3 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">{state.error}</p>}
         {state?.ok && <p className="mt-3 rounded-xl bg-teal/10 px-4 py-2.5 text-sm font-semibold text-tealink">{state.ok}</p>}
       </div>
     </form>
+    </Pending.Provider>
   );
 }
 
 export function Submit({ children, variant = "red", className = "" }: { children: ReactNode; variant?: "red" | "navy" | "outline"; className?: string }) {
-  const { pending } = useFormStatus();
+  const formPending = useFormStatus().pending;
+  const pending = useContext(Pending) || formPending;
   const v = {
     red: "bg-redink text-white hover:bg-[#b30000]",
     navy: "bg-navy text-white hover:bg-blue",

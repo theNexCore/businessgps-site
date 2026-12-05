@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
 import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
@@ -51,6 +51,10 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="space-y-6">
+      <Link href="/members/lead/month" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-navy px-6 py-4 text-white">
+        <span><span className="font-bold">Plan a month</span> <span className="text-white/75">· book, weekly files and meetings, with a checklist of what’s missing</span></span>
+        <span className="font-bold">Open →</span>
+      </Link>
       {pending.length > 0 && (
         <Card eyebrow="Waiting on you" title={`Approve new accounts (${pending.length})`}>
           <ul className="divide-y divide-faint">
@@ -367,24 +371,9 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         </Card>
       </div>
 
-      <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "Set this month’s book"}>
-        <p className="mb-4 text-sm text-navy/65">Each book shows on everyone’s home page during its month, so next month’s can be saved ahead. Upload the summary below first, then pick it here.</p>
-        <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2" resetOnSuccess>
-          <Field label="Title" name="title" required />
-          <Field label="Author" name="author" />
-          <Field label="Month" name="month" placeholder="January 2027" required />
-          <Field label="Discussion date" name="discuss_on" type="date" />
-          <div className="md:col-span-2"><TextArea label="Why this book" name="why" /></div>
-          <Field label="Kindle link" name="kindle_url" type="url" />
-          <Field label="Order (paperback) link" name="paperback_url" type="url" />
-          <Field label="Audible link" name="audible_url" type="url" />
-          <Select label="Our summary" name="summary" defaultValue="">
-            <option value="">None yet</option>
-            {files.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
-          </Select>
-          {admin && <label className="flex items-center gap-2 text-sm font-semibold md:col-span-2"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
-          <div className="md:col-span-2"><Submit variant="navy">Save book</Submit></div>
-        </ActionForm>
+      <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "No book this month"}
+        action={<Link href="/members/lead/month" className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white">Plan a month</Link>}>
+        <p className="text-sm text-navy/65">Books, weekly files and meetings are set month by month in Plan a month. Each book only shows during its own month.</p>
       </Card>
 
       <Card eyebrow="Materials" title="Upload a month at once">

@@ -108,9 +108,8 @@ export function materialsList(chapterId: string) {
     WHERE m.chapter_id = ${chapterId} OR m.chapter_id IS NULL ORDER BY m.uploaded_at DESC`;
 }
 
-/** The chapter's current book: its own pick if it has one, else the all-chapters pick. */
 /** "January 2027" → "2027-01"; anything unreadable → null. */
-function bookMonthKey(month: string): string | null {
+export function bookMonthKey(month: string): string | null {
   const d = new Date(`1 ${month.trim()}`);
   if (Number.isNaN(d.getTime())) return null;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -281,4 +280,40 @@ export async function chapterLeads(): Promise<Record<string, string>> {
     SELECT mc.chapter_id, m.name FROM member_chapters mc JOIN members m ON m.id = mc.member_id
     WHERE mc.seat = 'Chapter Lead' AND m.status = 'active'`;
   return Object.fromEntries(rows.map((r) => [r.chapter_id, r.name]));
+}
+
+/** "2027-01" → "January 2027". */
+export function monthLabel(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** "2026-12" → "2027-01". */
+export function addMonths(key: string, n: number): string {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** The book saved for one month (the chapter's own pick first, else the all-chapters pick). */
+export async function bookForMonth(chapterId: string, key: string): Promise<Book | null> {
+  const rows = await sql<Book>`
+    SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL
+    ORDER BY (chapter_id IS NULL), created_at DESC`;
+  return rows.find((b) => bookMonthKey(b.month) === key) ?? null;
+}
+
+/** Next month's book, once members can see next month (the 20th, same as materials). */
+export async function nextBook(chapterId: string): Promise<Book | null> {
+  const today = todayCentral();
+  if (Number(today.slice(8, 10)) < 20) return null;
+  return bookForMonth(chapterId, addMonths(today.slice(0, 7), 1));
+}
+
+/** Every meeting in one calendar month. */
+export function meetingsInMonth(chapterId: string, key: string) {
+  return sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId}
+      AND meets_on >= ${key + "-01"}::date AND meets_on < (${key + "-01"}::date + interval '1 month')
+    ORDER BY meets_on`;
 }
