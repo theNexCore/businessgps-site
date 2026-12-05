@@ -58,8 +58,10 @@ export function MemberPicker({ members, name = "member", label = "Member", initi
 export type DirectoryMember = PickerMember & { email: string; phone: string | null };
 
 /** Every BusinessGPS member, grouped by industry, to find who to refer to. */
-export function IndustryDirectory({ members }: { members: DirectoryMember[] }) {
+export function IndustryDirectory({ members: everyone, myChapter }: { members: DirectoryMember[]; myChapter: number[] }) {
   const [q, setQ] = useState("");
+  const [mine, setMine] = useState(true);
+  const members = mine ? everyone.filter((m) => myChapter.includes(m.id)) : everyone;
   const [industry, setIndustry] = useState<string | null>(null);
   const key = (m: DirectoryMember) => m.industry?.trim() || "Other";
   const industries = [...new Set(members.map(key))].sort((a, b) => (a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b)));
@@ -70,7 +72,15 @@ export function IndustryDirectory({ members }: { members: DirectoryMember[] }) {
 
   return (
     <div>
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="What does your contact need? (e.g. insurance, roofing)"
+      <div className="mb-3 flex gap-2">
+        {([[true, "My chapter"], [false, "All chapters"]] as const).map(([v, l]) => (
+          <button key={l} type="button" onClick={() => { setMine(v); setIndustry(null); }}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${mine === v ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by industry (e.g. insurance, roofing)"
         aria-label="Search members by industry" className={inputClass} autoComplete="off" />
       <div className="mt-3 flex flex-wrap gap-2">
         {industries.map((i) => (

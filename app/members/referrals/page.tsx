@@ -1,5 +1,5 @@
 import { requireMember } from "@/lib/members/dal";
-import { allMembers, openNeeds, referralsFor, wins } from "@/lib/members/queries";
+import { allMembers, chapterMembers, openNeeds, referralsFor, wins } from "@/lib/members/queries";
 import Link from "next/link";
 import { chapters } from "@/data/chapters";
 import { IndustryDirectory, MemberPicker, type DirectoryMember } from "@/components/members/MemberPicker";
@@ -15,7 +15,8 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
   const me = await requireMember();
   const { to, tab: requested } = await searchParams;
   const tab = requested === "got" || requested === "need" ? requested : "give";
-  const [people, refs, chapterWins, needs] = await Promise.all([allMembers(), referralsFor(me.id), wins(me.chapter_id, 30), openNeeds()]);
+  const [people, refs, chapterWins, needs, mine] = await Promise.all([allMembers(), referralsFor(me.id), wins(me.chapter_id, 30), openNeeds(), chapterMembers(me.chapter_id)]);
+  const chapterIds = mine.map((p) => p.id);
   const chapterName = (id: string) => (chapters.find((c) => c.id === id)?.name ?? "").replace(/^NexCore /, "");
   // Referrals go to any BusinessGPS member, in any chapter.
   const others: DirectoryMember[] = people.filter((p) => p.id !== me.id).map((p) => ({
@@ -36,8 +37,8 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
       </nav>
 
       {tab === "give" && (<>
-      <Card eyebrow="Give a referral" title="Find a member by industry" className="lg:col-span-2">
-        <IndustryDirectory members={others} />
+      <Card eyebrow="Give a referral" title="I have someone, or someone I know, who needs…" className="lg:col-span-2">
+        <IndustryDirectory members={others} myChapter={chapterIds} />
       </Card>
 
       <div id="send" className="lg:col-span-2 -mb-6" />
