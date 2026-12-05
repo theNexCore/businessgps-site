@@ -32,6 +32,13 @@ export function memberHorizon(today = todayCentral()): string {
 }
 
 /** Upcoming meetings. Members only see through memberHorizon(); leaders can pass no horizon. */
+/** Today's meeting in this chapter, if there is one. */
+export async function todaysMeeting(chapterId: string): Promise<Meeting | null> {
+  const rows = await sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on = ${todayCentral()} AND NOT cancelled LIMIT 1`;
+  return rows[0] ?? null;
+}
+
 export function upcomingMeetings(chapterId: string, limit = 6, horizon: string | null = memberHorizon()) {
   return sql<Meeting>`
     SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on >= ${todayCentral()}

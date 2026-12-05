@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
+import { todaysMeeting } from "@/lib/members/queries";
+import Link from "next/link";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
 
@@ -10,6 +12,8 @@ export const metadata: Metadata = { title: { default: "Back Office", template: "
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
+  // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
+  const today = isLeader(me) ? await todaysMeeting(me.chapter_id) : null;
   return (
     <div className="bg-wash pb-20">
       <div className="on-navy bg-navy text-white">
@@ -43,6 +47,16 @@ export default async function MembersLayout({ children }: { children: React.Reac
           </div>
         </Container>
       </div>
+      {today && (
+        <div className="bg-redink text-white">
+          <Container className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <p className="font-bold">Meeting day: {today.title}. Check members and guests in as they arrive.</p>
+            <Link href={`/members/lead/check-in?m=${today.id}`} className="rounded-full bg-white px-5 py-2 text-sm font-bold text-redink hover:bg-faint">
+              Open check-in
+            </Link>
+          </Container>
+        </div>
+      )}
       <Container className="pt-8">{children}</Container>
     </div>
   );
