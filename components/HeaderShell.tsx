@@ -232,10 +232,29 @@ export function HeaderShell({ lockup, utilityBar }: { lockup: Lockup; utilityBar
   const [condensed, setCondensed] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > 60);
-    onScroll();
+    // Shrinking the header shortens the page, which moves the scroll position,
+    // which could flip it back — the "shaking" loop. A wide gap between the
+    // condense and expand points (hysteresis) breaks that loop.
+    let frame = 0;
+    let current = false;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const next = current ? y > 8 : y > 140;
+      if (next !== current) {
+        current = next;
+        setCondensed(next);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   // Mark and wordmark are sized independently, so the wordmark can never shrink
