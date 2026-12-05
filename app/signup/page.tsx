@@ -18,7 +18,10 @@ export default function SignupPage() {
           For BusinessGPS members. A chapter leader approves new accounts, then you sign in with the password you set here.
         </p>
         <ActionForm action={signup} className="mt-8 space-y-4" resetOnSuccess>
-          <Field label="Your name" name="name" autoComplete="name" required />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="First name" name="first_name" autoComplete="given-name" required />
+            <Field label="Last name" name="last_name" autoComplete="family-name" required />
+          </div>
           <Field label="Email" name="email" type="email" autoComplete="email" required />
           <Field label="Business" hint="(optional)" name="business" autoComplete="organization" />
           <Field label="Phone" name="phone" type="tel" autoComplete="tel" required />

@@ -34,7 +34,9 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function signup(_: FormState, form: FormData): Promise<FormState> {
-  const name = clean(form.get("name"));
+  const first = clean(form.get("first_name"));
+  const last = clean(form.get("last_name"));
+  const name = `${first} ${last}`.trim();
   const email = clean(form.get("email")).toLowerCase();
   const business = clean(form.get("business"));
   const phone = clean(form.get("phone"));
@@ -42,7 +44,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   const password = clean(form.get("password"));
   const confirm = clean(form.get("confirm"));
 
-  if (!name || !email || !phone || !chapter || !password) return { error: "Name, email, phone, chapter and password are required." };
+  if (!first || !last || !email || !phone || !chapter || !password) return { error: "First name, last name, email, phone, chapter and password are required." };
   if (phone.replace(/\D/g, "").length < 10) return { error: "Add a phone number with area code." };
   if (!emailOk(email)) return { error: "That email doesn’t look right." };
   if (!chapters.some((c) => c.id === chapter)) return { error: "Pick your chapter." };
