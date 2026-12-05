@@ -30,7 +30,12 @@ export function UtilityBar() {
               <span>{contact.address}</span>
             </a>
           </div>
-          <SocialIcons iconClassName="h-3.5 w-3.5" />
+          <div className="flex items-center gap-5">
+            <a href="/login" className="font-bold tracking-tight text-white/90 transition-colors hover:text-white">
+              Member Login
+            </a>
+            <SocialIcons iconClassName="h-3.5 w-3.5" />
+          </div>
         </div>
       </Container>
     </div>

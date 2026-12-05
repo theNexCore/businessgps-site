@@ -1,0 +1,60 @@
+-- BusinessGPS member back office. Neon project: "BusinessGPS Members".
+CREATE TABLE members (
+  id serial PRIMARY KEY,
+  email text UNIQUE NOT NULL,
+  name text NOT NULL,
+  business text, phone text, website text, industry text, bio text, ideal_referral text,
+  chapter_id text NOT NULL,
+  seat text,
+  role text NOT NULL DEFAULT 'member' CHECK (role IN ('member','leader','admin')),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','inactive')),
+  password_hash text,
+  must_change_password boolean NOT NULL DEFAULT false,
+  joined_on date NOT NULL DEFAULT CURRENT_DATE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE meetings (
+  id serial PRIMARY KEY, chapter_id text NOT NULL, meets_on date NOT NULL, title text NOT NULL,
+  focus text, summary text, prep text, cancelled boolean NOT NULL DEFAULT false,
+  UNIQUE (chapter_id, meets_on)
+);
+CREATE TABLE attendance (
+  meeting_id int NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  present boolean NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (meeting_id, member_id)
+);
+CREATE TABLE referrals (
+  id serial PRIMARY KEY,
+  from_member int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  to_member int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  contact_name text NOT NULL, contact_info text, notes text,
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','won','not a fit')),
+  value_cents int, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE guests (
+  id serial PRIMARY KEY, chapter_id text NOT NULL, name text NOT NULL, email text, phone text, business text,
+  invited_by int REFERENCES members(id) ON DELETE SET NULL, notes text, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE guest_visits (
+  guest_id int NOT NULL REFERENCES guests(id) ON DELETE CASCADE,
+  meeting_id int NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  recorded_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (guest_id, meeting_id)
+);
+CREATE TABLE posts (
+  id serial PRIMARY KEY, chapter_id text,
+  kind text NOT NULL CHECK (kind IN ('announcement','event','giveback','news')),
+  title text NOT NULL, body text NOT NULL, event_on date, location text, link text,
+  posted_by int REFERENCES members(id) ON DELETE SET NULL, pinned boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE wins (
+  id serial PRIMARY KEY, member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  chapter_id text NOT NULL, body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE materials (
+  id serial PRIMARY KEY, title text NOT NULL, filename text NOT NULL,
+  content_type text NOT NULL DEFAULT 'application/pdf', audience text[] NOT NULL DEFAULT '{all}',
+  chapter_id text, month text, note text, size_bytes int NOT NULL, content bytea NOT NULL,
+  uploaded_by int REFERENCES members(id) ON DELETE SET NULL, uploaded_at timestamptz NOT NULL DEFAULT now()
+);

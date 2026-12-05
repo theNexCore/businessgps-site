@@ -1,0 +1,125 @@
+import "server-only";
+import { sql, sqlRaw, MEMBER_COLUMNS, type Meeting, type Member, type MaterialRow, type Post, type Referral } from "./db";
+
+/** Today in Central time, as YYYY-MM-DD. Meetings are local-date events. */
+export function todayCentral(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+}
+
+export function chapterMembers(chapterId: string, includePending = false) {
+  return sqlRaw<Member>(
+    `SELECT ${MEMBER_COLUMNS} FROM members
+     WHERE chapter_id = $1 AND (status = 'active' OR ($2 AND status = 'pending'))
+     ORDER BY name`,
+    [chapterId, includePending],
+  );
+}
+
+export async function nextMeeting(chapterId: string): Promise<Meeting | null> {
+  const rows = await sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on >= ${todayCentral()} AND NOT cancelled
+    ORDER BY meets_on LIMIT 1`;
+  return rows[0] ?? null;
+}
+
+export function upcomingMeetings(chapterId: string, limit = 6) {
+  return sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on >= ${todayCentral()}
+    ORDER BY meets_on LIMIT ${limit}`;
+}
+
+export function recentMeetings(chapterId: string, limit = 12) {
+  return sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId}
+    ORDER BY abs(meets_on - ${todayCentral()}::date), meets_on DESC LIMIT ${limit}`;
+}
+
+/**
+ * Attendance rate: meetings attended ÷ meetings held (not cancelled, already
+ * happened, on or after the member joined, and where attendance was taken).
+ */
+export async function attendance(member: Member) {
+  const rows = await sql<{ held: number; attended: number }>`
+    SELECT count(*)::int AS held,
+           count(*) FILTER (WHERE a.present)::int AS attended
+    FROM meetings mt
+    LEFT JOIN attendance a ON a.meeting_id = mt.id AND a.member_id = ${member.id}
+    WHERE mt.chapter_id = ${member.chapter_id} AND NOT mt.cancelled
+      AND mt.meets_on <= ${todayCentral()} AND mt.meets_on >= ${member.joined_on}
+      AND EXISTS (SELECT 1 FROM attendance x WHERE x.meeting_id = mt.id)`;
+  const { held, attended } = rows[0] ?? { held: 0, attended: 0 };
+  return { held, attended, pct: held ? Math.round((attended / held) * 100) : null };
+}
+
+export function referralsFor(memberId: number) {
+  return sql<Referral>`
+    SELECT r.*, f.name AS from_name, t.name AS to_name
+    FROM referrals r JOIN members f ON f.id = r.from_member JOIN members t ON t.id = r.to_member
+    WHERE r.from_member = ${memberId} OR r.to_member = ${memberId}
+    ORDER BY r.created_at DESC`;
+}
+
+export async function referralStats(memberId: number) {
+  const rows = await sql<{ given: number; received: number; won_cents: number }>`
+    SELECT count(*) FILTER (WHERE from_member = ${memberId})::int AS given,
+           count(*) FILTER (WHERE to_member = ${memberId})::int AS received,
+           coalesce(sum(value_cents) FILTER (WHERE to_member = ${memberId} AND status = 'won'), 0)::int AS won_cents
+    FROM referrals WHERE from_member = ${memberId} OR to_member = ${memberId}`;
+  return rows[0];
+}
+
+export function posts(chapterId: string, limit = 20) {
+  return sql<Post>`
+    SELECT p.*, m.name AS author FROM posts p LEFT JOIN members m ON m.id = p.posted_by
+    WHERE p.chapter_id = ${chapterId} OR p.chapter_id IS NULL
+    ORDER BY p.pinned DESC, coalesce(p.event_on, p.created_at::date) DESC, p.created_at DESC
+    LIMIT ${limit}`;
+}
+
+export function wins(chapterId: string, limit = 20) {
+  return sql<{ id: number; body: string; created_at: Date; name: string; member_id: number }>`
+    SELECT w.id, w.body, w.created_at, w.member_id, m.name FROM wins w JOIN members m ON m.id = w.member_id
+    WHERE w.chapter_id = ${chapterId} ORDER BY w.created_at DESC LIMIT ${limit}`;
+}
+
+export function materialsList(chapterId: string) {
+  return sql<MaterialRow>`
+    SELECT id, title, filename, audience, chapter_id, month, note, size_bytes, uploaded_at FROM materials
+    WHERE chapter_id = ${chapterId} OR chapter_id IS NULL ORDER BY uploaded_at DESC`;
+}
+
+export function attendanceFor(meetingId: number) {
+  return sql<{ member_id: number; present: boolean }>`SELECT member_id, present FROM attendance WHERE meeting_id = ${meetingId}`;
+}
+
+export function guestsFor(chapterId: string) {
+  return sql<{ id: number; name: string; business: string | null; email: string | null; phone: string | null; invited_by_name: string | null; visits: number; last_visit: string | null }>`
+    SELECT g.id, g.name, g.business, g.email, g.phone, m.name AS invited_by_name,
+           count(v.meeting_id)::int AS visits, max(mt.meets_on) AS last_visit
+    FROM guests g
+    LEFT JOIN members m ON m.id = g.invited_by
+    LEFT JOIN guest_visits v ON v.guest_id = g.id
+    LEFT JOIN meetings mt ON mt.id = v.meeting_id
+    WHERE g.chapter_id = ${chapterId}
+    GROUP BY g.id, m.name ORDER BY max(mt.meets_on) DESC NULLS LAST, g.name`;
+}
+
+export function guestsAt(meetingId: number) {
+  return sql<{ id: number; name: string; business: string | null }>`
+    SELECT g.id, g.name, g.business FROM guest_visits v JOIN guests g ON g.id = v.guest_id
+    WHERE v.meeting_id = ${meetingId} ORDER BY g.name`;
+}
+
+export function chapterAttendance(chapterId: string) {
+  return sql<{ member_id: number; held: number; attended: number }>`
+    SELECT m.id AS member_id,
+           count(mt.id)::int AS held,
+           count(mt.id) FILTER (WHERE a.present)::int AS attended
+    FROM members m
+    LEFT JOIN meetings mt ON mt.chapter_id = m.chapter_id AND NOT mt.cancelled
+      AND mt.meets_on <= ${todayCentral()} AND mt.meets_on >= m.joined_on
+      AND EXISTS (SELECT 1 FROM attendance x WHERE x.meeting_id = mt.id)
+    LEFT JOIN attendance a ON a.meeting_id = mt.id AND a.member_id = m.id
+    WHERE m.chapter_id = ${chapterId} AND m.status = 'active'
+    GROUP BY m.id`;
+}
