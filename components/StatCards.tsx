@@ -1,13 +1,12 @@
 /**
- * The shape of a chapter: eight figures, four across, two rows.
+ * The shape of a chapter: four across.
  * Order is fixed by the brief — cadence first, then the room, then the year.
  */
-const stats = [
+const stats: { value: string; label: string; tight?: boolean }[] = [
   { value: "Once", label: "a week" },
   { value: "70", label: "minutes, hard stop" },
   { value: "30", label: "members max" },
   { value: "1", label: "member per industry" },
-  { value: "13", label: "-week growth cycle", tight: true },
   { value: "8", label: "leadership seats" },
   { value: "1", label: "community impacted" },
   { value: "A room", label: "transformed" },
