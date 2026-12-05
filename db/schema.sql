@@ -142,3 +142,7 @@ ALTER TABLE books ADD COLUMN summary_text text;
 ALTER TABLE books ADD COLUMN audio_alt_material_id int REFERENCES materials(id) ON DELETE SET NULL;
 ALTER TABLE books ADD COLUMN audio_status text;
 ALTER TABLE books ADD COLUMN audio_error text;
+
+-- Named upload slots in Plan a month: book-summary, packet, handout (week), facilitator (week).
+ALTER TABLE materials ADD COLUMN slot text;
+ALTER TABLE materials ADD COLUMN week int; -- week of the month (1-5) for files shared by every chapter

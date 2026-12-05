@@ -140,6 +140,8 @@ export type Book = {
 
 export type MaterialRow = {
   id: number;
+  slot: string | null;
+  week: number | null;
   meeting_id: number | null;
   meets_on: string | null;
   meeting_title: string | null;

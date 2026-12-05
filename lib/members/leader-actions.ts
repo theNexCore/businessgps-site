@@ -479,3 +479,47 @@ export async function saveBookSummary(_: FormState, form: FormData): Promise<For
   done();
   return { ok: "Saved. Both audio versions are being made now; refresh in a few minutes." };
 }
+
+const SLOTS = {
+  "book-summary": { audience: ["all"], label: "Book summary" },
+  packet: { audience: ["all"], label: "Member packet" },
+  handout: { audience: ["all"], label: "Member handout" },
+  facilitator: { audience: ["leaders"], label: "Facilitator guide" },
+} as const;
+type Slot = keyof typeof SLOTS;
+
+/**
+ * One named upload in Plan a month's checklist. Uploading into a filled slot replaces it.
+ * book-summary also becomes the book's "Read our summary" file.
+ */
+export async function uploadSlot(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const slot = clean(form.get("slot")) as Slot;
+  const cfg = SLOTS[slot];
+  if (!cfg) return { error: "Unknown upload." };
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
+  if (file.size > MAX_UPLOAD) return { error: "That file is over 4 MB. Compress the PDF and try again." };
+  const key = clean(form.get("month"));
+  if (!/^\d{4}-\d{2}$/.test(key)) return { error: "Missing month." };
+  const month = monthLabel(key);
+  const week = Number(clean(form.get("week"))) || null;
+  if ((slot === "handout" || slot === "facilitator") && !(week && week >= 1 && week <= 5)) return { error: "Missing week." };
+  // Admins plan for every chapter at once (the same month everywhere); a chapter leader's upload is for their chapter.
+  const scope = me.role === "admin" ? null : me.chapter_id;
+  const bookId = Number(clean(form.get("book"))) || null;
+  const title = clean(form.get("title")) || (week ? `${cfg.label} · ${month.split(" ")[0]}, week ${week}` : `${cfg.label} · ${month}`);
+  const buf = Buffer.from(await file.arrayBuffer());
+  // Uploading into a filled slot replaces it.
+  await sql`DELETE FROM materials WHERE slot = ${slot} AND month = ${month} AND week IS NOT DISTINCT FROM ${week}
+            AND chapter_id IS NOT DISTINCT FROM ${scope}`;
+  const [row] = await sql<{ id: number }>`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, week, size_bytes, content, uploaded_by, slot)
+    VALUES (${title}, ${file.name}, ${file.type || "application/octet-stream"}, ${[...cfg.audience]}, ${scope},
+            ${month}, ${week}, ${buf.length}, ${buf}, ${me.id}, ${slot})
+    RETURNING id`;
+  if (slot === "book-summary" && bookId)
+    await sql`UPDATE books SET summary_material_id = ${row.id} WHERE id = ${bookId} AND (chapter_id = ${me.chapter_id} OR (chapter_id IS NULL AND ${me.role === "admin"}))`;
+  done();
+  return { ok: `${cfg.label} uploaded${scope ? "" : " for every chapter"}.` };
+}

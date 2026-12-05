@@ -104,8 +104,12 @@ export function wins(chapterId: string, limit = 20) {
 export function materialsList(chapterId: string) {
   return sql<MaterialRow>`
     SELECT m.id, m.title, m.filename, m.audience, m.chapter_id, m.month, m.note, m.size_bytes, m.uploaded_at,
-           m.meeting_id, mt.meets_on, mt.title AS meeting_title
-    FROM materials m LEFT JOIN meetings mt ON mt.id = m.meeting_id
+           mt.id AS meeting_id, mt.meets_on, mt.title AS meeting_title, m.slot, m.week
+    FROM materials m
+    -- A file is tied to one meeting, or to "week N of a month", which lands on this chapter's meeting that week.
+    LEFT JOIN meetings mt ON mt.id = m.meeting_id
+      OR (m.meeting_id IS NULL AND m.week IS NOT NULL AND mt.chapter_id = ${chapterId} AND NOT mt.cancelled
+          AND to_char(mt.meets_on, 'FMMonth YYYY') = m.month AND ceil(extract(day FROM mt.meets_on) / 7) = m.week)
     WHERE m.chapter_id = ${chapterId} OR m.chapter_id IS NULL ORDER BY m.uploaded_at DESC`;
 }
 

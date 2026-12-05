@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
-import { deleteMaterial, saveBook, saveBookSummary, saveMeeting, uploadMaterial } from "@/lib/members/leader-actions";
+import { deleteMaterial, saveBook, saveBookSummary, saveMeeting, uploadMaterial, uploadSlot } from "@/lib/members/leader-actions";
 import { BookAudio } from "@/components/members/BookAudio";
 import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -48,6 +48,25 @@ function Audience() {
   );
 }
 
+function SlotRow({ label, hint, file, fields }: { label: string; hint: string; file?: MaterialRow; fields: Record<string, string | number> }) {
+  return (
+    <li className="grid gap-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center">
+      <div className="flex gap-3">
+        <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${file ? "bg-tealink" : "bg-redink"}`}>{file ? "✓" : "!"}</span>
+        <div>
+          <p className="font-bold text-navy">{label}</p>
+          <p className="text-sm text-navy/60">{file ? <a href={`/members/files/${file.id}`} className="text-blue hover:underline">{file.filename}</a> : hint}</p>
+        </div>
+      </div>
+      <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
+        {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+        <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
+        <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
+      </ActionForm>
+    </li>
+  );
+}
+
 export default async function MonthPlanner({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const me = await requireLeader();
   const thisMonth = todayCentral().slice(0, 7);
@@ -67,6 +86,10 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
   const monthFiles = files.filter((f) => !f.meeting_id && f.month && bookMonthKey(f.month) === key);
   const opens = key <= thisMonth ? "now" : `on ${fmtDate(`${addMonths(key, -1)}-20`, { month: "long", day: "numeric" })}`;
   const spotCount = spots.length;
+  const slotFile = (slot: string, week?: number) =>
+    files.find((f) => f.slot === slot && f.month === label && (week ? f.week === week : !f.week));
+  const weekCount = 5;
+  const chapterMeetingFor = (w: number) => held.find((x) => Math.ceil(Number(x.meets_on.slice(8, 10)) / 7) === w);
 
   return (
     <div className="space-y-6">
@@ -87,23 +110,39 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
           <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
           <Check ok={!!book?.audio_material_id && !!book?.audio_alt_material_id}>Book summary audio (both voices)</Check>
-          <Check ok={monthFiles.some((f) => !leadersOnly(f))}>Member packet for the month (month at a glance)</Check>
+          <Check ok={!!slotFile("packet")}>Member packet for the month</Check>
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
           {held.map((x) => {
-            const wf = weekFiles(x.id);
-            return (
-              <Check key={x.id} ok={!!x.prep && wf.some((f) => !leadersOnly(f)) && wf.some(leadersOnly)}>
-                {fmtDate(x.meets_on)} · {x.title}: {[x.prep ? null : "work before the meeting", wf.some((f) => !leadersOnly(f)) ? null : "member file", wf.some(leadersOnly) ? null : "facilitator guide"].filter(Boolean).join(", ") || "ready"}
-              </Check>
-            );
+            const w = Math.ceil(Number(x.meets_on.slice(8, 10)) / 7);
+            const missing = [x.prep ? null : "work before the meeting", slotFile("handout", w) ? null : "member handout", slotFile("facilitator", w) ? null : "facilitator guide"].filter(Boolean);
+            return <Check key={x.id} ok={!missing.length}>Week {w} · {fmtDate(x.meets_on)} · {x.title}: {missing.join(", ") || "ready"}</Check>;
           })}
           <Check ok={spotCount >= 3}>Spotlights scheduled: {spotCount} of 3</Check>
         </ul>
       </Card>
 
+      <Card eyebrow={me.role === "admin" ? "Uploads · for every chapter" : "Uploads"} title={`What to upload for ${label}`}>
+        <p className="mb-2 text-sm text-navy/65">
+          One slot per file. Weekly files land on each chapter’s own meeting that week. Uploading into a filled slot replaces it.
+        </p>
+        <ul className="divide-y divide-faint">
+          <SlotRow label="Book summary (PDF)" hint="The written summary. Becomes “Read our summary” on the book card." file={slotFile("book-summary")}
+            fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
+          <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+          {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
+            const mt = chapterMeetingFor(w);
+            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
+            return [
+              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
+              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />,
+            ];
+          })}
+        </ul>
+      </Card>
+
       <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
         <p className="mb-4 text-sm text-navy/65">
-          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick “Replace it”." : ""} Upload the summary first (below), then pick it here.
+          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick “Replace it”." : ""} The book summary PDF is attached from the upload list above.
         </p>
         <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2">
           <input type="hidden" name="month" value={key} />
