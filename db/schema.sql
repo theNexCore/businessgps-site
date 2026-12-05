@@ -125,3 +125,9 @@ CREATE TABLE referral_needs (
   closed boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Newsletter sign-ups from the site's own form (also sent on to Sender when SENDER_API_TOKEN is set).
+CREATE TABLE subscribers (
+  id serial PRIMARY KEY, email text UNIQUE NOT NULL, name text,
+  sent_to_sender boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now()
+);

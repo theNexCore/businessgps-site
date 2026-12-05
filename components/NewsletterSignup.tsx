@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SenderForm } from "./SenderForm";
+import { NewsletterForm } from "./NewsletterForm";
 import { Band, Eyebrow, SectionHeading } from "./ui";
 
 const headline = "Get BusinessGPS This Week";
@@ -30,7 +30,7 @@ export function FooterNewsletter() {
         <p className="mt-2 max-w-sm text-sm text-white/70">{subtext}</p>
       </div>
       <div>
-        <SenderForm tone="navy" />
+        <NewsletterForm tone="navy" />
         <ConsentNote className="text-white/60" />
       </div>
     </section>
@@ -48,7 +48,7 @@ export function NewsletterBand() {
           <p className="prose-body mt-6 max-w-md text-lg text-navy/80">{subtext}</p>
         </div>
         <div>
-          <SenderForm tone="light" />
+          <NewsletterForm tone="light" />
           <ConsentNote className="text-navy/70" />
         </div>
       </div>
