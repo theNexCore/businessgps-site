@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, sqlRaw, MEMBER_COLUMNS, type Meeting, type Member, type MaterialRow, type Post, type Referral } from "./db";
+import { sql, sqlRaw, MEMBER_COLUMNS, type Book, type Meeting, type Member, type MaterialRow, type Post, type Referral } from "./db";
 
 /** Today in Central time, as YYYY-MM-DD. Meetings are local-date events. */
 export function todayCentral(): string {
@@ -19,13 +19,23 @@ export function chapterMembers(chapterId: string, includePending = false) {
 export async function nextMeeting(chapterId: string): Promise<Meeting | null> {
   const rows = await sql<Meeting>`
     SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on >= ${todayCentral()} AND NOT cancelled
+      AND meets_on <= ${memberHorizon()}::date
     ORDER BY meets_on LIMIT 1`;
   return rows[0] ?? null;
 }
 
-export function upcomingMeetings(chapterId: string, limit = 6) {
+/** Last day members can see on the calendar: the end of next month (in December, through January). */
+export function memberHorizon(today = todayCentral()): string {
+  const [y, m] = today.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m + 1, 0)); // day 0 = last day of the month before
+  return end.toISOString().slice(0, 10);
+}
+
+/** Upcoming meetings. Members only see through memberHorizon(); leaders can pass no horizon. */
+export function upcomingMeetings(chapterId: string, limit = 6, horizon: string | null = memberHorizon()) {
   return sql<Meeting>`
     SELECT * FROM meetings WHERE chapter_id = ${chapterId} AND meets_on >= ${todayCentral()}
+      AND (${horizon}::date IS NULL OR meets_on <= ${horizon}::date)
     ORDER BY meets_on LIMIT ${limit}`;
 }
 
@@ -87,6 +97,14 @@ export function materialsList(chapterId: string) {
   return sql<MaterialRow>`
     SELECT id, title, filename, audience, chapter_id, month, note, size_bytes, uploaded_at FROM materials
     WHERE chapter_id = ${chapterId} OR chapter_id IS NULL ORDER BY uploaded_at DESC`;
+}
+
+/** The chapter's current book: its own pick if it has one, else the all-chapters pick. */
+export async function currentBook(chapterId: string): Promise<Book | null> {
+  const rows = await sql<Book>`
+    SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL
+    ORDER BY created_at DESC, (chapter_id IS NULL) LIMIT 1`;
+  return rows[0] ?? null;
 }
 
 export function membershipsFor(ids: number[]) {

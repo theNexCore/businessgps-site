@@ -161,6 +161,28 @@ export async function deletePost(form: FormData) {
   done();
 }
 
+/* ---------- This month's book ---------- */
+
+const urlOrNull = (v: string) => (/^https?:\/\//i.test(v) ? v : null);
+
+export async function saveBook(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const title = clean(form.get("title"));
+  const month = clean(form.get("month"));
+  if (!title || !month) return { error: "A title and a month are required." };
+  const discussOn = clean(form.get("discuss_on"));
+  const summary = Number(clean(form.get("summary"))) || null;
+  const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  await sql`
+    INSERT INTO books (chapter_id, month, title, author, discuss_on, why, kindle_url, paperback_url, audible_url, summary_material_id)
+    VALUES (${scope}, ${month}, ${title}, ${orNull(clean(form.get("author")))},
+            ${/^\d{4}-\d{2}-\d{2}$/.test(discussOn) ? discussOn : null}, ${orNull(clean(form.get("why")))},
+            ${urlOrNull(clean(form.get("kindle_url")))}, ${urlOrNull(clean(form.get("paperback_url")))},
+            ${urlOrNull(clean(form.get("audible_url")))}, ${summary})`;
+  done();
+  return { ok: "Book of the month saved." };
+}
+
 /* ---------- Materials ---------- */
 
 const MAX_UPLOAD = 4 * 1024 * 1024; // Vercel caps a request body at 4.5 MB.

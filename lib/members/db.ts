@@ -105,6 +105,20 @@ export type Post = {
   author: string | null;
 };
 
+export type Book = {
+  id: number;
+  chapter_id: string | null;
+  month: string;
+  title: string;
+  author: string | null;
+  discuss_on: string | null;
+  why: string | null;
+  kindle_url: string | null;
+  paperback_url: string | null;
+  audible_url: string | null;
+  summary_material_id: number | null;
+};
+
 export type MaterialRow = {
   id: number;
   title: string;

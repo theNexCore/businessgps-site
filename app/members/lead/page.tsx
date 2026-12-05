@@ -1,7 +1,7 @@
 import { requireLeader } from "@/lib/members/dal";
-import { chapterAttendance, chapterMembers, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { SEATS } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
@@ -11,12 +11,13 @@ export const metadata = { title: "Leadership" };
 export default async function LeadPage() {
   const me = await requireLeader();
   const admin = me.role === "admin";
-  const [people, att, meetings, feed, files] = await Promise.all([
+  const [people, att, meetings, feed, files, book] = await Promise.all([
     chapterMembers(me.chapter_id, true),
     chapterAttendance(me.chapter_id),
-    upcomingMeetings(me.chapter_id, 10),
+    upcomingMeetings(me.chapter_id, 10, null),
     posts(me.chapter_id, 30),
     materialsList(me.chapter_id),
+    currentBook(me.chapter_id),
   ]);
   const pending = people.filter((p) => p.status === "pending");
   const active = people.filter((p) => p.status === "active");
@@ -173,6 +174,26 @@ export default async function LeadPage() {
           </ul>
         </Card>
       </div>
+
+      <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "Set this month’s book"}>
+        <p className="mb-4 text-sm text-navy/65">Saving a new book replaces the one on everyone’s home page. Upload the summary below first, then pick it here.</p>
+        <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2" resetOnSuccess>
+          <Field label="Title" name="title" required />
+          <Field label="Author" name="author" />
+          <Field label="Month" name="month" placeholder="January 2027" required />
+          <Field label="Discussion date" name="discuss_on" type="date" />
+          <div className="md:col-span-2"><TextArea label="Why this book" name="why" /></div>
+          <Field label="Kindle link" name="kindle_url" type="url" />
+          <Field label="Order (paperback) link" name="paperback_url" type="url" />
+          <Field label="Audible link" name="audible_url" type="url" />
+          <Select label="Our summary" name="summary" defaultValue="">
+            <option value="">None yet</option>
+            {files.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+          </Select>
+          {admin && <label className="flex items-center gap-2 text-sm font-semibold md:col-span-2"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
+          <div className="md:col-span-2"><Submit variant="navy">Save book</Submit></div>
+        </ActionForm>
+      </Card>
 
       <Card eyebrow="Materials" title="Upload a file">
         <ActionForm action={uploadMaterial} className="grid gap-4 md:grid-cols-2" resetOnSuccess>

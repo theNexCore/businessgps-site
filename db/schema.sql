@@ -68,3 +68,10 @@ CREATE TABLE member_chapters (
   PRIMARY KEY (member_id, chapter_id)
 );
 CREATE UNIQUE INDEX member_chapters_one_per_seat ON member_chapters (chapter_id, seat) WHERE seat IS NOT NULL;
+-- This month's book: shown on every member's home page.
+CREATE TABLE books (
+  id serial PRIMARY KEY, chapter_id text, month text NOT NULL, title text NOT NULL, author text,
+  discuss_on date, why text, kindle_url text, paperback_url text, audible_url text,
+  summary_material_id int REFERENCES materials(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);

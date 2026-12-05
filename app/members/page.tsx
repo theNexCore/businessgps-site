@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { attendance, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
+import { attendance, currentBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
+import { BookCard } from "@/components/members/BookCard";
 
 export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
-  const [meeting, upcoming, att, stats, feed, recentWins] = await Promise.all([
+  const [meeting, upcoming, att, stats, feed, recentWins, book] = await Promise.all([
     nextMeeting(me.chapter_id),
-    upcomingMeetings(me.chapter_id, 6),
+    upcomingMeetings(me.chapter_id, 10),
     attendance(me),
     referralStats(me.id),
     posts(me.chapter_id, 6),
     wins(me.chapter_id, 5),
+    currentBook(me.chapter_id),
   ]);
 
   return (
@@ -37,6 +39,8 @@ export default async function MembersHome() {
             <p className="text-navy/60">Your Chapter Lead hasn’t posted the next meeting yet.</p>
           )}
         </Card>
+
+        {book && <BookCard book={book} />}
 
         <Card eyebrow="Chapter news" title="Announcements, events and giveback">
           <PostList items={feed} />
@@ -63,7 +67,7 @@ export default async function MembersHome() {
           </dl>
         </Card>
 
-        <Card eyebrow="Coming up" title="Next few weeks">
+        <Card eyebrow="Coming up" title="This month and next">
           <ul className="divide-y divide-faint">
             {upcoming.map((m) => (
               <li key={m.id} className={`py-3 ${m.cancelled ? "text-navy/45" : ""}`}>
