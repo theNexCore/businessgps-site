@@ -1,7 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { routeNotice } from "./notify";
+import { routeNotice, sendEmail } from "./notify";
+
+/** The member's own confirmation once their membership is paid. */
+function welcome(m: { name: string; email: string }, billing: string) {
+  return sendEmail({
+    to: m.email,
+    subject: "Welcome to BusinessGPS",
+    text: `Hi ${m.name.split(" ")[0]},\n\nWelcome to BusinessGPS. Your membership is confirmed.\n\n${billing}\n\nEverything for your chapter lives in your back office: this week's work, the book of the month, referrals and your roster.\nhttps://www.ourbizgps.com/members\n\nWe're glad you're in the room.\nBusinessGPS`,
+  });
+}
 import { sql } from "./db";
 import { requireMember } from "./dal";
 import { chapterLaunched } from "./queries";
@@ -49,6 +58,7 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
         ON CONFLICT (square_invoice_id) DO NOTHING`;
       await sql`UPDATE members SET payment_status = CASE WHEN payment_status = 'comped' THEN payment_status ELSE 'waiting' END,
         last_payment_at = now(), last_payment_cents = ${plan.amountCents} WHERE id = ${me.id}`;
+      await welcome(me, "Today’s payment covers your chapter’s launch month. Monthly billing starts the month after launch.");
       revalidatePath("/members", "layout");
       return {
         ok: "You’re in. Today’s payment covers your chapter’s launch month; monthly billing starts the month after launch.",
@@ -67,6 +77,7 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
         paid_through = COALESCE(${sub.charged_through_date ?? null}::date, paid_through),
         payment_status = CASE WHEN payment_status = 'comped' THEN payment_status ELSE 'current' END
       WHERE id = ${me.id}`;
+    await welcome(me, startDate ? `Your card will be charged monthly starting ${startDate}.` : "Your membership renews monthly on the card you saved.");
     revalidatePath("/members", "layout");
     return {
       crm: await routeNotice({
