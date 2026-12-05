@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
@@ -28,13 +28,15 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     chapterReferrals(me.chapter_id),
     recentMeetings(me.chapter_id, 20),
   ]);
+  const [states, denied] = admin ? await Promise.all([chapterStates(), deniedMembers()]) : [[], []];
   const [spots, lastSpots] = await Promise.all([
     spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
     lastSpotlights(showAll ? me.chapter_id : filter),
   ]);
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const weekOptions = weekRows.filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
-  const pending = people.filter((p) => p.status === "pending");
+  // Admins see every chapter's waiting sign-ups; leaders see their own chapter's.
+  const pending = admin ? (await allMembers(true)).filter((p) => p.status === "pending") : people.filter((p) => p.status === "pending");
   const allActive = people.filter((p) => p.status === "active");
   const counts = Object.fromEntries(PAYMENT_STATUSES.map((s) => [s, allActive.filter((p) => p.payment_status === s).length]));
   const active = statusFilter && PAYMENT_STATUSES.includes(statusFilter as never) ? allActive.filter((p) => p.payment_status === statusFilter) : allActive;
@@ -54,13 +56,60 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           <ul className="divide-y divide-faint">
             {pending.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <p><span className="font-bold">{p.name}</span> <span className="text-navy/60">· {p.email}{p.business ? ` · ${p.business}` : ""}</span></p>
+                <p><span className="font-bold">{p.name}</span> <span className="text-navy/60">· {p.email}{p.phone ? ` · ${p.phone}` : ""}{p.business ? ` · ${p.business}` : ""} · {chapterName(p.chapter_id)}</span></p>
                 <div className="flex gap-2">
                   <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="active" />
                     <button className="rounded-full bg-tealink px-4 py-2 text-sm font-bold text-white">Approve</button></form>
-                  <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
+                  <form action={setMemberStatus} className="flex gap-2"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="denied" />
+                    <input name="reason" placeholder="Reason (leaders only)" aria-label="Reason for declining" className={`${small} w-44`} />
                     <button className="rounded-full border-2 border-faint px-4 py-2 text-sm font-bold text-navy hover:border-redink">Decline</button></form>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {admin && (
+        <Card eyebrow="Admin" title="Chapter launch status">
+          <p className="mb-4 text-sm text-navy/65">
+            Pre-launch: new members pay their first month when they join, and it covers the launch month. Launching starts everyone’s monthly billing one month after launch day.
+          </p>
+          <ul className="divide-y divide-faint">
+            {chapters.map((c) => {
+              const st = states.find((x) => x.chapter_id === c.id);
+              const live = st?.status === "launched";
+              return (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <span>
+                    <span className="font-bold">{c.name}</span>{" "}
+                    <span className={`ml-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${live ? "bg-tealink text-white" : "bg-wash text-navy"}`}>
+                      {live ? `Launched${st?.launched_on ? ` ${fmtDate(st.launched_on, { month: "short", day: "numeric", year: "numeric" })}` : ""}` : "Pre-launch"}
+                    </span>
+                  </span>
+                  <ActionForm action={launchChapter}>
+                    <input type="hidden" name="chapter" value={c.id} />
+                    {live && <input type="hidden" name="undo" value="1" />}
+                    <Submit variant={live ? "outline" : "red"} className="px-4 py-2 text-xs">{live ? "Set back to pre-launch" : "Launch chapter"}</Submit>
+                  </ActionForm>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+
+      {admin && denied.length > 0 && (
+        <Card eyebrow="Admin" title={`Declined (${denied.length}) · blocked from guest check-in in every chapter`}>
+          <ul className="divide-y divide-faint text-sm">
+            {denied.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                <span>
+                  <span className="font-bold">{d.name}</span> <span className="text-navy/60">· {d.email}{d.phone ? ` · ${d.phone}` : ""} · {chapterName(d.chapter_id)}</span>
+                  {(d.denied_reason || d.denied_by_name) && <span className="block text-xs text-navy/60">{[d.denied_reason, d.denied_by_name && `by ${d.denied_by_name}`].filter(Boolean).join(" · ")}</span>}
+                </span>
+                <form action={setMemberStatus}><input type="hidden" name="id" value={d.id} /><input type="hidden" name="status" value="pending" />
+                  <button className="text-xs font-bold text-blue hover:underline">Undo, back to waiting</button></form>
               </li>
             ))}
           </ul>

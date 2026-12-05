@@ -35,11 +35,12 @@ export async function sqlRaw<T = Record<string, unknown>>(text: string, values: 
   return (await pool().query(text, values)).rows as T[];
 }
 
-export type PaymentStatus = "not set up" | "current" | "past due" | "cancelled" | "comped";
-export const PAYMENT_STATUSES: PaymentStatus[] = ["not set up", "current", "past due", "cancelled", "comped"];
+export type PaymentStatus = "not set up" | "waiting" | "current" | "past due" | "cancelled" | "comped";
+export const PAYMENT_STATUSES: PaymentStatus[] = ["not set up", "waiting", "current", "past due", "cancelled", "comped"];
 /** What people see for each membership payment status. */
 export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
   "not set up": "Not set up",
+  waiting: "Paid · starts at launch",
   current: "Active",
   "past due": "Past due",
   cancelled: "Cancelled",

@@ -3,6 +3,7 @@ import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
 import { todaysMeeting } from "@/lib/members/queries";
+import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
@@ -14,6 +15,11 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
   const today = isLeader(me) ? await todaysMeeting(me.chapter_id) : null;
+  const pending = isLeader(me)
+    ? (await sql<{ n: number }>`
+        SELECT count(*)::int AS n FROM members m JOIN member_chapters mc ON mc.member_id = m.id
+        WHERE m.status = 'pending' AND (mc.chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`)[0]?.n ?? 0
+    : 0;
   return (
     <div className="bg-wash pb-20">
       <div className="on-navy bg-navy text-white">
@@ -47,6 +53,14 @@ export default async function MembersLayout({ children }: { children: React.Reac
           </div>
         </Container>
       </div>
+      {pending > 0 && (
+        <div className="bg-blue text-white">
+          <Container className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <p className="font-bold">{pending} new sign-up{pending === 1 ? "" : "s"} waiting for approval.</p>
+            <Link href="/members/lead" className="rounded-full bg-white px-5 py-2 text-sm font-bold text-blue hover:bg-faint">Review</Link>
+          </Container>
+        </div>
+      )}
       {today && (
         <div className="bg-redink text-white">
           <Container className="flex flex-wrap items-center justify-between gap-3 py-3">

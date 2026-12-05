@@ -100,3 +100,18 @@ CREATE TABLE spotlights (
 );
 -- Visits from before the back office (imported from Eventbrite / website forms).
 ALTER TABLE guests ADD COLUMN prior_visits int NOT NULL DEFAULT 0, ADD COLUMN last_seen_on date;
+-- Pre-launch chapters: members save a card, billing starts when an admin launches the chapter.
+CREATE TABLE chapter_status (
+  chapter_id text PRIMARY KEY,
+  status text NOT NULL DEFAULT 'pre-launch' CHECK (status IN ('pre-launch','launched')),
+  launched_on date
+);
+ALTER TABLE members ADD COLUMN square_card_id text;
+-- payment_status also allows 'waiting' (card saved, chapter not launched yet).
+ALTER TABLE members DROP CONSTRAINT members_payment_status_check;
+ALTER TABLE members ADD CONSTRAINT members_payment_status_check
+  CHECK (payment_status IN ('not set up','waiting','current','past due','cancelled','comped'));
+-- Declined sign-ups are kept as 'denied' so they can't come back as guests at another chapter.
+ALTER TABLE members DROP CONSTRAINT members_status_check;
+ALTER TABLE members ADD CONSTRAINT members_status_check CHECK (status IN ('pending','active','inactive','denied'));
+ALTER TABLE members ADD COLUMN denied_reason text, ADD COLUMN denied_by int REFERENCES members(id) ON DELETE SET NULL, ADD COLUMN denied_at timestamptz;

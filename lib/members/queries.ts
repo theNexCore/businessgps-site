@@ -191,6 +191,23 @@ export function lastSpotlights(chapterId: string) {
     WHERE mt.chapter_id = ${chapterId} GROUP BY s.member_id`;
 }
 
+export type ChapterState = { chapter_id: string; status: "pre-launch" | "launched"; launched_on: string | null };
+
+export async function chapterStates(): Promise<ChapterState[]> {
+  return sql<ChapterState>`SELECT chapter_id, status, launched_on FROM chapter_status`;
+}
+
+export async function chapterLaunched(chapterId: string): Promise<boolean> {
+  const r = await sql<{ status: string }>`SELECT status FROM chapter_status WHERE chapter_id = ${chapterId}`;
+  return r[0]?.status !== "pre-launch"; // unknown chapters bill normally
+}
+
+export function deniedMembers() {
+  return sql<{ id: number; name: string; email: string; phone: string | null; chapter_id: string; denied_reason: string | null; denied_at: Date | null; denied_by_name: string | null }>`
+    SELECT m.id, m.name, m.email, m.phone, m.chapter_id, m.denied_reason, m.denied_at, d.name AS denied_by_name
+    FROM members m LEFT JOIN members d ON d.id = m.denied_by WHERE m.status = 'denied' ORDER BY m.denied_at DESC NULLS LAST`;
+}
+
 export function membershipsFor(ids: number[]) {
   return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
     SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;

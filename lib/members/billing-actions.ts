@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "./db";
 import { requireMember } from "./dal";
-import { ensureCustomer, saveCard, setSubscriptionCard, squareLocationId, squarePlan, startSubscription } from "./square";
+import { chapterLaunched } from "./queries";
+import { chargeCard, ensureCustomer, saveCard, setSubscriptionCard, squareLocationId, squarePlan, startSubscription } from "./square";
 
 export type BillingResult = { ok?: string; error?: string; crm?: Record<string, string> };
 
@@ -21,12 +22,37 @@ export async function submitCard(cardToken: string): Promise<BillingResult> {
   try {
     const customerId = await ensureCustomer({ ...me, square_customer_id: row?.square_customer_id ?? null });
     const card = await saveCard(customerId, cardToken);
-    await sql`UPDATE members SET square_customer_id = ${customerId}, card_brand = ${card.card_brand ?? null}, card_last4 = ${card.last_4 ?? null} WHERE id = ${me.id}`;
+    await sql`UPDATE members SET square_customer_id = ${customerId}, square_card_id = ${card.id}, card_brand = ${card.card_brand ?? null}, card_last4 = ${card.last_4 ?? null} WHERE id = ${me.id}`;
 
     if (row?.square_subscription_id && row.payment_status !== "cancelled") {
       await setSubscriptionCard(row.square_subscription_id, card.id);
       revalidatePath("/members/profile");
       return { ok: "Card updated. Your next payment will use it." };
+    }
+
+    // Pre-launch chapter: keep the card on file, start billing when the chapter launches.
+    const home = (await sql<{ chapter_id: string }>`SELECT chapter_id FROM members WHERE id = ${me.id}`)[0]?.chapter_id ?? me.chapter_id;
+    if (!(await chapterLaunched(home))) {
+      // Pre-launch: the first month is paid today and covers the launch month.
+      // Monthly billing starts the month after launch.
+      if (row?.payment_status === "waiting") {
+        revalidatePath("/members/profile");
+        return { ok: "Card updated. Your first month is already paid." };
+      }
+      const [plan, locationId] = await Promise.all([squarePlan(), squareLocationId()]);
+      if (!plan?.amountCents || !locationId) return { error: "Membership billing isn’t set up in Square yet. Talk to your Chapter Lead." };
+      const payment = await chargeCard(customerId, card.id, plan.amountCents, locationId, "BusinessGPS membership: first month (covers the chapter’s launch month)");
+      await sql`
+        INSERT INTO payments (member_id, amount_cents, method, note, square_invoice_id)
+        VALUES (${me.id}, ${plan.amountCents}, 'square', 'First month, paid before launch', ${payment.id})
+        ON CONFLICT (square_invoice_id) DO NOTHING`;
+      await sql`UPDATE members SET payment_status = CASE WHEN payment_status = 'comped' THEN payment_status ELSE 'waiting' END,
+        last_payment_at = now(), last_payment_cents = ${plan.amountCents} WHERE id = ${me.id}`;
+      revalidatePath("/members", "layout");
+      return {
+        ok: "You’re in. Today’s payment covers your chapter’s launch month; monthly billing starts the month after launch.",
+        crm: { source: "membership-reserved", _subject: `BusinessGPS pre-launch card saved: ${me.name}`, name: me.name, email: me.email, mobile: me.phone ?? "", business: me.business ?? "" },
+      };
     }
 
     const [plan, locationId] = await Promise.all([squarePlan(), squareLocationId()]);

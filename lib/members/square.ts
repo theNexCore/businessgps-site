@@ -143,6 +143,24 @@ export async function startSubscription(customerId: string, cardId: string, plan
   return r.subscription;
 }
 
+/** One-time charge on a saved card (the pre-launch first month). */
+export async function chargeCard(customerId: string, cardId: string, amountCents: number, locationId: string, note: string) {
+  const r = await square<{ payment?: { id: string; status?: string } }>("/v2/payments", {
+    method: "POST",
+    body: {
+      idempotency_key: randomUUID(),
+      source_id: cardId,
+      customer_id: customerId,
+      location_id: locationId,
+      amount_money: { amount: amountCents, currency: "USD" },
+      note,
+      autocomplete: true,
+    },
+  });
+  if (!r.payment || r.payment.status === "FAILED") throw new Error(firstError(r) ?? "The card was declined.");
+  return r.payment;
+}
+
 export async function setSubscriptionCard(subscriptionId: string, cardId: string) {
   const r = await square<{ subscription?: { id: string } }>(`/v2/subscriptions/${encodeURIComponent(subscriptionId)}`, {
     method: "PUT",

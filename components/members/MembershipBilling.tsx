@@ -1,5 +1,6 @@
 import { sql, PAYMENT_LABELS, type Member } from "@/lib/members/db";
 import { squareLocationId, squarePlan, squareSandbox, type Plan } from "@/lib/members/square";
+import { chapterLaunched } from "@/lib/members/queries";
 import { CardForm } from "./CardForm";
 import { Card, fmtDate } from "./fields";
 
@@ -16,7 +17,9 @@ export async function MembershipBilling({ me }: { me: Member }) {
   } catch {
     // Square not connected yet; the card form stays hidden.
   }
-  const hasSub = !!billing?.square_subscription_id && me.payment_status !== "cancelled";
+  const home = (await sql<{ chapter_id: string }>`SELECT chapter_id FROM members WHERE id = ${me.id}`)[0]?.chapter_id ?? me.chapter_id;
+  const launched = await chapterLaunched(home);
+  const hasSub = (!!billing?.square_subscription_id && me.payment_status !== "cancelled") || me.payment_status === "waiting";
   const canPay = !!appId && !!locationId && (hasSub || !!plan);
   const color = me.payment_status === "past due" ? "text-redink" : me.payment_status === "current" ? "text-tealink" : "text-navy";
 
@@ -25,6 +28,11 @@ export async function MembershipBilling({ me }: { me: Member }) {
       <p className={`text-lg font-bold ${color}`}>{PAYMENT_LABELS[me.payment_status]}</p>
       {me.paid_through && <p className="text-sm text-navy/70">Paid through {fmtDate(me.paid_through, { month: "long", day: "numeric", year: "numeric" })}</p>}
       {billing?.card_last4 && <p className="text-sm text-navy/70">Card on file: {billing.card_brand?.replace(/_/g, " ").toLowerCase()} ending {billing.card_last4}</p>}
+      {!launched && (
+        <p className="mt-2 rounded-xl bg-wash px-4 py-2.5 text-sm text-navy">
+          Your chapter is in <b>pre-launch</b>. Your first month is paid today and covers the month the chapter launches. Monthly billing starts the month after launch.
+        </p>
+      )}
       {!hasSub && plan?.amountCents != null && (
         <p className="mt-2 font-bold text-navy">
           {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(plan.amountCents / 100)} a month · renews automatically
@@ -36,7 +44,7 @@ export async function MembershipBilling({ me }: { me: Member }) {
       ) : canPay ? (
         <div className="mt-4">
           {hasSub && <p className="mb-2 text-sm font-semibold text-navy">Update your card</p>}
-          <CardForm appId={appId!} locationId={locationId!} sandbox={squareSandbox()} label={hasSub ? "Save new card" : "Start membership"} />
+          <CardForm appId={appId!} locationId={locationId!} sandbox={squareSandbox()} label={hasSub ? "Save new card" : launched ? "Start membership" : "Pay first month"} />
         </div>
       ) : (
         <p className="mt-3 text-sm text-navy/70">Online payment is being set up. Talk to your Chapter Lead in the meantime.</p>

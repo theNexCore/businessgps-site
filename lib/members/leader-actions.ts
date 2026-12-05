@@ -6,6 +6,7 @@ import { requireAdmin, requireLeader } from "./dal";
 import { seatNames } from "./seats";
 import { chapters } from "@/data/chapters";
 import { guessFromFilename } from "./smart-upload";
+import { squareLocationId, squarePlan, startSubscription } from "./square";
 import { todayCentral } from "./queries";
 import type { FormState } from "./auth-actions";
 
@@ -47,9 +48,14 @@ export async function setMemberStatus(form: FormData) {
   const me = await requireLeader();
   const id = Number(clean(form.get("id")));
   const status = clean(form.get("status"));
-  if (!["active", "inactive", "pending"].includes(status)) return;
+  if (!["active", "inactive", "pending", "denied"].includes(status)) return;
+  const denied = status === "denied";
   await sql`
-    UPDATE members SET status = ${status} WHERE id = ${id}
+    UPDATE members SET status = ${status},
+      denied_reason = CASE WHEN ${denied} THEN ${orNull(clean(form.get("reason")))} ELSE NULL END,
+      denied_by = CASE WHEN ${denied} THEN ${me.id}::int ELSE NULL END,
+      denied_at = CASE WHEN ${denied} THEN now() ELSE NULL END
+    WHERE id = ${id}
       AND (${me.role === "admin"} OR EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}))`;
   done();
 }
@@ -109,6 +115,46 @@ export async function removeFromChapter(form: FormData) {
   done();
 }
 
+/**
+ * Admin: move a chapter from pre-launch to launched. Everyone who paid their first month
+ * before launch is covered for the launch month; their monthly billing starts one month
+ * after launch day.
+ */
+export async function launchChapter(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const chapter = clean(form.get("chapter"));
+  if (!chapters.some((c) => c.id === chapter)) return { error: "Unknown chapter." };
+  if (clean(form.get("undo")) === "1") {
+    await sql`UPDATE chapter_status SET status = 'pre-launch', launched_on = NULL WHERE chapter_id = ${chapter}`;
+    done();
+    return { ok: "Back to pre-launch. No one was refunded or cancelled." };
+  }
+  await sql`
+    INSERT INTO chapter_status (chapter_id, status, launched_on) VALUES (${chapter}, 'launched', CURRENT_DATE)
+    ON CONFLICT (chapter_id) DO UPDATE SET status = 'launched', launched_on = CURRENT_DATE`;
+  const waiting = await sql<{ id: number; name: string; square_customer_id: string; square_card_id: string }>`
+    SELECT id, name, square_customer_id, square_card_id FROM members
+    WHERE chapter_id = ${chapter} AND payment_status = 'waiting' AND square_card_id IS NOT NULL AND square_subscription_id IS NULL`;
+  const [plan, locationId] = await Promise.all([squarePlan(), squareLocationId()]);
+  const [ly, lm, ld] = todayCentral().split("-").map(Number);
+  const startOn = new Date(Date.UTC(ly, lm, ld)).toISOString().slice(0, 10); // one month after launch
+  if (waiting.length && (!plan || !locationId)) return { error: "Launched, but Square billing isn’t set up, so no one was charged." };
+  const failed: string[] = [];
+  for (const w of waiting) {
+    try {
+      const sub = await startSubscription(w.square_customer_id, w.square_card_id, plan!, locationId!, startOn);
+      await sql`UPDATE members SET square_subscription_id = ${sub.id}, payment_status = 'current', paid_through = ${startOn} WHERE id = ${w.id}`;
+    } catch {
+      failed.push(w.name);
+    }
+  }
+  done();
+  const started = waiting.length - failed.length;
+  return failed.length
+    ? { error: `Launched. Started ${started} membership(s); these need attention: ${failed.join(", ")}.` }
+    : { ok: `Launched. ${started} prepaid member${started === 1 ? "" : "s"} will be billed monthly starting ${startOn}.` };
+}
+
 /* ---------- Meetings, check-in, guests ---------- */
 
 export async function saveMeeting(_: FormState, form: FormData): Promise<FormState> {
@@ -151,6 +197,19 @@ export async function registerGuest(_: FormState, form: FormData): Promise<FormS
 
   let guestId = Number(clean(form.get("guest")));
   let crm: Record<string, string> | undefined;
+  // Anyone declined for membership in any chapter can't visit as a guest anywhere.
+  const known = guestId ? (await sql<{ name: string; email: string | null; phone: string | null }>`SELECT name, email, phone FROM guests WHERE id = ${guestId}`)[0] : null;
+  {
+    const email = (known ? known.email ?? "" : clean(form.get("email"))).toLowerCase();
+    const phoneDigits = (known ? known.phone ?? "" : clean(form.get("phone"))).replace(/\D/g, "").slice(-10);
+    const nameLower = (known ? known.name : clean(form.get("name"))).toLowerCase();
+    const blocked = await sql<{ name: string }>`
+      SELECT name FROM members WHERE status = 'denied' AND (
+        (${email} <> '' AND lower(email) = ${email}) OR
+        (${phoneDigits} <> '' AND right(regexp_replace(coalesce(phone, ''), '\D', '', 'g'), 10) = ${phoneDigits}) OR
+        lower(name) = ${nameLower})`;
+    if (blocked[0]) return { error: `Stop: ${blocked[0].name} was declined for BusinessGPS membership and can’t attend as a guest. Talk to an admin.` };
+  }
   if (!guestId) {
     const name = clean(form.get("name"));
     if (!name) return { error: "Add the guest’s name, or pick a returning guest." };

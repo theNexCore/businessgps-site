@@ -60,7 +60,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   // Every sign-up is announced the same way the site's other forms are: Formspree → email → CRM.
   const crm = {
     source: "member-sign-up",
-    _subject: `New BusinessGPS member: ${name}`,
+    _subject: `New BusinessGPS sign-up waiting for approval: ${name}`,
     name,
     email,
     mobile: phone,
@@ -71,20 +71,22 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
     // A leader already put them on the roster: this sign-up claims that account.
     await sql`
       UPDATE members SET password_hash = ${await hashPassword(password)}, name = ${name}, phone = ${phone},
-        business = COALESCE(${business || null}, business), status = 'active'
+        business = COALESCE(${business || null}, business)
       WHERE id = ${existing[0].id}`;
     await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${chapter}) ON CONFLICT DO NOTHING`;
-    return { ok: "You’re all set. Sign in now with this email and password.", crm };
+    // A leader already put them on the roster, which counts as approval.
+    if (existing[0].status === "active") return { ok: "You’re all set. Your chapter already added you, so sign in now with this email and password." };
+    return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm };
   }
 
   await sql`
     WITH m AS (
       INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
-      VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'active')
+      VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'pending')
       RETURNING id, chapter_id
     )
     INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
-  return { ok: "You’re in. Sign in now with this email and password, then start your membership on your Profile page.", crm };
+  return { ok: "You’re signed up. A chapter leader will review and approve your account. You’ll be able to sign in once they do.", crm };
 }
 
 /** Switch which of your chapters the back office shows. */
