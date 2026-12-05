@@ -86,7 +86,10 @@ export async function squarePlan(): Promise<Plan | null> {
     );
   const wanted = process.env.SQUARE_PLAN_VARIATION_ID;
   if (wanted) return variations.find((v) => v.variationId === wanted) ?? { variationId: wanted, name: "Membership", amountCents: null };
-  return variations.length === 1 ? variations[0] : null;
+  if (variations.length === 1) return variations[0];
+  // Several plans (e.g. an old $0 one): use the only one that actually charges.
+  const priced = variations.filter((v) => (v.amountCents ?? 0) > 0);
+  return priced.length === 1 ? priced[0] : null;
 }
 
 /** Find this member in Square by email, or create them. */
@@ -122,7 +125,8 @@ export async function saveCard(customerId: string, cardToken: string) {
   return r.card;
 }
 
-export async function startSubscription(customerId: string, cardId: string, plan: Plan, locationId: string) {
+/** startDate (YYYY-MM-DD) lets someone who already paid this month start billing when that month runs out. */
+export async function startSubscription(customerId: string, cardId: string, plan: Plan, locationId: string, startDate?: string) {
   const r = await square<{ subscription?: { id: string; status?: string; charged_through_date?: string } }>("/v2/subscriptions", {
     method: "POST",
     body: {
@@ -132,6 +136,7 @@ export async function startSubscription(customerId: string, cardId: string, plan
       customer_id: customerId,
       card_id: cardId,
       timezone: "America/Chicago",
+      start_date: startDate,
     },
   });
   if (!r.subscription) throw new Error(firstError(r) ?? "Square couldn’t start the membership.");
