@@ -80,7 +80,7 @@ ALTER TABLE members
   ADD COLUMN square_customer_id text UNIQUE, ADD COLUMN square_subscription_id text,
   ADD COLUMN payment_status text NOT NULL DEFAULT 'not set up' CHECK (payment_status IN ('not set up','current','past due','cancelled','comped')),
   ADD COLUMN paid_through date, ADD COLUMN last_payment_at timestamptz, ADD COLUMN last_payment_cents int;
--- Dues payments: from Square (webhook) or recorded by an admin (cash, check, Zelle…).
+-- Dues payments, logged from Square by the webhook. Square is the only way members pay.
 CREATE TABLE payments (
   id serial PRIMARY KEY, member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   amount_cents int NOT NULL, paid_on date NOT NULL DEFAULT CURRENT_DATE, method text NOT NULL DEFAULT 'square',

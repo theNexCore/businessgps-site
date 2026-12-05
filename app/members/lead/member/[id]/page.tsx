@@ -3,10 +3,8 @@ import { notFound } from "next/navigation";
 import { requireLeader } from "@/lib/members/dal";
 import { sqlRaw, MEMBER_COLUMNS, type Member } from "@/lib/members/db";
 import { attendanceHistory, membershipsFor, paymentsFor, referralStats } from "@/lib/members/queries";
-import { deletePayment, recordPayment } from "@/lib/members/leader-actions";
 import { chapters } from "@/data/chapters";
-import { ActionForm, Submit } from "@/components/members/ActionForm";
-import { Card, Field, Select, fmtDate, money } from "@/components/members/fields";
+import { Card, fmtDate, money } from "@/components/members/fields";
 
 export const metadata = { title: "Member" };
 
@@ -87,27 +85,14 @@ export default async function MemberDetail({ params, searchParams }: { params: P
 
         {admin && (
           <Card eyebrow={`${money(total)} total`} title="Payments">
-            <ActionForm action={recordPayment} className="grid gap-3 sm:grid-cols-2" resetOnSuccess>
-              <input type="hidden" name="id" value={p.id} />
-              <Field label="Amount" name="amount" placeholder="$75" required />
-              <Field label="Date" name="paid_on" type="date" />
-              <Select label="Method" name="method" defaultValue="cash">
-                <option value="cash">Cash</option><option value="check">Check</option><option value="zelle">Zelle</option>
-                <option value="square">Square (manual)</option><option value="other">Other</option>
-              </Select>
-              <Field label="Note" hint="(optional)" name="note" />
-              <div className="sm:col-span-2"><Submit variant="navy">Record payment</Submit></div>
-            </ActionForm>
-            <ul className="mt-5 divide-y divide-faint border-t border-faint">
+            <p className="mb-3 text-sm text-navy/65">Dues are paid through Square only. Payments appear here automatically.</p>
+            <ul className="divide-y divide-faint border-t border-faint">
               {pays.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span><span className="font-bold">{money(x.amount_cents)}</span> · {fmtDate(x.paid_on, { month: "short", day: "numeric", year: "numeric" })} · <span className="capitalize">{x.method}</span>{x.note ? ` · ${x.note}` : ""}</span>
-                  {!x.square_invoice_id && (
-                    <form action={deletePayment}><input type="hidden" name="id" value={x.id} /><button className="text-xs font-bold text-redink hover:underline">Remove</button></form>
-                  )}
+                  <span><span className="font-bold">{money(x.amount_cents)}</span> · {fmtDate(x.paid_on, { month: "short", day: "numeric", year: "numeric" })}</span>
                 </li>
               ))}
-              {!pays.length && <li className="py-2.5 text-sm text-navy/60">No payments recorded yet.</li>}
+              {!pays.length && <li className="py-2.5 text-sm text-navy/60">No Square payments yet.</li>}
             </ul>
           </Card>
         )}
