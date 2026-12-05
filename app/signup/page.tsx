@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { ActionForm, Submit } from "@/components/members/ActionForm";
+import { RecaptchaForm, RecaptchaSubmit } from "@/components/members/RecaptchaForm";
 import { Field, Select } from "@/components/members/fields";
 import { signup } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
@@ -17,7 +17,7 @@ export default function SignupPage() {
         <p className="mt-3 text-navy/70">
           For BusinessGPS members. BusinessGPS is by approval. Create your login here; a chapter leader reviews every new account before it opens.
         </p>
-        <ActionForm action={signup} className="mt-8 space-y-4" resetOnSuccess>
+        <RecaptchaForm action={signup} className="mt-8 space-y-4" resetOnSuccess>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="First name" name="first_name" autoComplete="given-name" required />
             <Field label="Last name" name="last_name" autoComplete="family-name" required />
@@ -33,8 +33,8 @@ export default function SignupPage() {
           </Select>
           <Field label="Create a password" hint="(8+ characters)" name="password" type="password" autoComplete="new-password" minLength={8} required />
           <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
-          <Submit className="w-full">Create account</Submit>
-        </ActionForm>
+          <RecaptchaSubmit className="w-full">Create account</RecaptchaSubmit>
+        </RecaptchaForm>
         <p className="mt-6 text-sm text-navy/70">
           Already have an account?{" "}
           <Link href="/login" className="font-bold text-blue underline-offset-4 hover:underline">Sign in</Link>

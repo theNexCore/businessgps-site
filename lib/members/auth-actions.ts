@@ -45,7 +45,29 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   redirect(next.startsWith("/members") ? next : "/members");
 }
 
+async function verifyRecaptcha(token: string): Promise<boolean> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return true; // key not set yet — allow during setup
+  if (!token) return false;
+  try {
+    const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `secret=${encodeURIComponent(secret)}&response=${encodeURIComponent(token)}`,
+    });
+    const json = await res.json() as { success: boolean; score?: number };
+    return json.success && (json.score ?? 1) >= 0.5;
+  } catch {
+    return false;
+  }
+}
+
 export async function signup(_: FormState, form: FormData): Promise<FormState> {
+  const recaptchaToken = clean(form.get("recaptcha_token"));
+  if (!(await verifyRecaptcha(recaptchaToken))) {
+    return { error: "We couldn't verify you're human. Please try again." };
+  }
+
   const first = clean(form.get("first_name"));
   const last = clean(form.get("last_name"));
   const name = `${first} ${last}`.trim();
