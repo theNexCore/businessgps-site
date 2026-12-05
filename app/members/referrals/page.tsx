@@ -24,14 +24,21 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
   }));
   const received = refs.filter((r) => r.to_member === me.id);
   const given = refs.filter((r) => r.from_member === me.id);
+  const freshCount = received.filter((r) => r.status === "new").length;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {freshCount > 0 && tab !== "got" && (
+        <Link href="/members/referrals?tab=got" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-tealink px-6 py-4 text-white lg:col-span-2">
+          <span className="font-bold">You have {freshCount} new referral{freshCount > 1 ? "s" : ""} waiting</span>
+          <span className="font-bold">See {freshCount > 1 ? "them" : "it"} →</span>
+        </Link>
+      )}
       <nav className="flex flex-wrap gap-2 lg:col-span-2" aria-label="Referrals">
         {([["give", "Give a referral"], ["got", "Got a referral"], ["need", "Need a referral"]] as const).map(([k, l]) => (
           <Link key={k} href={`/members/referrals?tab=${k}`}
             className={`rounded-full px-5 py-2.5 text-sm font-bold ${tab === k ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
-            {l}{k === "need" && needs.length ? ` (${needs.length})` : ""}
+            {l}{k === "need" && needs.length ? ` (${needs.length})` : ""}{k === "got" && freshCount ? ` (${freshCount} new)` : ""}
           </Link>
         ))}
       </nav>

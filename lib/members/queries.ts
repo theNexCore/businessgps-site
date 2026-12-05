@@ -78,8 +78,9 @@ export function referralsFor(memberId: number) {
 }
 
 export async function referralStats(memberId: number) {
-  const rows = await sql<{ given: number; received: number; won_cents: number }>`
+  const rows = await sql<{ given: number; received: number; fresh: number; won_cents: number }>`
     SELECT count(*) FILTER (WHERE from_member = ${memberId})::int AS given,
+           count(*) FILTER (WHERE to_member = ${memberId} AND status = 'new')::int AS fresh,
            count(*) FILTER (WHERE to_member = ${memberId})::int AS received,
            coalesce(sum(value_cents) FILTER (WHERE to_member = ${memberId} AND status = 'won'), 0)::int AS won_cents
     FROM referrals WHERE from_member = ${memberId} OR to_member = ${memberId}`;

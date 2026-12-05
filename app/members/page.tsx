@@ -27,6 +27,12 @@ export default async function MembersHome() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      {stats.fresh > 0 && (
+        <Link href="/members/referrals?tab=got" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-tealink px-6 py-4 text-white lg:col-span-3">
+          <span className="font-bold">You have {stats.fresh} new referral{stats.fresh > 1 ? "s" : ""} waiting</span>
+          <span className="font-bold">See {stats.fresh > 1 ? "them" : "it"} →</span>
+        </Link>
+      )}
       {needsMembership && (
         <Link href="/members/profile" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-navy px-6 py-4 text-white lg:col-span-3">
           <span className="font-bold">{me.payment_status === "past due" ? "Your last membership payment didn’t go through." : "Your membership isn’t set up yet."}</span>
