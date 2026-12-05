@@ -195,7 +195,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                     <input type="hidden" name="chapter" value={filter} />
                     <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
                       Seat in this chapter
-                      <select name="seat" defaultValue={p.seat ?? ""} className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                      <select key={`seat-${p.id}-${p.seat ?? ""}`} name="seat" defaultValue={p.seat ?? ""} className={`${small} mt-1 w-full normal-case tracking-normal`}>
                         <option value="">No seat</option>
                         {SEAT_NAMES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
@@ -208,7 +208,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                       <input type="hidden" name="id" value={p.id} />
                       <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
                         Access
-                        <select name="role" defaultValue={p.role} className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                        <select key={`role-${p.id}-${p.role}`} name="role" defaultValue={p.role} className={`${small} mt-1 w-full normal-case tracking-normal`}>
                           <option value="member">Member</option>
                           <option value="leader">BusinessGPS Leadership</option>
                           <option value="admin">Admin</option>
@@ -227,7 +227,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                           · {money(paidBy.get(p.id)?.total_cents ?? 0)} paid
                           {p.paid_through ? ` · through ${fmtDate(p.paid_through)}` : paidBy.get(p.id)?.last_paid ? ` · last ${fmtDate(paidBy.get(p.id)!.last_paid!)}` : ""}
                         </span>
-                        <select name="payment_status" defaultValue={p.payment_status} className={`${small} mt-1 w-full normal-case tracking-normal ${
+                        <select key={`pay-${p.id}-${p.payment_status}`} name="payment_status" defaultValue={p.payment_status} className={`${small} mt-1 w-full normal-case tracking-normal ${
                           p.payment_status === "past due" ? "font-bold text-redink" : p.payment_status === "current" ? "font-bold text-tealink" : ""}`}>
                           {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{PAYMENT_LABELS[s]}</option>)}
                         </select>
