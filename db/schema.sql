@@ -98,3 +98,5 @@ CREATE TABLE spotlights (
   format text, created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (meeting_id, member_id)
 );
+-- Visits from before the back office (imported from Eventbrite / website forms).
+ALTER TABLE guests ADD COLUMN prior_visits int NOT NULL DEFAULT 0, ADD COLUMN last_seen_on date;

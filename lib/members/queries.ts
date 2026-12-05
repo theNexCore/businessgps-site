@@ -203,13 +203,14 @@ export function attendanceFor(meetingId: number) {
 export function guestsFor(chapterId: string) {
   return sql<{ id: number; name: string; business: string | null; email: string | null; phone: string | null; invited_by_name: string | null; visits: number; last_visit: string | null }>`
     SELECT g.id, g.name, g.business, g.email, g.phone, m.name AS invited_by_name,
-           count(v.meeting_id)::int AS visits, max(mt.meets_on) AS last_visit
+           (count(v.meeting_id) + g.prior_visits)::int AS visits,
+           GREATEST(max(mt.meets_on), g.last_seen_on) AS last_visit
     FROM guests g
     LEFT JOIN members m ON m.id = g.invited_by
     LEFT JOIN guest_visits v ON v.guest_id = g.id
     LEFT JOIN meetings mt ON mt.id = v.meeting_id
     WHERE g.chapter_id = ${chapterId}
-    GROUP BY g.id, m.name ORDER BY max(mt.meets_on) DESC NULLS LAST, g.name`;
+    GROUP BY g.id, m.name ORDER BY GREATEST(max(mt.meets_on), g.last_seen_on) DESC NULLS LAST, g.name`;
 }
 
 export function guestsAt(meetingId: number) {
