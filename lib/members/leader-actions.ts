@@ -57,10 +57,12 @@ export async function setSeat(form: FormData) {
   const id = Number(clean(form.get("id")));
   const seat = clean(form.get("seat"));
   if (seat && !seatNames.includes(seat)) return;
-  // Seats belong to a chapter: this sets the seat in the chapter the leader is viewing.
+  // Seats belong to a chapter. Admins can set a seat in any chapter; leaders only in the one they're viewing.
+  const requested = clean(form.get("chapter"));
+  const chapter = me.role === "admin" && requested ? requested : me.chapter_id;
   // One person per seat per chapter, so clear whoever held it first.
-  if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${me.chapter_id} AND seat = ${seat} AND member_id <> ${id}`;
-  await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}`;
+  if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${chapter} AND seat = ${seat} AND member_id <> ${id}`;
+  await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${chapter}`;
   done();
 }
 

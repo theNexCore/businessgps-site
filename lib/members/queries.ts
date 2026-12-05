@@ -107,6 +107,17 @@ export async function currentBook(chapterId: string): Promise<Book | null> {
   return rows[0] ?? null;
 }
 
+/** Every active (and optionally pending) member across all chapters, for admins. */
+export function allMembers(includePending = false) {
+  return sqlRaw<Member>(
+    `SELECT m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral,
+            m.chapter_id, NULL AS seat, m.role, m.status, m.must_change_password, m.created_at::date::text AS joined_on,
+            '[]'::json AS chapters
+     FROM members m WHERE m.status = 'active' OR ($1 AND m.status = 'pending') ORDER BY m.name`,
+    [includePending],
+  );
+}
+
 export function membershipsFor(ids: number[]) {
   return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
     SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;

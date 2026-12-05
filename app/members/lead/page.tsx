@@ -1,5 +1,5 @@
 import { requireLeader } from "@/lib/members/dal";
-import { chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
 import { addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { seatNames as SEAT_NAMES } from "@/lib/members/seats";
@@ -8,12 +8,16 @@ import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components
 
 export const metadata = { title: "Leadership" };
 
-export default async function LeadPage() {
+export default async function LeadPage({ searchParams }: { searchParams: Promise<{ chapter?: string }> }) {
   const me = await requireLeader();
   const admin = me.role === "admin";
+  // Admins can filter the member list by any chapter, or see everyone. Leaders see their chapter.
+  const requested = (await searchParams).chapter;
+  const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
+  const showAll = filter === "all";
   const [people, att, meetings, feed, files, book] = await Promise.all([
-    chapterMembers(me.chapter_id, true),
-    chapterAttendance(me.chapter_id),
+    showAll ? allMembers(true) : chapterMembers(filter, true),
+    showAll ? Promise.resolve([]) : chapterAttendance(filter),
     upcomingMeetings(me.chapter_id, 10, null),
     posts(me.chapter_id, 30),
     materialsList(me.chapter_id),
@@ -23,6 +27,7 @@ export default async function LeadPage() {
   const active = people.filter((p) => p.status === "active");
   const attBy = new Map(att.map((a) => [a.member_id, a]));
   const memberships = admin ? await membershipsFor(active.map((p) => p.id)) : [];
+  const filterName = showAll ? "All chapters" : chapters.find((c) => c.id === filter)?.name ?? filter;
   const chapterName = (id: string) => chapters.find((c) => c.id === id)?.name ?? id;
   const small = `${inputClass} mt-0 py-2 text-sm`;
 
@@ -58,7 +63,22 @@ export default async function LeadPage() {
         </ActionForm>
       </Card>
 
-      <Card eyebrow={`${active.length} active`} title="Members, seats and attendance">
+      <Card
+        eyebrow={`${active.length} active · ${filterName}`}
+        title="Members, seats and attendance"
+        action={
+          admin ? (
+            <form className="flex items-center gap-2">
+              <label htmlFor="chapter-filter" className="sr-only">Filter by chapter</label>
+              <select id="chapter-filter" name="chapter" defaultValue={filter} className={`${small} w-56`}>
+                <option value="all">All chapters</option>
+                {chapters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <button className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Filter</button>
+            </form>
+          ) : undefined
+        }
+      >
         <ul className="divide-y divide-faint">
           {active.map((p) => {
             const a = attBy.get(p.id);
@@ -72,9 +92,9 @@ export default async function LeadPage() {
                     <p className="text-sm text-navy/60">{p.email}</p>
                   </div>
                   <div className="flex items-center gap-4">
-                    <p className={`text-sm font-bold ${pct !== null && pct < 75 ? "text-redink" : "text-navy"}`}>
+                    {!showAll && <p className={`text-sm font-bold ${pct !== null && pct < 75 ? "text-redink" : "text-navy"}`}>
                       Attendance: {pct === null ? "—" : `${pct}% (${a!.attended}/${a!.held})`}
-                    </p>
+                    </p>}
                     {p.id !== me.id && (
                       <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
                         <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
@@ -83,8 +103,9 @@ export default async function LeadPage() {
                 </div>
 
                 <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  <form action={setSeat} className="flex items-end gap-2">
+                  {!showAll && <form action={setSeat} className="flex items-end gap-2">
                     <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="chapter" value={filter} />
                     <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
                       Seat in this chapter
                       <select name="seat" defaultValue={p.seat ?? ""} className={`${small} mt-1 w-full normal-case tracking-normal`}>
@@ -93,7 +114,7 @@ export default async function LeadPage() {
                       </select>
                     </label>
                     <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
-                  </form>
+                  </form>}
 
                   {admin && (
                     <form action={setRole} className="flex items-end gap-2">
