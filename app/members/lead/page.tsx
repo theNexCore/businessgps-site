@@ -2,7 +2,7 @@ import { requireLeader } from "@/lib/members/dal";
 import { chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
 import { addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
-import { SEATS } from "@/lib/members/seats";
+import { seatNames } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
 
@@ -65,7 +65,7 @@ export default async function LeadPage() {
                         <input type="hidden" name="id" value={p.id} />
                         <select name="seat" defaultValue={p.seat ?? ""} aria-label={`Seat for ${p.name}`} className={small}>
                           <option value="">No seat</option>
-                          {SEATS.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
+                          {seatNames.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
                         <button className="rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white">Set</button>
                       </form>
@@ -206,7 +206,7 @@ export default async function LeadPage() {
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <label className="flex items-center gap-2"><input type="checkbox" name="audience" value="all" /> Every member</label>
               <label className="flex items-center gap-2"><input type="checkbox" name="audience" value="leaders" /> All leadership</label>
-              {SEATS.map((s) => <label key={s.name} className="flex items-center gap-2"><input type="checkbox" name="audience" value={s.name} /> {s.name}</label>)}
+              {seatNames.map((s) => <label key={s} className="flex items-center gap-2"><input type="checkbox" name="audience" value={s} /> {s}</label>)}
               {admin && <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
             </div>
           </fieldset>

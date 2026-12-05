@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "./db";
 import { requireAdmin, requireLeader } from "./dal";
-import { seatNames } from "./seats";
+import { ORG_SEAT, seatNames } from "./seats";
 import { chapters } from "@/data/chapters";
 import type { FormState } from "./auth-actions";
 
@@ -31,7 +31,7 @@ export async function setSeat(form: FormData) {
   if (seat && !seatNames.includes(seat)) return;
   // Seats belong to a chapter: this sets the seat in the chapter the leader is viewing.
   // One person per seat per chapter, so clear whoever held it first.
-  if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${me.chapter_id} AND seat = ${seat} AND member_id <> ${id}`;
+  if (seat && seat !== ORG_SEAT.name) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${me.chapter_id} AND seat = ${seat} AND member_id <> ${id}`;
   await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}`;
   done();
 }

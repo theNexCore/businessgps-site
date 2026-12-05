@@ -1,6 +1,6 @@
 import { requireMember } from "@/lib/members/dal";
 import { chapterMembers } from "@/lib/members/queries";
-import { SEATS } from "@/lib/members/seats";
+import { ORG_SEAT, SEATS } from "@/lib/members/seats";
 import { Card } from "@/components/members/fields";
 
 export const metadata = { title: "My Chapter" };
@@ -8,10 +8,17 @@ export const metadata = { title: "My Chapter" };
 export default async function ChapterPage() {
   const me = await requireMember();
   const people = await chapterMembers(me.chapter_id);
+  const orgLeaders = people.filter((p) => p.seat === ORG_SEAT.name);
   const bySeat = new Map(people.filter((p) => p.seat).map((p) => [p.seat as string, p]));
 
   return (
     <div className="space-y-6">
+      {orgLeaders.length > 0 && (
+        <Card eyebrow={ORG_SEAT.name} title={orgLeaders.map((p) => p.name).join(", ")}>
+          <p className="text-navy/70">{ORG_SEAT.does}</p>
+        </Card>
+      )}
+
       <Card eyebrow="Leadership" title="The eight seats">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SEATS.map((s) => {
