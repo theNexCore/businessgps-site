@@ -4,6 +4,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql, type Member } from "./db";
 import { SESSION_COOKIE, decodeSession } from "./session";
+import { chapters } from "@/data/chapters";
+
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
 
 /**
  * The one place that decides who is signed in. Every member page and action
@@ -19,10 +22,15 @@ export const currentMember = cache(async (): Promise<Member | null> => {
   if (!base) return null;
   const memberships = await sql<{ chapter_id: string; seat: string | null; joined_on: string }>`
     SELECT chapter_id, seat, joined_on FROM member_chapters WHERE member_id = ${base.id} ORDER BY joined_on`;
+  // Admins can view every chapter, whether or not they belong to it.
+  const viewable =
+    base.role === "admin"
+      ? chapters.map((c) => memberships.find((x) => x.chapter_id === c.id) ?? { chapter_id: c.id, seat: null, joined_on: today() })
+      : memberships;
   // The chapter being viewed: the one picked in the switcher, else the home chapter.
   const picked = (await cookies()).get(CHAPTER_COOKIE)?.value;
   const active =
-    memberships.find((c) => c.chapter_id === picked) ??
+    viewable.find((c) => c.chapter_id === picked) ??
     memberships.find((c) => c.chapter_id === base.chapter_id) ??
     memberships[0];
   return {
@@ -30,7 +38,7 @@ export const currentMember = cache(async (): Promise<Member | null> => {
     chapter_id: active?.chapter_id ?? base.chapter_id,
     seat: active?.seat ?? null,
     joined_on: active?.joined_on ?? new Date().toISOString().slice(0, 10),
-    chapters: memberships.map(({ chapter_id, seat }) => ({ chapter_id, seat })),
+    chapters: viewable.map(({ chapter_id, seat }) => ({ chapter_id, seat })),
   };
 });
 

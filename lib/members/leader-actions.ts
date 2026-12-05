@@ -13,6 +13,34 @@ const done = () => revalidatePath("/members", "layout");
 
 /* ---------- Members ---------- */
 
+/**
+ * Put a member on the roster before they sign up. They're active right away,
+ * with no password; when they sign up with the same email, the account is theirs.
+ */
+export async function addMember(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const first = clean(form.get("first_name"));
+  const last = clean(form.get("last_name"));
+  const email = clean(form.get("email")).toLowerCase();
+  if (!first || !last || !email) return { error: "First name, last name and email are required." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email doesn’t look right." };
+  const existing = await sql<{ id: number }>`SELECT id FROM members WHERE lower(email) = ${email}`;
+  if (existing[0]) {
+    await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${me.chapter_id}) ON CONFLICT DO NOTHING`;
+    done();
+    return { ok: "They already had an account, so they’re now in this chapter too." };
+  }
+  await sql`
+    WITH m AS (
+      INSERT INTO members (email, name, business, phone, chapter_id, status)
+      VALUES (${email}, ${`${first} ${last}`}, ${orNull(clean(form.get("business")))}, ${orNull(clean(form.get("phone")))}, ${me.chapter_id}, 'active')
+      RETURNING id, chapter_id
+    )
+    INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
+  done();
+  return { ok: `${first} is on the roster. When they sign up with ${email}, it links to this account.` };
+}
+
 export async function setMemberStatus(form: FormData) {
   const me = await requireLeader();
   const id = Number(clean(form.get("id")));

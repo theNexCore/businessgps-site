@@ -1,7 +1,7 @@
 import { requireLeader } from "@/lib/members/dal";
 import { chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveBook, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { seatNames } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
@@ -45,6 +45,18 @@ export default async function LeadPage() {
           </ul>
         </Card>
       )}
+
+      <Card eyebrow="Roster" title="Add a member">
+        <p className="mb-4 text-sm text-navy/65">Puts them on this chapter’s roster now, so you can check them in. When they sign up with the same email, the account becomes theirs.</p>
+        <ActionForm action={addMember} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" resetOnSuccess>
+          <Field label="First name" name="first_name" required />
+          <Field label="Last name" name="last_name" required />
+          <Field label="Email" name="email" type="email" required />
+          <Field label="Phone" name="phone" type="tel" />
+          <Field label="Business" name="business" />
+          <div className="flex items-end"><Submit variant="navy">Add member</Submit></div>
+        </ActionForm>
+      </Card>
 
       <Card eyebrow={`${active.length} active`} title="Members, seats and attendance">
         <div className="overflow-x-auto">

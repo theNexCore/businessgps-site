@@ -52,8 +52,21 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (password.length < 8) return { error: "Use at least 8 characters for your password." };
   if (password !== confirm) return { error: "The two passwords don’t match." };
 
-  const existing = await sql`SELECT 1 FROM members WHERE lower(email) = ${email}`;
-  if (existing.length) return { error: "There’s already an account with that email. Try signing in." };
+  const existing = await sql<{ id: number; password_hash: string | null; status: string }>`
+    SELECT id, password_hash, status FROM members WHERE lower(email) = ${email}`;
+  if (existing[0]?.password_hash) return { error: "There’s already an account with that email. Try signing in." };
+  if (existing[0]) {
+    // A leader already put them on the roster: this sign-up claims that account.
+    await sql`
+      UPDATE members SET password_hash = ${await hashPassword(password)}, name = ${name}, phone = ${phone},
+        business = COALESCE(${business || null}, business)
+      WHERE id = ${existing[0].id}`;
+    await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${chapter}) ON CONFLICT DO NOTHING`;
+    if (existing[0].status === "active") {
+      return { ok: "You’re all set. Your chapter already added you, so you can sign in now with this email and password." };
+    }
+    return { ok: "You’re signed up. A chapter leader will approve your account, then sign in with this email and password." };
+  }
 
   await sql`
     WITH m AS (
