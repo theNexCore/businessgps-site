@@ -58,3 +58,13 @@ CREATE TABLE materials (
   chapter_id text, month text, note text, size_bytes int NOT NULL, content bytea NOT NULL,
   uploaded_by int REFERENCES members(id) ON DELETE SET NULL, uploaded_at timestamptz NOT NULL DEFAULT now()
 );
+-- A member can belong to several chapters, with a different seat in each.
+-- members.chapter_id is their home chapter; seats live here.
+CREATE TABLE member_chapters (
+  member_id int NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  chapter_id text NOT NULL,
+  seat text,
+  joined_on date NOT NULL DEFAULT CURRENT_DATE,
+  PRIMARY KEY (member_id, chapter_id)
+);
+CREATE UNIQUE INDEX member_chapters_one_per_seat ON member_chapters (chapter_id, seat) WHERE seat IS NOT NULL;

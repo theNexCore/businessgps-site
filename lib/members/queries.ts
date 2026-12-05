@@ -8,9 +8,10 @@ export function todayCentral(): string {
 
 export function chapterMembers(chapterId: string, includePending = false) {
   return sqlRaw<Member>(
-    `SELECT ${MEMBER_COLUMNS} FROM members
-     WHERE chapter_id = $1 AND (status = 'active' OR ($2 AND status = 'pending'))
-     ORDER BY name`,
+    `SELECT ${MEMBER_COLUMNS}, '[]'::json AS chapters
+     FROM members m JOIN member_chapters mc ON mc.member_id = m.id AND mc.chapter_id = $1
+     WHERE m.status = 'active' OR ($2 AND m.status = 'pending')
+     ORDER BY m.name`,
     [chapterId, includePending],
   );
 }
@@ -88,6 +89,11 @@ export function materialsList(chapterId: string) {
     WHERE chapter_id = ${chapterId} OR chapter_id IS NULL ORDER BY uploaded_at DESC`;
 }
 
+export function membershipsFor(ids: number[]) {
+  return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
+    SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;
+}
+
 export function attendanceFor(meetingId: number) {
   return sql<{ member_id: number; present: boolean }>`SELECT member_id, present FROM attendance WHERE meeting_id = ${meetingId}`;
 }
@@ -116,10 +122,11 @@ export function chapterAttendance(chapterId: string) {
            count(mt.id)::int AS held,
            count(mt.id) FILTER (WHERE a.present)::int AS attended
     FROM members m
-    LEFT JOIN meetings mt ON mt.chapter_id = m.chapter_id AND NOT mt.cancelled
-      AND mt.meets_on <= ${todayCentral()} AND mt.meets_on >= m.joined_on
+    JOIN member_chapters mc ON mc.member_id = m.id AND mc.chapter_id = ${chapterId}
+    LEFT JOIN meetings mt ON mt.chapter_id = mc.chapter_id AND NOT mt.cancelled
+      AND mt.meets_on <= ${todayCentral()} AND mt.meets_on >= mc.joined_on
       AND EXISTS (SELECT 1 FROM attendance x WHERE x.meeting_id = mt.id)
     LEFT JOIN attendance a ON a.meeting_id = mt.id AND a.member_id = m.id
-    WHERE m.chapter_id = ${chapterId} AND m.status = 'active'
+    WHERE m.status = 'active'
     GROUP BY m.id`;
 }

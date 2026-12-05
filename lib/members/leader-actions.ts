@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "./db";
 import { requireAdmin, requireLeader } from "./dal";
 import { seatNames } from "./seats";
+import { chapters } from "@/data/chapters";
 import type { FormState } from "./auth-actions";
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
@@ -17,7 +18,9 @@ export async function setMemberStatus(form: FormData) {
   const id = Number(clean(form.get("id")));
   const status = clean(form.get("status"));
   if (!["active", "inactive", "pending"].includes(status)) return;
-  await sql`UPDATE members SET status = ${status} WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`;
+  await sql`
+    UPDATE members SET status = ${status} WHERE id = ${id}
+      AND (${me.role === "admin"} OR EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}))`;
   done();
 }
 
@@ -26,13 +29,10 @@ export async function setSeat(form: FormData) {
   const id = Number(clean(form.get("id")));
   const seat = clean(form.get("seat"));
   if (seat && !seatNames.includes(seat)) return;
-  const target = await sql<{ role: string; chapter_id: string }>`SELECT role, chapter_id FROM members WHERE id = ${id}`;
-  if (!target[0] || (target[0].chapter_id !== me.chapter_id && me.role !== "admin")) return;
-  // One person per seat per chapter: clear whoever held it.
-  if (seat) await sql`UPDATE members SET seat = NULL WHERE chapter_id = ${target[0].chapter_id} AND seat = ${seat} AND id <> ${id}`;
-  // A seat makes you a leader; losing it makes you a member again (admins stay admins).
-  const role = target[0].role === "admin" ? "admin" : seat ? "leader" : "member";
-  await sql`UPDATE members SET seat = ${orNull(seat)}, role = ${role} WHERE id = ${id}`;
+  // Seats belong to a chapter: this sets the seat in the chapter the leader is viewing.
+  // One person per seat per chapter, so clear whoever held it first.
+  if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${me.chapter_id} AND seat = ${seat} AND member_id <> ${id}`;
+  await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}`;
   done();
 }
 
@@ -42,6 +42,29 @@ export async function setRole(form: FormData) {
   const role = clean(form.get("role"));
   if (!["member", "leader", "admin"].includes(role)) return;
   await sql`UPDATE members SET role = ${role} WHERE id = ${id}`;
+  done();
+}
+
+/** Admin: add a member to another chapter, or take them out of one. */
+export async function addToChapter(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const chapter = clean(form.get("chapter"));
+  if (!chapters.some((c) => c.id === chapter)) return;
+  await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${id}, ${chapter}) ON CONFLICT DO NOTHING`;
+  done();
+}
+
+export async function removeFromChapter(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const chapter = clean(form.get("chapter"));
+  const count = await sql<{ n: number }>`SELECT count(*)::int AS n FROM member_chapters WHERE member_id = ${id}`;
+  if ((count[0]?.n ?? 0) <= 1) return; // everyone keeps at least one chapter
+  await sql`DELETE FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${chapter}`;
+  await sql`
+    UPDATE members SET chapter_id = (SELECT chapter_id FROM member_chapters WHERE member_id = ${id} ORDER BY joined_on LIMIT 1)
+    WHERE id = ${id} AND chapter_id = ${chapter}`;
   done();
 }
 

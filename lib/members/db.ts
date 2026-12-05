@@ -53,11 +53,18 @@ export type Member = {
   role: Role;
   status: Status;
   must_change_password: boolean;
+  /** Active chapter's join date (from member_chapters). */
   joined_on: string;
+  /** Every chapter this member belongs to, with their seat there. */
+  chapters: { chapter_id: string; seat: string | null }[];
 };
 
+/**
+ * Member columns for a roster query that joins member_chapters as "mc":
+ * chapter_id, seat and joined_on come from the membership, not the member row.
+ */
 export const MEMBER_COLUMNS =
-  "id, email, name, business, industry, phone, website, bio, ideal_referral, chapter_id, seat, role, status, must_change_password, joined_on";
+  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, mc.joined_on";
 
 export type Meeting = {
   id: number;
@@ -111,6 +118,6 @@ export type MaterialRow = {
 };
 
 export function canSeeMaterial(audience: string[], m: { seat: string | null; role: Role }): boolean {
-  const leader = m.role !== "member";
+  const leader = m.role !== "member" || !!m.seat;
   return audience.some((a) => a === "all" || (a === "leaders" && leader) || a === m.seat);
 }

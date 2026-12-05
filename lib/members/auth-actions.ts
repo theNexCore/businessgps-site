@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { sql } from "./db";
 import { hashPassword, verifyPassword } from "./password";
 import { createSession, deleteSession } from "./session";
-import { requireMember } from "./dal";
+import { CHAPTER_COOKIE, requireMember } from "./dal";
+import { cookies } from "next/headers";
 import { chapters } from "@/data/chapters";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -55,9 +56,22 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   if (existing.length) return { error: "There’s already an account with that email. Try signing in." };
 
   await sql`
-    INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
-    VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'pending')`;
+    WITH m AS (
+      INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
+      VALUES (${email}, ${name}, ${business || null}, ${phone}, ${chapter}, ${await hashPassword(password)}, 'pending')
+      RETURNING id, chapter_id
+    )
+    INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
   return { ok: "You’re signed up. A chapter leader will approve your account, usually at the next meeting. Then sign in with this email and password." };
+}
+
+/** Switch which of your chapters the back office shows. */
+export async function switchChapter(form: FormData) {
+  const me = await requireMember();
+  const chapter = clean(form.get("chapter"));
+  if (!me.chapters.some((c) => c.chapter_id === chapter)) return;
+  (await cookies()).set(CHAPTER_COOKIE, chapter, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365, secure: process.env.NODE_ENV === "production" });
+  redirect("/members");
 }
 
 export async function logout() {

@@ -1,6 +1,7 @@
 import { requireLeader } from "@/lib/members/dal";
-import { chapterAttendance, chapterMembers, materialsList, posts, upcomingMeetings } from "@/lib/members/queries";
-import { deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { chapterAttendance, chapterMembers, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { chapters } from "@/data/chapters";
+import { addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
 import { SEATS } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, Select, TextArea, fmtDate, inputClass } from "@/components/members/fields";
@@ -20,6 +21,8 @@ export default async function LeadPage() {
   const pending = people.filter((p) => p.status === "pending");
   const active = people.filter((p) => p.status === "active");
   const attBy = new Map(att.map((a) => [a.member_id, a]));
+  const memberships = admin ? await membershipsFor(active.map((p) => p.id)) : [];
+  const chapterName = (id: string) => chapters.find((c) => c.id === id)?.name ?? id;
   const small = `${inputClass} mt-0 py-2 text-sm`;
 
   return (
@@ -44,9 +47,9 @@ export default async function LeadPage() {
 
       <Card eyebrow={`${active.length} active`} title="Members, seats and attendance">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="text-xs uppercase tracking-wider text-navy/55">
-              <tr><th className="py-2">Member</th><th>Attendance</th><th>Seat</th>{admin && <th>Access</th>}<th></th></tr>
+              <tr><th className="py-2">Member</th><th>Attendance</th><th>Seat in this chapter</th>{admin && <th>Access</th>}{admin && <th>Chapters</th>}<th></th></tr>
             </thead>
             <tbody className="divide-y divide-faint">
               {active.map((p) => {
@@ -74,6 +77,31 @@ export default async function LeadPage() {
                             <option value="member">Member</option><option value="leader">Leader</option><option value="admin">Admin</option>
                           </select>
                           <button className="rounded-full bg-navy px-3 py-1.5 text-xs font-bold text-white">Set</button>
+                        </form>
+                      </td>
+                    )}
+                    {admin && (
+                      <td className="py-3">
+                        <ul className="space-y-1">
+                          {memberships.filter((x) => x.member_id === p.id).map((x) => (
+                            <li key={x.chapter_id} className="flex items-center gap-2 text-xs">
+                              <span className="font-semibold">{chapterName(x.chapter_id)}{x.seat ? ` · ${x.seat}` : ""}</span>
+                              {memberships.filter((y) => y.member_id === p.id).length > 1 && (
+                                <form action={removeFromChapter}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="chapter" value={x.chapter_id} />
+                                  <button aria-label={`Remove from ${chapterName(x.chapter_id)}`} className="font-bold text-redink hover:underline">×</button></form>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                        <form action={addToChapter} className="mt-1.5 flex gap-1.5">
+                          <input type="hidden" name="id" value={p.id} />
+                          <select name="chapter" aria-label={`Add ${p.name} to a chapter`} className={`${small} w-40 py-1 text-xs`} defaultValue="">
+                            <option value="" disabled>Add to chapter…</option>
+                            {chapters.filter((c) => !memberships.some((x) => x.member_id === p.id && x.chapter_id === c.id)).map((c) => (
+                              <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                          </select>
+                          <button className="rounded-full bg-navy px-2.5 py-1 text-xs font-bold text-white">Add</button>
                         </form>
                       </td>
                     )}

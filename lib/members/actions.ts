@@ -50,7 +50,7 @@ export async function logReferral(_: FormState, form: FormData): Promise<FormSta
   if (!other || other === me.id) return { error: "Pick the member." };
   if (!contact) return { error: "Who is the referral? Add a name." };
 
-  const ok = await sql`SELECT 1 FROM members WHERE id = ${other} AND chapter_id = ${me.chapter_id} AND status = 'active'`;
+  const ok = await sql`SELECT 1 FROM members m JOIN member_chapters mc ON mc.member_id = m.id WHERE m.id = ${other} AND mc.chapter_id = ${me.chapter_id} AND m.status = 'active'`;
   if (!ok.length) return { error: "That member isn’t in your chapter." };
 
   const from = direction === "got" ? other : me.id;
