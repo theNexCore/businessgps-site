@@ -25,7 +25,7 @@ export type Chapter = {
 
 export const statusLabels: Record<ChapterStatus, string> = {
   meeting: "Active",
-  launching: "Launching",
+  launching: "Now meeting",
   coming: "Coming soon",
 };
 
@@ -48,7 +48,6 @@ export const chapters: Chapter[] = [
     status: "launching",
     day: "Tuesdays",
     time: "9:30 AM",
-    note: "Starts Tuesday, October 13",
     locationName: "NexCore South County",
     address: "11820 Tesson Ferry Rd, Ste 1120, Saint Louis, MO 63128",
     leaderName: "TBD",
@@ -61,7 +60,7 @@ export const chapters: Chapter[] = [
     status: "launching",
     day: "Fridays",
     time: "11:30 AM – 12:40 PM",
-    note: "Starts Friday, October 23. Lunch available.",
+    note: "Lunch available.",
     locationName: "NexCore South County",
     address: "11820 Tesson Ferry Rd, Ste 1120, Saint Louis, MO 63128",
     leaderName: "TBD",

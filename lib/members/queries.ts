@@ -260,3 +260,11 @@ export function chapterAttendance(chapterId: string) {
     WHERE m.status = 'active'
     GROUP BY m.id`;
 }
+
+/** Who holds the Chapter Lead seat in each chapter, for the public Chapters page. */
+export async function chapterLeads(): Promise<Record<string, string>> {
+  const rows = await sql<{ chapter_id: string; name: string }>`
+    SELECT mc.chapter_id, m.name FROM member_chapters mc JOIN members m ON m.id = mc.member_id
+    WHERE mc.seat = 'Chapter Lead' AND m.status = 'active'`;
+  return Object.fromEntries(rows.map((r) => [r.chapter_id, r.name]));
+}

@@ -3,8 +3,8 @@ import { statusLabels, type Chapter } from "@/data/chapters";
 
 const badgeStyles: Record<Chapter["status"], string> = {
   meeting: "bg-tealink text-white",
-  launching: "bg-redink text-white",
-  coming: "border-2 border-blue text-blue",
+  launching: "bg-blue text-white",
+  coming: "bg-redink text-white",
 };
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {

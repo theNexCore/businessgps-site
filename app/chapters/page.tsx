@@ -5,6 +5,7 @@ import { ChapterCard } from "@/components/ChapterCard";
 import { PhotoTile } from "@/components/PhotoTile";
 import { AccentStrip, Band, Button, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { chapters } from "@/data/chapters";
+import { chapterLeads } from "@/lib/members/queries";
 import { photoSets } from "@/data/photos";
 
 export const metadata: Metadata = {
@@ -27,7 +28,19 @@ const steps = [
 // TODO: replace this mailto with a booking link when scheduling is set up.
 const launchMailto = "mailto:launch@ourbizgps.com?subject=Starting%20a%20BusinessGPS%20chapter";
 
-export default function ChaptersPage() {
+// Chapter leaders come from the Chapter Lead seat in the back office.
+export const revalidate = 300;
+
+async function leads(): Promise<Record<string, string>> {
+  try {
+    return await chapterLeads();
+  } catch {
+    return {};
+  }
+}
+
+export default async function ChaptersPage() {
+  const leaderBySeat = await leads();
   return (
     <>
       <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
@@ -62,7 +75,7 @@ export default function ChaptersPage() {
 
         <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {chapters.map((chapter) => (
-            <ChapterCard key={chapter.id} chapter={chapter} />
+            <ChapterCard key={chapter.id} chapter={{ ...chapter, leaderName: leaderBySeat[chapter.id] ?? chapter.leaderName }} />
           ))}
         </ul>
       </Band>
