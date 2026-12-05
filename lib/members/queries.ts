@@ -208,6 +208,16 @@ export function deniedMembers() {
     FROM members m LEFT JOIN members d ON d.id = m.denied_by WHERE m.status = 'denied' ORDER BY m.denied_at DESC NULLS LAST`;
 }
 
+/** Retire Chapter Launch Coach seats six months after each chapter's launch. Cheap; safe to run often. */
+export async function retireLaunchCoaches() {
+  await sql`
+    UPDATE member_chapters mc SET seat = NULL
+    FROM chapter_status cs
+    WHERE cs.chapter_id = mc.chapter_id AND mc.seat = 'Chapter Launch Coach'
+      AND cs.status = 'launched' AND cs.launched_on IS NOT NULL
+      AND cs.launched_on + interval '6 months' <= ${todayCentral()}::date`;
+}
+
 export function membershipsFor(ids: number[]) {
   return sql<{ member_id: number; chapter_id: string; seat: string | null }>`
     SELECT member_id, chapter_id, seat FROM member_chapters WHERE member_id = ANY(${ids}) ORDER BY joined_on`;

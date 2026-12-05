@@ -8,7 +8,7 @@ export const SEATS = [
   { name: "Welcome Crew Lead", does: "Makes sure no guest ever stands alone. Follows up with every guest within two days." },
   { name: "Keeper of the Clock", does: "Guards the seventy minutes. Starts on time, ends on time." },
   { name: "Event Organizer", does: "Plans one social a quarter. No agenda. That’s the point." },
-  { name: "Chapter Launch Coach", does: "Gets the chapter off the ground and coaches each seat until launch. The seat ends when the chapter launches." },
+  { name: "Chapter Launch Coach", does: "Gets the chapter off the ground and coaches every seat through its first six months after launch." },
 ] as const;
 
 /**
@@ -18,6 +18,9 @@ export const SEATS = [
 export const ORG_LEADERSHIP = { name: "BusinessGPS Leadership", does: "Leads BusinessGPS across every chapter." } as const;
 
 export type SeatName = (typeof SEATS)[number]["name"];
+/** The Launch Coach seat retires on its own this many months after the chapter launches. */
+export const LAUNCH_COACH_MONTHS = 6;
+
 export const seatNames = SEATS.map((s) => s.name) as string[];
 
 export const SPOTLIGHT_FORMATS = ["The Presentation", "What I’m Working On", "The Struggle", "The Interview"] as const;
