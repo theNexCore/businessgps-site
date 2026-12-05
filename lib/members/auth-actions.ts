@@ -1,0 +1,76 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { sql } from "./db";
+import { hashPassword, verifyPassword } from "./password";
+import { createSession, deleteSession } from "./session";
+import { requireMember } from "./dal";
+import { chapters } from "@/data/chapters";
+
+export type FormState = { error?: string; ok?: string } | undefined;
+
+const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
+const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+export async function login(_: FormState, form: FormData): Promise<FormState> {
+  const email = clean(form.get("email")).toLowerCase();
+  const password = clean(form.get("password"));
+  const next = clean(form.get("next"));
+  if (!email || !password) return { error: "Enter your email and password." };
+
+  const rows = await sql<{ id: number; role: "member" | "leader" | "admin"; status: string; password_hash: string | null }>`
+    SELECT id, role, status, password_hash FROM members WHERE lower(email) = ${email}`;
+  const m = rows[0];
+  if (!m || !(await verifyPassword(password, m.password_hash))) {
+    return { error: "That email and password don’t match." };
+  }
+  if (m.status === "pending") {
+    return { error: "Your account is waiting for a chapter leader to approve it. You’ll be able to sign in once they do." };
+  }
+  if (m.status !== "active") return { error: "This account isn’t active. Talk to your Chapter Lead." };
+
+  await createSession(m.id, m.role);
+  redirect(next.startsWith("/members") ? next : "/members");
+}
+
+export async function signup(_: FormState, form: FormData): Promise<FormState> {
+  const name = clean(form.get("name"));
+  const email = clean(form.get("email")).toLowerCase();
+  const business = clean(form.get("business"));
+  const phone = clean(form.get("phone"));
+  const chapter = clean(form.get("chapter"));
+  const password = clean(form.get("password"));
+  const confirm = clean(form.get("confirm"));
+
+  if (!name || !email || !chapter || !password) return { error: "Name, email, chapter and password are required." };
+  if (!emailOk(email)) return { error: "That email doesn’t look right." };
+  if (!chapters.some((c) => c.id === chapter)) return { error: "Pick your chapter." };
+  if (password.length < 8) return { error: "Use at least 8 characters for your password." };
+  if (password !== confirm) return { error: "The two passwords don’t match." };
+
+  const existing = await sql`SELECT 1 FROM members WHERE lower(email) = ${email}`;
+  if (existing.length) return { error: "There’s already an account with that email. Try signing in." };
+
+  await sql`
+    INSERT INTO members (email, name, business, phone, chapter_id, password_hash, status)
+    VALUES (${email}, ${name}, ${business || null}, ${phone || null}, ${chapter}, ${await hashPassword(password)}, 'pending')`;
+  return { ok: "You’re signed up. A chapter leader will approve your account, usually at the next meeting. Then sign in with this email and password." };
+}
+
+export async function logout() {
+  await deleteSession();
+  redirect("/login");
+}
+
+export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireMember();
+  const current = clean(form.get("current"));
+  const password = clean(form.get("password"));
+  const confirm = clean(form.get("confirm"));
+  const rows = await sql<{ password_hash: string | null }>`SELECT password_hash FROM members WHERE id = ${me.id}`;
+  if (!(await verifyPassword(current, rows[0]?.password_hash ?? null))) return { error: "Your current password isn’t right." };
+  if (password.length < 8) return { error: "Use at least 8 characters." };
+  if (password !== confirm) return { error: "The two new passwords don’t match." };
+  await sql`UPDATE members SET password_hash = ${await hashPassword(password)}, must_change_password = false WHERE id = ${me.id}`;
+  return { ok: "Password changed." };
+}

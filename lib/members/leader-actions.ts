@@ -1,0 +1,169 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { sql } from "./db";
+import { requireAdmin, requireLeader } from "./dal";
+import { seatNames } from "./seats";
+import type { FormState } from "./auth-actions";
+
+const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
+const orNull = (v: string) => (v ? v : null);
+const done = () => revalidatePath("/members", "layout");
+
+/* ---------- Members ---------- */
+
+export async function setMemberStatus(form: FormData) {
+  const me = await requireLeader();
+  const id = Number(clean(form.get("id")));
+  const status = clean(form.get("status"));
+  if (!["active", "inactive", "pending"].includes(status)) return;
+  await sql`UPDATE members SET status = ${status} WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`;
+  done();
+}
+
+export async function setSeat(form: FormData) {
+  const me = await requireLeader();
+  const id = Number(clean(form.get("id")));
+  const seat = clean(form.get("seat"));
+  if (seat && !seatNames.includes(seat)) return;
+  const target = await sql<{ role: string; chapter_id: string }>`SELECT role, chapter_id FROM members WHERE id = ${id}`;
+  if (!target[0] || (target[0].chapter_id !== me.chapter_id && me.role !== "admin")) return;
+  // One person per seat per chapter: clear whoever held it.
+  if (seat) await sql`UPDATE members SET seat = NULL WHERE chapter_id = ${target[0].chapter_id} AND seat = ${seat} AND id <> ${id}`;
+  // A seat makes you a leader; losing it makes you a member again (admins stay admins).
+  const role = target[0].role === "admin" ? "admin" : seat ? "leader" : "member";
+  await sql`UPDATE members SET seat = ${orNull(seat)}, role = ${role} WHERE id = ${id}`;
+  done();
+}
+
+export async function setRole(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const role = clean(form.get("role"));
+  if (!["member", "leader", "admin"].includes(role)) return;
+  await sql`UPDATE members SET role = ${role} WHERE id = ${id}`;
+  done();
+}
+
+/* ---------- Meetings, check-in, guests ---------- */
+
+export async function saveMeeting(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const meetsOn = clean(form.get("meets_on"));
+  const title = clean(form.get("title"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(meetsOn) || !title) return { error: "A date and a title are required." };
+  await sql`
+    INSERT INTO meetings (chapter_id, meets_on, title, focus, summary, prep, cancelled)
+    VALUES (${me.chapter_id}, ${meetsOn}, ${title}, ${orNull(clean(form.get("focus")))}, ${orNull(clean(form.get("summary")))},
+            ${orNull(clean(form.get("prep")))}, ${form.get("cancelled") === "on"})
+    ON CONFLICT (chapter_id, meets_on) DO UPDATE SET
+      title = EXCLUDED.title, focus = EXCLUDED.focus, summary = EXCLUDED.summary,
+      prep = EXCLUDED.prep, cancelled = EXCLUDED.cancelled`;
+  done();
+  return { ok: "Meeting saved." };
+}
+
+async function meetingInMyChapter(meetingId: number, chapterId: string) {
+  const r = await sql`SELECT 1 FROM meetings WHERE id = ${meetingId} AND chapter_id = ${chapterId}`;
+  return r.length > 0;
+}
+
+export async function checkIn(form: FormData) {
+  const me = await requireLeader();
+  const meetingId = Number(clean(form.get("meeting")));
+  const memberId = Number(clean(form.get("member")));
+  const present = clean(form.get("present")) === "1";
+  if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return;
+  await sql`
+    INSERT INTO attendance (meeting_id, member_id, present) VALUES (${meetingId}, ${memberId}, ${present})
+    ON CONFLICT (meeting_id, member_id) DO UPDATE SET present = EXCLUDED.present, recorded_at = now()`;
+  done();
+}
+
+export async function registerGuest(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const meetingId = Number(clean(form.get("meeting")));
+  if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return { error: "Pick the meeting." };
+
+  let guestId = Number(clean(form.get("guest")));
+  if (!guestId) {
+    const name = clean(form.get("name"));
+    if (!name) return { error: "Add the guest’s name, or pick a returning guest." };
+    const invitedBy = Number(clean(form.get("invited_by"))) || null;
+    const rows = await sql<{ id: number }>`
+      INSERT INTO guests (chapter_id, name, email, phone, business, invited_by, notes)
+      VALUES (${me.chapter_id}, ${name}, ${orNull(clean(form.get("email")))}, ${orNull(clean(form.get("phone")))},
+              ${orNull(clean(form.get("business")))}, ${invitedBy}, ${orNull(clean(form.get("notes")))})
+      RETURNING id`;
+    guestId = rows[0].id;
+  }
+  await sql`INSERT INTO guest_visits (guest_id, meeting_id) VALUES (${guestId}, ${meetingId}) ON CONFLICT DO NOTHING`;
+  done();
+  return { ok: "Guest checked in." };
+}
+
+export async function removeGuestVisit(form: FormData) {
+  const me = await requireLeader();
+  const meetingId = Number(clean(form.get("meeting")));
+  const guestId = Number(clean(form.get("guest")));
+  if (!(await meetingInMyChapter(meetingId, me.chapter_id))) return;
+  await sql`DELETE FROM guest_visits WHERE guest_id = ${guestId} AND meeting_id = ${meetingId}`;
+  done();
+}
+
+/* ---------- Posts: announcements, events, giveback, news ---------- */
+
+export async function savePost(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const kind = clean(form.get("kind"));
+  const title = clean(form.get("title"));
+  const body = clean(form.get("body"));
+  if (!["announcement", "event", "giveback", "news"].includes(kind)) return { error: "Pick a type." };
+  if (!title || !body) return { error: "A title and a message are required." };
+  const eventOn = clean(form.get("event_on"));
+  // "All chapters" is for admins; leaders post to their own chapter.
+  const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  await sql`
+    INSERT INTO posts (chapter_id, kind, title, body, event_on, location, link, posted_by, pinned)
+    VALUES (${scope}, ${kind}, ${title}, ${body}, ${/^\d{4}-\d{2}-\d{2}$/.test(eventOn) ? eventOn : null},
+            ${orNull(clean(form.get("location")))}, ${orNull(clean(form.get("link")))}, ${me.id}, ${form.get("pinned") === "on"})`;
+  done();
+  return { ok: "Posted." };
+}
+
+export async function deletePost(form: FormData) {
+  const me = await requireLeader();
+  const id = Number(clean(form.get("id")));
+  await sql`DELETE FROM posts WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`;
+  done();
+}
+
+/* ---------- Materials ---------- */
+
+const MAX_UPLOAD = 4 * 1024 * 1024; // Vercel caps a request body at 4.5 MB.
+
+export async function uploadMaterial(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const file = form.get("file");
+  const title = clean(form.get("title"));
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
+  if (file.size > MAX_UPLOAD) return { error: "That file is over 4 MB. Compress the PDF and try again." };
+  if (!title) return { error: "Give it a title." };
+  const audience = form.getAll("audience").map(String).filter((a) => a === "all" || a === "leaders" || seatNames.includes(a));
+  if (!audience.length) return { error: "Pick who should see it." };
+  const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  const buf = Buffer.from(await file.arrayBuffer());
+  await sql`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, note, size_bytes, content, uploaded_by)
+    VALUES (${title}, ${file.name}, ${file.type || "application/octet-stream"}, ${audience}, ${scope},
+            ${orNull(clean(form.get("month")))}, ${orNull(clean(form.get("note")))}, ${buf.length}, ${buf}, ${me.id})`;
+  done();
+  return { ok: "Uploaded." };
+}
+
+export async function deleteMaterial(form: FormData) {
+  const me = await requireLeader();
+  const id = Number(clean(form.get("id")));
+  await sql`DELETE FROM materials WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR ${me.role === "admin"})`;
+  done();
+}
