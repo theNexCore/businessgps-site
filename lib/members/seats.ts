@@ -8,7 +8,7 @@ export const SEATS = [
   { name: "Welcome Crew Lead", does: "Makes sure no guest ever stands alone. Follows up with every guest within two days." },
   { name: "Keeper of the Clock", does: "Guards the seventy minutes. Starts on time, ends on time." },
   { name: "Event Organizer", does: "Plans one social a quarter. No agenda. That’s the point." },
-  { name: "Chapter Launch Coach", does: "Gets new chapters off the ground and coaches each seat until the chapter runs on its own." },
+  { name: "Chapter Launch Coach", does: "Gets the chapter off the ground and coaches each seat until launch. The seat ends when the chapter launches." },
 ] as const;
 
 /**
