@@ -10,6 +10,7 @@ export function MemberNav({ leader }: { leader: boolean }) {
     { href: "/members/chapter", label: "My Chapter" },
     { href: "/members/referrals", label: "Referrals & Wins" },
     { href: "/members/materials", label: "Materials" },
+    { href: "/members/calendar", label: "Calendar & Training" },
     { href: "/members/profile", label: "Profile" },
     ...(leader
       ? [
