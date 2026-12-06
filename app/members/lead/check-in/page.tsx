@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { MeetingPicker } from "./MeetingPicker";
 import { requireLeader } from "@/lib/members/dal";
-import { attendanceFor, chapterMembers, guestsAt, guestsFor, recentMeetings, todayCentral } from "@/lib/members/queries";
+import { attendanceFor, chapterMembers, checkInMeetings, guestsAt, guestsFor, todayCentral } from "@/lib/members/queries";
 import { checkIn, registerGuest, removeGuestVisit } from "@/lib/members/leader-actions";
 import { GUEST_VISIT_LIMIT } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -11,7 +12,7 @@ export const metadata = { title: "Check-In" };
 
 export default async function CheckInPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const me = await requireLeader();
-  const meetings = (await recentMeetings(me.chapter_id, 16)).filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
+  const meetings = await checkInMeetings(me.chapter_id);
   const today = todayCentral();
   const { m } = await searchParams;
   const meeting =
@@ -43,14 +44,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        {meetings.map((x) => (
-          <Link key={x.id} href={`/members/lead/check-in?m=${x.id}`}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${x.id === meeting.id ? "bg-navy text-white" : "bg-white text-navy hover:bg-faint"}`}>
-            {fmtDate(x.meets_on)}
-          </Link>
-        ))}
-      </div>
+      <MeetingPicker meetings={meetings.map((x) => ({ id: x.id, meets_on: x.meets_on, title: x.title }))} selected={meeting.id} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card eyebrow={fmtDate(meeting.meets_on, { weekday: "long", month: "long", day: "numeric" })} title={`Members · ${count} of ${people.length} here`}>

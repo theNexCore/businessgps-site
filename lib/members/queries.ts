@@ -52,6 +52,17 @@ export function recentMeetings(chapterId: string, limit = 12) {
     ORDER BY abs(meets_on - ${todayCentral()}::date), meets_on DESC LIMIT ${limit}`;
 }
 
+/** All non-cancelled meetings from 1 year ago through ~6 months ahead, for the check-in date picker. */
+export function checkInMeetings(chapterId: string) {
+  return sql<Meeting>`
+    SELECT * FROM meetings
+    WHERE chapter_id = ${chapterId}
+      AND cancelled = false
+      AND meets_on >= (${todayCentral()}::date - interval '1 year')::date
+      AND meets_on <= (${todayCentral()}::date + interval '180 days')::date
+    ORDER BY meets_on DESC`;
+}
+
 /**
  * Attendance rate: meetings attended ÷ meetings held (not cancelled, already
  * happened, on or after the member joined, and where attendance was taken).
