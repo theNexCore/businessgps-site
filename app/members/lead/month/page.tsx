@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
-import { deleteMaterial, saveBook, saveBookSummary, saveMeeting, uploadMaterial, uploadSlot } from "@/lib/members/leader-actions";
+import { deleteMaterial, markSlotNA, saveBook, saveBookSummary, saveMeeting, uploadMaterial, unmarkSlotNA, uploadSlot } from "@/lib/members/leader-actions";
 import { BookAudio } from "@/components/members/BookAudio";
 import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -49,20 +49,37 @@ function Audience() {
 }
 
 function SlotRow({ label, hint, file, fields }: { label: string; hint: string; file?: MaterialRow; fields: Record<string, string | number> }) {
+  const isNA = file?.filename === "__na__";
   return (
     <li className="grid gap-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center">
       <div className="flex gap-3">
-        <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${file ? "bg-tealink" : "bg-redink"}`}>{file ? "✓" : "!"}</span>
+        <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${(file || isNA) ? "bg-tealink" : "bg-redink"}`}>{(file || isNA) ? "✓" : "!"}</span>
         <div>
           <p className="font-bold text-navy">{label}</p>
-          <p className="text-sm text-navy/60">{file ? <a href={`/members/files/${file.id}`} className="text-blue hover:underline">{file.filename}</a> : hint}</p>
+          <p className="text-sm text-navy/60">
+            {isNA ? <span className="italic">Marked not applicable</span>
+             : file ? <a href={`/members/files/${file.id}`} className="text-blue hover:underline">{file.filename}</a>
+             : hint}
+          </p>
         </div>
       </div>
-      <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
-        {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-        <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
-        <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
-      </ActionForm>
+      {isNA ? (
+        <ActionForm action={unmarkSlotNA} className="flex flex-wrap items-center gap-2">
+          {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+          <span className="rounded-full bg-tealink/15 px-2 py-0.5 text-xs font-bold text-tealink">N/A</span>
+          <Submit variant="outline" className="px-4 py-2">Clear N/A</Submit>
+        </ActionForm>
+      ) : (
+        <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
+          {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+          <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
+          <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
+          <ActionForm action={markSlotNA} className="contents">
+            {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+            <Submit variant="outline" className="px-3 py-2 text-xs">N/A</Submit>
+          </ActionForm>
+        </ActionForm>
+      )}
     </li>
   );
 }

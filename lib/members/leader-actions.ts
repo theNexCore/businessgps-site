@@ -525,6 +525,48 @@ export async function uploadSlot(_: FormState, form: FormData): Promise<FormStat
   return { ok: `${cfg.label} uploaded${scope ? "" : " for every chapter"}.` };
 }
 
+/**
+ * Mark a slot as not applicable (no file needed). Stores a sentinel row so the
+ * checklist turns green and the upload row shows an N/A badge.
+ */
+export async function markSlotNA(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const slot = clean(form.get("slot")) as Slot;
+  const cfg = SLOTS[slot];
+  if (!cfg) return { error: "Unknown slot." };
+  const key = clean(form.get("month"));
+  if (!/^\d{4}-\d{2}$/.test(key)) return { error: "Missing month." };
+  const month = monthLabel(key);
+  const week = Number(clean(form.get("week"))) || null;
+  const scope = me.role === "admin" ? null : me.chapter_id;
+  await sql`DELETE FROM materials WHERE slot = ${slot} AND month = ${month} AND week IS NOT DISTINCT FROM ${week}
+            AND chapter_id IS NOT DISTINCT FROM ${scope}`;
+  await sql`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, week, size_bytes, content, uploaded_by, slot)
+    VALUES (${"N/A"}, ${"__na__"}, ${"application/octet-stream"}, ${[...cfg.audience]}, ${scope},
+            ${month}, ${week}, ${0}, ${Buffer.alloc(0)}, ${me.id}, ${slot})`;
+  done();
+  return { ok: "Marked N/A." };
+}
+
+/**
+ * Remove an N/A marker so a file can be uploaded instead.
+ */
+export async function unmarkSlotNA(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireLeader();
+  const slot = clean(form.get("slot")) as Slot;
+  if (!SLOTS[slot]) return { error: "Unknown slot." };
+  const key = clean(form.get("month"));
+  if (!/^\d{4}-\d{2}$/.test(key)) return { error: "Missing month." };
+  const month = monthLabel(key);
+  const week = Number(clean(form.get("week"))) || null;
+  const scope = me.role === "admin" ? null : me.chapter_id;
+  await sql`DELETE FROM materials WHERE slot = ${slot} AND month = ${month} AND week IS NOT DISTINCT FROM ${week}
+            AND chapter_id IS NOT DISTINCT FROM ${scope} AND filename = ${"__na__"}`;
+  done();
+  return { ok: "Cleared." };
+}
+
 // ── Event submissions ─────────────────────────────────────────────────────────
 
 export async function approveEvent(form: FormData) {
