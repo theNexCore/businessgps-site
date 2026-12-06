@@ -6,36 +6,30 @@ import { useState, useEffect } from "react";
 
 type ViewMode = "admin" | "leader" | "member";
 
+const VIEW_LABELS: Record<ViewMode, string> = {
+  admin: "Admin view",
+  leader: "Leader view",
+  member: "Member view",
+};
+
 export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean }) {
   const path = usePathname();
-  const [view, setView] = useState<ViewMode>("admin");
+  const defaultView: ViewMode = admin ? "admin" : "leader";
+  const [view, setView] = useState<ViewMode>(defaultView);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("bgps-nav-view") as ViewMode | null;
-      if (saved === "member" || saved === "leader" || saved === "admin") setView(saved);
+      if (saved === "member" || saved === "leader" || (admin && saved === "admin")) setView(saved);
     } catch {}
-  }, []);
+  }, [admin]);
 
-  function cycleView() {
-    // admin cycles: admin → leader → member → admin
-    // leader (non-admin) cycles: leader → member → leader
-    let next: ViewMode;
-    if (admin) {
-      next = view === "admin" ? "leader" : view === "leader" ? "member" : "admin";
-    } else {
-      next = view === "member" ? "leader" : "member";
-    }
+  function switchView(next: ViewMode) {
     setView(next);
     try { localStorage.setItem("bgps-nav-view", next); } catch {}
   }
 
   const showLeader = leader && view !== "member";
-  const showAdmin = admin && view === "admin";
-
-  const buttonLabel = admin
-    ? view === "admin" ? "Leader view" : view === "leader" ? "Member view" : "Admin view"
-    : view === "member" ? "Leader view" : "Member view";
 
   const items = [
     { href: "/members", label: "Home" },
@@ -51,6 +45,8 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
         ]
       : []),
   ];
+
+  const options: ViewMode[] = admin ? ["admin", "leader", "member"] : ["leader", "member"];
 
   return (
     <nav aria-label="Member back office" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
@@ -70,12 +66,21 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
         );
       })}
       {leader && (
-        <button
-          onClick={cycleView}
-          className="ml-2 whitespace-nowrap rounded-full border border-white/30 px-4 py-2 text-xs font-bold text-white/60 transition-colors hover:border-white/60 hover:text-white/90"
-        >
-          {buttonLabel}
-        </button>
+        <div className="relative ml-2 shrink-0">
+          <select
+            value={view}
+            onChange={(e) => switchView(e.target.value as ViewMode)}
+            aria-label="Switch view"
+            className="cursor-pointer appearance-none rounded-full border border-white/30 bg-transparent py-2 pl-4 pr-8 text-xs font-bold text-white/70 transition-colors hover:border-white/60 hover:text-white focus:outline-none"
+          >
+            {options.map((v) => (
+              <option key={v} value={v} className="bg-navy text-white">
+                {VIEW_LABELS[v]}
+              </option>
+            ))}
+          </select>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/50">▾</span>
+        </div>
       )}
     </nav>
   );
