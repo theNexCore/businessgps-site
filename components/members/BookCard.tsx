@@ -15,7 +15,8 @@ export function BookCard({ book, next = false, discussed }: { book: Book; next?:
       {discussed && <p className="mt-2 font-bold text-blue">We discuss it {discussed}</p>}
       {book.why && <p className="mt-2 text-navy/80">{book.why}</p>}
       {(book.audio_material_id || book.audio_alt_material_id) && (
-        <BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} />
+        <BookAudio male={book.audio_material_id} female={book.audio_alt_material_id}
+          maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} />
       )}
       <div className="mt-5 flex flex-wrap gap-2">
         {book.summary_material_id && (

@@ -167,7 +167,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {book && (
         <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
-          {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} /></div>}
+          {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} /></div>}
           {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn’t work: {book.audio_error}</p>}
           <p className="mb-3 text-sm text-navy/65">
             Upload or paste the written summary and save. ElevenLabs reads it twice, in a man’s voice ({VOICES.male.name}) and a woman’s voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.

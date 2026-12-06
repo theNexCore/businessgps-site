@@ -2,14 +2,29 @@
 
 import { useState } from "react";
 
+function fmtDuration(secs: number | null | undefined): string {
+  if (!secs) return "";
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
 /** Our book summary as audio: the member picks a man's or a woman's voice. */
-export function BookAudio({ male, female }: { male: number | null; female: number | null }) {
+export function BookAudio({ male, female, maleDuration, femaleDuration }: {
+  male: number | null;
+  female: number | null;
+  maleDuration?: number | null;
+  femaleDuration?: number | null;
+}) {
   const [pick, setPick] = useState<"male" | "female">(male ? "male" : "female");
   const id = pick === "male" ? male : female;
+  const dur = pick === "male" ? maleDuration : femaleDuration;
   return (
     <div className="mt-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-navy">Listen to our summary</p>
+        <p className="text-sm font-bold text-navy">
+          Listen to our summary{dur ? <span className="ml-1.5 font-normal text-navy/60">{fmtDuration(dur)}</span> : null}
+        </p>
         {male && female && (
           <div className="flex gap-1 rounded-full bg-wash p-1 text-xs font-bold">
             {(["male", "female"] as const).map((k) => (

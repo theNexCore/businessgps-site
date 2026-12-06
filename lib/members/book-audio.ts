@@ -69,8 +69,8 @@ export async function generateBookAudio(bookId: number): Promise<void> {
       const slug = book.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const blob = await put(`book-audio/${slug}-${kind}.mp3`, audio, { access: "private", contentType: "audio/mpeg", addRandomSuffix: true });
       const [row] = await sql<{ id: number }>`
-        INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, size_bytes, content, blob_url)
-        VALUES (${`${book.title}: our summary (${v.name})`}, ${`${slug}-${kind}.mp3`}, 'audio/mpeg', ${["all"]}, ${book.chapter_id}, ${book.month}, ${audio.length}, NULL, ${blob.url})
+        INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, size_bytes, content, blob_url, duration_seconds)
+        VALUES (${`${book.title}: our summary (${v.name})`}, ${`${slug}-${kind}.mp3`}, 'audio/mpeg', ${["all"]}, ${book.chapter_id}, ${book.month}, ${audio.length}, NULL, ${blob.url}, ${Math.round(audio.length / 16000)})
         RETURNING id`;
       ids[kind] = row.id;
     }

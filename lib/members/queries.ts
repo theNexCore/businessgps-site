@@ -126,8 +126,14 @@ export function bookMonthKey(month: string): string | null {
  */
 export async function currentBook(chapterId: string): Promise<Book | null> {
   const rows = await sql<Book>`
-    SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL
-    ORDER BY created_at DESC, (chapter_id IS NULL)`;
+    SELECT b.*,
+      m.duration_seconds AS audio_male_duration,
+      f.duration_seconds AS audio_female_duration
+    FROM books b
+    LEFT JOIN materials m ON m.id = b.audio_material_id
+    LEFT JOIN materials f ON f.id = b.audio_alt_material_id
+    WHERE b.chapter_id = ${chapterId} OR b.chapter_id IS NULL
+    ORDER BY b.created_at DESC, (b.chapter_id IS NULL)`;
   const thisMonth = todayCentral().slice(0, 7);
   const exact = rows.find((b) => bookMonthKey(b.month) === thisMonth);
   if (exact) return exact;
@@ -303,8 +309,14 @@ export function addMonths(key: string, n: number): string {
 /** The book saved for one month (the chapter's own pick first, else the all-chapters pick). */
 export async function bookForMonth(chapterId: string, key: string): Promise<Book | null> {
   const rows = await sql<Book>`
-    SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL
-    ORDER BY (chapter_id IS NULL), created_at DESC`;
+    SELECT b.*,
+      m.duration_seconds AS audio_male_duration,
+      f.duration_seconds AS audio_female_duration
+    FROM books b
+    LEFT JOIN materials m ON m.id = b.audio_material_id
+    LEFT JOIN materials f ON f.id = b.audio_alt_material_id
+    WHERE b.chapter_id = ${chapterId} OR b.chapter_id IS NULL
+    ORDER BY (b.chapter_id IS NULL), b.created_at DESC`;
   return rows.find((b) => bookMonthKey(b.month) === key) ?? null;
 }
 
