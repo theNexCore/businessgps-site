@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MeetingPicker } from "./MeetingPicker";
 import { requireLeader } from "@/lib/members/dal";
-import { attendanceFor, chapterMembers, checkInMeetings, guestsAt, guestsForMeeting, todayCentral } from "@/lib/members/queries";
+import { attendanceFor, chapterMembers, checkInMeetings, guestsAt, guestsFor, guestsForMeeting, todayCentral } from "@/lib/members/queries";
 import { checkIn, registerGuest, removeGuestVisit } from "@/lib/members/leader-actions";
 import { GUEST_VISIT_LIMIT } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -28,18 +28,16 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const [people, att, here, guests] = await Promise.all([
+  const [people, att, here, guests, meetingGuests] = await Promise.all([
     chapterMembers(me.chapter_id),
     attendanceFor(meeting.id),
     guestsAt(meeting.id),
-    guestsForMeeting(meeting.id),
+    guestsFor(me.chapter_id),      // all chapter guests for the dropdown
+    guestsForMeeting(meeting.id),  // only this meeting's guests for visit counts
   ]);
   const present = new Map(att.map((a) => [a.member_id, a.present]));
   const hereIds = new Set(here.map((g) => g.id));
-  // Returning-guest list: anyone seen in the last 180 days.
-  const [cy, cm, cd] = today.split("-").map(Number);
-  const recentCutoff = new Date(Date.UTC(cy, cm - 1, cd - 180)).toISOString().slice(0, 10);
-  const visitsBy = new Map(guests.map((g) => [g.id, g.visits]));
+  const visitsBy = new Map(meetingGuests.map((g) => [g.id, g.visits]));
   const count = att.filter((a) => a.present).length;
 
   return (
