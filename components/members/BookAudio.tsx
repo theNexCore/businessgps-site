@@ -15,7 +15,7 @@ export function BookAudio({ male, female }: { male: number | null; female: numbe
             {(["male", "female"] as const).map((k) => (
               <button key={k} type="button" onClick={() => setPick(k)}
                 className={`rounded-full px-3 py-1.5 ${pick === k ? "bg-navy text-white" : "text-navy"}`}>
-                {k === "male" ? "Man’s voice" : "Woman’s voice"}
+                {k === "male" ? "Jesse" : "Laura"}
               </button>
             ))}
           </div>
@@ -23,8 +23,8 @@ export function BookAudio({ male, female }: { male: number | null; female: numbe
       </div>
       {id && <audio key={id} controls preload="none" src={`/members/files/${id}`} className="mt-2 w-full" />}
       <p className="mt-2 flex flex-wrap gap-4 text-sm font-bold">
-        {male && <a href={`/members/files/${male}?download`} className="text-blue hover:underline">Download (man’s voice)</a>}
-        {female && <a href={`/members/files/${female}?download`} className="text-blue hover:underline">Download (woman’s voice)</a>}
+        {male && <a href={`/members/files/${male}?download`} className="text-blue hover:underline">Download (Jesse)</a>}
+        {female && <a href={`/members/files/${female}?download`} className="text-blue hover:underline">Download (Laura)</a>}
       </p>
     </div>
   );
