@@ -291,7 +291,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         <ActionForm action={addSpotlight} className="grid gap-4 md:grid-cols-4" resetOnSuccess>
           <Select label="Meeting" name="meeting" defaultValue="" required>
             <option value="" disabled>Pick a meeting</option>
-            {weekOptions.filter((m) => m.meets_on >= todayCentral() && m.week != null).map((m) => {
+            {weekOptions.filter((m) => m.meets_on >= todayCentral() && m.week === 3).map((m) => {
                 const d = new Date(m.meets_on + "T12:00:00");
                 const label = d.toLocaleString("en-US", { month: "long", year: "numeric" }) + ` · Week ${m.week}`;
                 return <option key={m.id} value={m.id}>{label}</option>;
