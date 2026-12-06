@@ -80,6 +80,22 @@ export default async function ChaptersPage() {
         </ul>
       </Band>
 
+      {/* Joining a forming chapter */}
+      <Band tone="navy">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow tone="light">Joining a forming chapter</Eyebrow>
+          <SectionHeading className="text-white">Your spot is held. Your clock hasn&rsquo;t started.</SectionHeading>
+          <p className="prose-body mt-6 text-white/80">
+            When you join a chapter that&rsquo;s still forming, your membership fee covers your first month
+            &mdash; and that month doesn&rsquo;t start until the chapter launches. Join today, launch in two
+            months, and your first month is covered. Billing resumes the month after launch.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-white/60">
+            No contract. No expiring term. Same $59.95 a month once you&rsquo;re live.
+          </p>
+        </div>
+      </Band>
+
       {/* Launch a chapter */}
       <Band tone="wash" id="launch">
         <BrandArc position="bottom-left" tone="navy" size={520} />
