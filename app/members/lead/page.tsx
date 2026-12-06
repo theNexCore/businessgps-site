@@ -177,15 +177,22 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   <div>
                     <Link href={`/members/lead/member/${p.id}${showAll ? "" : `?chapter=${filter}`}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
                     <p className="text-sm text-navy/60">{p.email}</p>
-                    {!showAll && (
-                      <p className="mt-1 text-xs font-bold text-blue">
-                        {spotBy.get(p.id)?.next_on
-                          ? `Spotlight scheduled ${fmtDate(spotBy.get(p.id)!.next_on!)}`
-                          : spotBy.get(p.id)?.last_on
-                            ? `Last spotlight ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", day: "numeric", year: "numeric" })}`
-                            : "No spotlight yet"}
-                      </p>
-                    )}
+                    {!showAll && (() => {
+                      const sp = spotBy.get(p.id);
+                      const today = todayCentral();
+                      // covered = had one in last 12 months, OR has one scheduled in next 12 months
+                      const ago12 = new Date(today); ago12.setFullYear(ago12.getFullYear() - 1);
+                      const ahead12 = new Date(today); ahead12.setFullYear(ahead12.getFullYear() + 1);
+                      const ago12s = ago12.toISOString().slice(0, 10);
+                      const ahead12s = ahead12.toISOString().slice(0, 10);
+                      const covered = (sp?.last_on && sp.last_on >= ago12s) || (sp?.next_on && sp.next_on <= ahead12s);
+                      const label = sp?.next_on
+                        ? `Spotlight scheduled ${fmtDate(sp.next_on)}`
+                        : sp?.last_on
+                          ? `Last spotlight ${fmtDate(sp.last_on, { month: "short", day: "numeric", year: "numeric" })}`
+                          : "No spotlight yet";
+                      return <p className={`mt-1 text-xs font-bold ${covered ? "text-tealink" : "text-redink"}`}>{label}</p>;
+                    })()}
                   </div>
                   <div className="flex items-center gap-4">
                     {!showAll && <p className={`text-sm font-bold ${pct !== null && pct < 75 ? "text-redink" : "text-navy"}`}>
