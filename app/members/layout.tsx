@@ -51,7 +51,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
             </div>
           </div>
           <div className="mt-6">
-            <MemberNav leader={isLeader(me)} />
+            <MemberNav leader={isLeader(me)} admin={me.role === "admin"} />
           </div>
         </Container>
       </div>

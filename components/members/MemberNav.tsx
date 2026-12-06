@@ -4,22 +4,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 
-export function MemberNav({ leader }: { leader: boolean }) {
-  const path = usePathname();
-  const [memberView, setMemberView] = useState(false);
+type ViewMode = "admin" | "leader" | "member";
 
-  // Persist toggle across page loads
+export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean }) {
+  const path = usePathname();
+  const [view, setView] = useState<ViewMode>("admin");
+
   useEffect(() => {
-    try { setMemberView(localStorage.getItem("bgps-member-view") === "1"); } catch {}
+    try {
+      const saved = localStorage.getItem("bgps-nav-view") as ViewMode | null;
+      if (saved === "member" || saved === "leader" || saved === "admin") setView(saved);
+    } catch {}
   }, []);
 
-  function toggleView() {
-    const next = !memberView;
-    setMemberView(next);
-    try { localStorage.setItem("bgps-member-view", next ? "1" : "0"); } catch {}
+  function cycleView() {
+    // admin cycles: admin → leader → member → admin
+    // leader (non-admin) cycles: leader → member → leader
+    let next: ViewMode;
+    if (admin) {
+      next = view === "admin" ? "leader" : view === "leader" ? "member" : "admin";
+    } else {
+      next = view === "member" ? "leader" : "member";
+    }
+    setView(next);
+    try { localStorage.setItem("bgps-nav-view", next); } catch {}
   }
 
-  const showLeader = leader && !memberView;
+  const showLeader = leader && view !== "member";
+  const showAdmin = admin && view === "admin";
+
+  const buttonLabel = admin
+    ? view === "admin" ? "Leader view" : view === "leader" ? "Member view" : "Admin view"
+    : view === "member" ? "Leader view" : "Member view";
 
   const items = [
     { href: "/members", label: "Home" },
@@ -55,10 +71,10 @@ export function MemberNav({ leader }: { leader: boolean }) {
       })}
       {leader && (
         <button
-          onClick={toggleView}
+          onClick={cycleView}
           className="ml-2 whitespace-nowrap rounded-full border border-white/30 px-4 py-2 text-xs font-bold text-white/60 transition-colors hover:border-white/60 hover:text-white/90"
         >
-          {memberView ? "Leader view" : "Member view"}
+          {buttonLabel}
         </button>
       )}
     </nav>
