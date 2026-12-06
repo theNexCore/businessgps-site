@@ -19,6 +19,7 @@ const costs = [
   "Everything included — no processing fee, no initiation fee, all chapter materials provided.",
   "No contract, no renewal date, no expiring term.",
   "Visiting is free. Always.",
+  "Come check it out two or three times. After that, you’re no longer visiting. You’re a friend.",
 ];
 
 export default function WhatItIsPage() {
