@@ -330,7 +330,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                       const ago120 = new Date(today); ago120.setDate(ago120.getDate() - 120);
                       const ago120s = ago120.toISOString().slice(0, 10);
                       const red = !green && !!(p.joined_on && p.joined_on <= ago120s);
-                      const color = green ? "text-tealink" : red ? "text-redink" : "text-blue";
+                      const color = green ? "text-[#15803d]" : red ? "text-redink" : "text-blue";
                       const label = sp?.next_on
                         ? `Spotlight scheduled ${fmtDate(sp.next_on)}`
                         : sp?.last_on
