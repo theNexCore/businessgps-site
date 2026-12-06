@@ -114,7 +114,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
           {held.map((x) => {
             const w = Math.ceil(Number(x.meets_on.slice(8, 10)) / 7);
-            const missing = [x.prep ? null : "work before the meeting", slotFile("handout", w) ? null : "member handout", slotFile("facilitator", w) ? null : "facilitator guide"].filter(Boolean);
+            const missing = [x.prep ? null : "work before the meeting", (w === 1 || slotFile("handout", w)) ? null : "member handout", slotFile("facilitator", w) ? null : "facilitator guide"].filter(Boolean);
             return <Check key={x.id} ok={!missing.length}>Week {w} · {fmtDate(x.meets_on)} · {x.title}: {missing.join(", ") || "ready"}</Check>;
           })}
           <Check ok={spotCount >= 3}>Spotlights scheduled: {spotCount} of 3</Check>
@@ -134,7 +134,9 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
             const mt = chapterMeetingFor(w);
             const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
             return [
-              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
+              w === 1
+                ? <li key={`h${w}`} className="flex items-center gap-3 py-3 text-sm"><span className="rounded-full bg-tealink/15 px-2 py-0.5 text-xs font-bold text-tealink">N/A</span><span className="text-navy/60">Week 1: member handout — not applicable for spotlight week</span></li>
+                : <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
               <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />,
             ];
           })}
