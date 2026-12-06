@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
 
 export const metadata: Metadata = { title: "Calendar & Training" };
@@ -150,6 +151,14 @@ export default async function CalendarPage() {
       </div>
 
       <p className="mt-10 text-xs text-navy/40">Holiday weeks (Thanksgiving, Christmas, New Year&rsquo;s) are optional — chapters may meet with provided curriculum.</p>
+
+      <div className="mt-8 rounded-2xl border border-faint bg-white p-6">
+        <p className="font-extrabold text-navy">Have an event your chapter should know about?</p>
+        <p className="mt-1 text-sm text-navy/60">Submit it for leadership review — if approved, it goes live on your chapter&rsquo;s calendar.</p>
+        <Link href="/members/events/new" className="mt-4 inline-block rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white hover:bg-blue">
+          Submit an event →
+        </Link>
+      </div>
     </div>
   );
 }

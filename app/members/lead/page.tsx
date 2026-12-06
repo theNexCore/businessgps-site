@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
 import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
 import { chapters } from "@/data/chapters";
-import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial } from "@/lib/members/leader-actions";
+import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
+import { pendingEvents } from "@/lib/members/queries";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
@@ -18,7 +19,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const { chapter: requested, status: statusFilter } = await searchParams;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
-  const [people, att, meetings, feed, files, book, refs, weekRows] = await Promise.all([
+  const [people, att, meetings, feed, files, book, refs, weekRows, pendingEvts] = await Promise.all([
     showAll ? allMembers(true) : chapterMembers(filter, true),
     showAll ? Promise.resolve([]) : chapterAttendance(filter),
     upcomingMeetings(me.chapter_id, 10, null),
@@ -27,6 +28,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     currentBook(me.chapter_id),
     chapterReferrals(me.chapter_id),
     recentMeetings(me.chapter_id, 20),
+    pendingEvents(me.chapter_id),
   ]);
   const [states, denied] = admin ? await Promise.all([chapterStates(), deniedMembers()]) : [[], []];
   const [spots, lastSpots] = await Promise.all([
@@ -72,6 +74,36 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   <form action={setMemberStatus} className="flex gap-2"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="denied" />
                     <input name="reason" placeholder="Reason (leaders only)" aria-label="Reason for declining" className={`${small} w-44`} />
                     <button className="rounded-full border-2 border-faint px-4 py-2 text-sm font-bold text-navy hover:border-redink">Decline</button></form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {pendingEvts.length > 0 && (
+        <Card eyebrow="Waiting on you" title={`Review submitted events (${pendingEvts.length})`}>
+          <ul className="divide-y divide-faint">
+            {pendingEvts.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+                <div>
+                  <p className="font-bold">{e.title}</p>
+                  <p className="text-sm text-navy/60">
+                    {e.event_type} · {fmtDate(e.meets_on)}
+                    {e.location ? ` · ${e.location}` : ""}
+                    {e.submitter_name ? ` · submitted by ${e.submitter_name}` : ""}
+                  </p>
+                  {e.description && <p className="mt-1 text-sm text-navy/70">{e.description}</p>}
+                </div>
+                <div className="flex gap-2">
+                  <form action={approveEvent}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <button className="rounded-full bg-tealink px-4 py-2 text-sm font-bold text-white">Approve</button>
+                  </form>
+                  <form action={rejectEvent}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <button className="rounded-full border-2 border-faint px-4 py-2 text-sm font-bold text-navy hover:border-redink">Decline</button>
+                  </form>
                 </div>
               </li>
             ))}

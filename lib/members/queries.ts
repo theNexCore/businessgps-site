@@ -360,3 +360,22 @@ export async function bookDiscussion(chapterId: string, discussOn: string | null
   }
   return `${monthLabel(key).split(" ")[0]}, week ${week}`;
 }
+
+export async function pendingEvents(chapterId: string) {
+  return sql<{
+    id: number;
+    meets_on: string;
+    title: string;
+    event_type: string | null;
+    description: string | null;
+    location: string | null;
+    submitted_at: string;
+    submitter_name: string | null;
+  }>`
+    SELECT m.id, m.meets_on, m.title, m.event_type, m.description, m.location, m.submitted_at,
+           mb.name AS submitter_name
+    FROM meetings m
+    LEFT JOIN members mb ON mb.id = m.created_by
+    WHERE m.chapter_id = ${chapterId} AND m.status = 'pending'
+    ORDER BY m.meets_on`;
+}

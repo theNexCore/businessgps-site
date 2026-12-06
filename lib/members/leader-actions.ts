@@ -524,3 +524,21 @@ export async function uploadSlot(_: FormState, form: FormData): Promise<FormStat
   done();
   return { ok: `${cfg.label} uploaded${scope ? "" : " for every chapter"}.` };
 }
+
+// ── Event submissions ─────────────────────────────────────────────────────────
+
+export async function approveEvent(form: FormData) {
+  await requireLeader();
+  const id = Number(clean(form.get("id")));
+  if (!id) return;
+  await sql`UPDATE meetings SET status = 'approved' WHERE id = ${id}`;
+  done();
+}
+
+export async function rejectEvent(form: FormData) {
+  await requireLeader();
+  const id = Number(clean(form.get("id")));
+  if (!id) return;
+  await sql`DELETE FROM meetings WHERE id = ${id} AND status = 'pending'`;
+  done();
+}
