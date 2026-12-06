@@ -6,20 +6,22 @@ export const metadata: Metadata = { title: "Calendar & Training" };
 // 2027 monthly meeting schedule (Monday-anchored weeks, 4-4-5 quarterly pattern)
 // week1Start = ISO date string of the Monday that opens week 1 for that month
 // weeks = number of meeting weeks that month
-const MONTHS_2027 = [
+type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number };
+
+const MONTHS_2027: MonthEntry[] = [
   { month: "January 2027",   week1: "2027-01-04", weeks: 4 },
   { month: "February 2027",  week1: "2027-02-01", weeks: 4 },
   { month: "March 2027",     week1: "2027-03-01", weeks: 5 },
   { month: "April 2027",     week1: "2027-04-05", weeks: 4 },
   { month: "May 2027",       week1: "2027-05-03", weeks: 4 },
-  { month: "June 2027",      week1: "2027-05-31", weeks: 5 }, // starts May 31
+  { month: "June 2027",      week1: "2027-05-31", weeks: 5 },
   { month: "July 2027",      week1: "2027-07-05", weeks: 4 },
   { month: "August 2027",    week1: "2027-08-02", weeks: 4 },
-  { month: "September 2027", week1: "2027-08-30", weeks: 5 }, // starts Aug 30
+  { month: "September 2027", week1: "2027-08-30", weeks: 5 },
   { month: "October 2027",   week1: "2027-10-04", weeks: 4 },
-  { month: "November 2027",  week1: "2027-11-01", weeks: 4, skipWeek: 4 }, // Thanksgiving
-  { month: "December 2027",  week1: "2027-11-29", weeks: 2 }, // only Focus10 + Book
-] as const;
+  { month: "November 2027",  week1: "2027-11-01", weeks: 4, skipWeek: 4 },
+  { month: "December 2027",  week1: "2027-11-29", weeks: 2 },
+];
 
 // Week themes
 const THEME: Record<number, { label: string; color: string }> = {
@@ -127,7 +129,7 @@ export default async function CalendarPage() {
             </div>
             <ul className="space-y-2">
               {Array.from({ length: weeks }, (_, i) => i + 1).map((w) => {
-                const skipped = (skipWeek as number | undefined) === w;
+                const skipped = skipWeek === w;
                 const weekDate = addDays(week1, (w - 1) * 7);
                 return (
                   <li key={w} className={`flex items-start gap-3 rounded-xl border px-3 py-2 ${skipped ? "opacity-40" : ""} ${THEME[w]?.color ?? ""}`}>
