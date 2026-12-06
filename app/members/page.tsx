@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, nextMeeting, posts, referralStats, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, nextMeeting, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -10,7 +10,7 @@ export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
-  const [meeting, upcoming, att, stats, feed, recentWins, book, files, upcomingBook] = await Promise.all([
+  const [meeting, upcoming, att, stats, feed, recentWins, book, files, upcomingBook, spots] = await Promise.all([
     nextMeeting(me.chapter_id),
     upcomingMeetings(me.chapter_id, 10),
     attendance(me),
@@ -20,6 +20,7 @@ export default async function MembersHome() {
     currentBook(me.chapter_id),
     materialsList(me.chapter_id),
     nextBook(me.chapter_id),
+    spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
   ]);
   const [discussed, discussedNext] = await Promise.all([
     book ? bookDiscussion(me.chapter_id, book.discuss_on) : null,
@@ -119,6 +120,19 @@ export default async function MembersHome() {
             {!recentWins.length && <li className="text-sm text-navy/60">Be the first to post a win.</li>}
           </ul>
         </Card>
+
+        {spots.length > 0 && (
+          <Card eyebrow="Spotlights" title="Coming up">
+            <ul className="divide-y divide-faint">
+              {spots.map((s) => (
+                <li key={`${s.meeting_id}-${s.member_id}`} className="py-3">
+                  <p className="text-sm font-bold">{s.name}</p>
+                  <p className="text-sm text-navy/60">{fmtDate(s.meets_on)}{s.format ? ` · ${s.format}` : ""}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
       </div>
     </div>
   );
