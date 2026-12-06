@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MeetingPicker } from "./MeetingPicker";
 import { requireLeader } from "@/lib/members/dal";
-import { attendanceFor, chapterMembers, checkInMeetings, guestsAt, guestsFor, todayCentral } from "@/lib/members/queries";
+import { attendanceFor, chapterMembers, checkInMeetings, guestsAt, guestsForMeeting, todayCentral } from "@/lib/members/queries";
 import { checkIn, registerGuest, removeGuestVisit } from "@/lib/members/leader-actions";
 import { GUEST_VISIT_LIMIT } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -32,7 +32,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
     chapterMembers(me.chapter_id),
     attendanceFor(meeting.id),
     guestsAt(meeting.id),
-    guestsFor(me.chapter_id),
+    guestsForMeeting(meeting.id),
   ]);
   const present = new Map(att.map((a) => [a.member_id, a.present]));
   const hereIds = new Set(here.map((g) => g.id));
@@ -78,7 +78,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
             <ActionForm action={registerGuest} className="space-y-4" resetOnSuccess>
               <input type="hidden" name="meeting" value={meeting.id} />
               <GuestFields
-                guests={guests.filter((g) => !hereIds.has(g.id) && (!g.last_visit || g.last_visit >= recentCutoff)).map((g) => ({ id: g.id, name: g.name, visits: g.visits, flagged: g.visits >= GUEST_VISIT_LIMIT }))}
+                guests={guests.filter((g) => !hereIds.has(g.id)).map((g) => ({ id: g.id, name: g.name, visits: g.visits, flagged: g.visits >= GUEST_VISIT_LIMIT }))}
                 members={people.map((p) => ({ id: p.id, name: p.name }))}
                 limit={GUEST_VISIT_LIMIT}
               />

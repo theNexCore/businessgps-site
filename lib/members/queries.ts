@@ -289,6 +289,22 @@ export function guestsAt(meetingId: number) {
     WHERE v.meeting_id = ${meetingId} ORDER BY g.name`;
 }
 
+/** Guests who have ever attended this meeting (by meeting_id), with full visit count across all meetings. */
+export function guestsForMeeting(meetingId: number) {
+  return sql<{ id: number; name: string; business: string | null; email: string | null; phone: string | null; invited_by_name: string | null; visits: number; last_visit: string | null }>`
+    SELECT g.id, g.name, g.business, g.email, g.phone, m.name AS invited_by_name,
+           (count(v2.meeting_id) + g.prior_visits)::int AS visits,
+           GREATEST(max(mt2.meets_on), g.last_seen_on) AS last_visit
+    FROM guests g
+    -- must have visited this specific meeting
+    JOIN guest_visits v ON v.guest_id = g.id AND v.meeting_id = ${meetingId}
+    LEFT JOIN members m ON m.id = g.invited_by
+    -- total visits across all meetings
+    LEFT JOIN guest_visits v2 ON v2.guest_id = g.id
+    LEFT JOIN meetings mt2 ON mt2.id = v2.meeting_id
+    GROUP BY g.id, m.name ORDER BY g.name`;
+}
+
 export function chapterAttendance(chapterId: string) {
   return sql<{ member_id: number; held: number; attended: number }>`
     SELECT m.id AS member_id,
