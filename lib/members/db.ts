@@ -60,6 +60,7 @@ export type Member = {
   website: string | null;
   bio: string | null;
   ideal_referral: string | null;
+  photo_url: string | null;
   chapter_id: string;
   seat: string | null;
   role: Role;
@@ -78,7 +79,7 @@ export type Member = {
  * chapter_id, seat and joined_on come from the membership, not the member row.
  */
 export const MEMBER_COLUMNS =
-  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, mc.joined_on";
+  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, m.photo_url, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, mc.joined_on";
 
 export type Meeting = {
   id: number;

@@ -59,12 +59,21 @@ export default async function ChapterPage() {
         <ul className="grid gap-4 md:grid-cols-2">
           {people.map((p) => (
             <li key={p.id} className="rounded-2xl border border-faint p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-lg font-bold">{p.name}</p>
-                <span className="text-xs font-bold text-blue">
-                  {spotBy.get(p.id)?.next_on ? `Spotlight ${fmtDate(spotBy.get(p.id)!.next_on!)}` : spotBy.get(p.id)?.last_on ? `Last spotlight ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", year: "numeric" })}` : "No spotlight yet"}
+              <div className="mb-3 flex items-center gap-3">
+                {p.photo_url ? (
+                  <img src={p.photo_url} alt={p.name} className="h-12 w-12 rounded-full object-cover shrink-0" />
+                ) : (
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xl font-bold text-navy/40">
+                    {p.name[0]}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-lg font-bold leading-tight">{p.name}</p>
+                  {p.seat && <span className="inline-block rounded-full bg-navy px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{p.seat}</span>}
+                </div>
+                <span className="ml-auto text-xs font-bold text-blue whitespace-nowrap">
+                  {spotBy.get(p.id)?.next_on ? `Spotlight ${fmtDate(spotBy.get(p.id)!.next_on!)}` : spotBy.get(p.id)?.last_on ? `Last ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", year: "numeric" })}` : "No spotlight yet"}
                 </span>
-                {p.seat && <span className="rounded-full bg-navy px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{p.seat}</span>}
               </div>
               {(p.business || p.industry) && (
                 <p className="font-semibold text-blue">

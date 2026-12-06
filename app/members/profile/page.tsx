@@ -4,6 +4,7 @@ import { changePassword } from "@/lib/members/auth-actions";
 import { MembershipBilling } from "@/components/members/MembershipBilling";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { Card, Field, TextArea } from "@/components/members/fields";
+import { PhotoUpload } from "@/components/members/PhotoUpload";
 
 export const metadata = { title: "Profile" };
 
@@ -12,6 +13,14 @@ export default async function ProfilePage() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card eyebrow="Your business" title="How the room sees you" className="lg:col-span-2">
+        <div className="mb-6 flex items-center gap-6">
+          <PhotoUpload currentUrl={me.photo_url ?? null} />
+          <div>
+            <p className="font-bold text-navy">{me.name}</p>
+            {me.business && <p className="text-sm text-navy/60">{me.business}</p>}
+            <p className="mt-1 text-xs text-navy/40">Click the circle to upload a photo (max 5 MB)</p>
+          </div>
+        </div>
         <ActionForm action={updateProfile} className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" name="name" defaultValue={me.name} required />
           <Field label="Business" name="business" defaultValue={me.business ?? ""} />

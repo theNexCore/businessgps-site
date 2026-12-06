@@ -55,7 +55,7 @@ export function MemberPicker({ members, name = "member", label = "Member", initi
   );
 }
 
-export type DirectoryMember = PickerMember & { email: string; phone: string | null };
+export type DirectoryMember = PickerMember & { email: string; phone: string | null; photo_url?: string | null };
 
 /** Every BusinessGPS member, grouped by industry, to find who to refer to. */
 export function IndustryDirectory({ members: everyone, myChapter }: { members: DirectoryMember[]; myChapter: number[] }) {
@@ -97,9 +97,16 @@ export function IndustryDirectory({ members: everyone, myChapter }: { members: D
             <ul className="mt-1 divide-y divide-faint">
               {ms.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
-                  <span>
-                    <span className="font-bold">{m.name}</span>{m.business ? <span className="text-navy/70"> · {m.business}</span> : null}
-                    <span className="block text-navy/55">{m.chapter}{m.phone ? <> · <a href={`tel:${m.phone}`} className="hover:underline">{m.phone}</a></> : null} · <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a></span>
+                  <span className="flex items-center gap-3">
+                    {m.photo_url ? (
+                      <img src={m.photo_url} alt={m.name} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-sm font-bold text-navy/40">{m.name[0]}</span>
+                    )}
+                    <span>
+                      <span className="font-bold">{m.name}</span>{m.business ? <span className="text-navy/70"> · {m.business}</span> : null}
+                      <span className="block text-navy/55">{m.chapter}{m.phone ? <> · <a href={`tel:${m.phone}`} className="hover:underline">{m.phone}</a></> : null} · <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a></span>
+                    </span>
                   </span>
                   <a href={`/members/referrals?tab=give&to=${m.id}#send`} className="rounded-full bg-redink px-4 py-2 text-xs font-bold text-white hover:bg-[#b30000]">Send a referral</a>
                 </li>

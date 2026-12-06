@@ -29,6 +29,15 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   return { ok: "Profile saved." };
 }
 
+export async function savePhotoUrl(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireMember();
+  const url = clean(form.get("photo_url"));
+  if (!url) return { error: "No URL provided." };
+  await sql`UPDATE members SET photo_url = ${url} WHERE id = ${me.id}`;
+  revalidatePath("/members", "layout");
+  return { ok: "Photo saved." };
+}
+
 export async function addWin(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireMember();
   const body = clean(form.get("body"));

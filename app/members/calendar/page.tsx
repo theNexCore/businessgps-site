@@ -11,7 +11,6 @@ export const metadata: Metadata = { title: "Calendar & Training" };
 type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number };
 
 const MONTHS_2026: MonthEntry[] = [
-  { month: "November 2026", week1: "2026-11-02", weeks: 4, skipWeek: 4 }, // Thanksgiving = week 4 (Nov 23)
   { month: "December 2026", week1: "2026-11-30", weeks: 3 },              // Nov 30, Dec 7, Dec 14; skip 21+
 ];
 
@@ -63,7 +62,7 @@ const THEME: Record<number, { label: string; color: string }> = {
 // Focus10 topics — fiscal year Nov–Oct
 const FOCUS10: Record<string, string> = {
   // 2026
-  "November 2026": "Protection", "December 2026": "Associations",
+  "December 2026": "Associations",
   // 2027
   "January 2027": "Tracking", "February 2027": "Purpose", "March 2027": "Well-Being",
   "April 2027": "Check-In", "May 2027": "Presence", "June 2027": "Processes",
@@ -78,8 +77,7 @@ const FOCUS10: Record<string, string> = {
 
 // Week-two principle + book
 const WEEK2: Record<string, { principle: string; book: string; author: string }> = {
-  // 2026 (year 1 — Nov & Dec)
-  "November 2026": { principle: "The Fear of Losing",  book: "Thinking, Fast and Slow", author: "Daniel Kahneman" },
+  // 2026 (year 1 — Dec only)
   "December 2026": { principle: "Sum of the Five",     book: "7 Strategies for Wealth & Happiness", author: "Jim Rohn" },
   // 2027 (year 1)
   "January 2027":   { principle: "What Gets Watched Gets Better",          book: "Measure What Matters",         author: "John Doerr" },
@@ -111,7 +109,7 @@ const WEEK2: Record<string, { principle: string; book: string; author: string }>
 
 // LINK letter per month (L Nov/Mar/Jul, I Dec/Apr/Aug, N Jan/May/Sep, K Feb/Jun/Oct)
 const LINK_LETTER: Record<string, string> = {
-  "November 2026": "L", "December 2026": "I",
+  "December 2026": "I",
   "January 2027": "N", "February 2027": "K", "March 2027": "L",
   "April 2027": "I", "May 2027": "N", "June 2027": "K",
   "July 2027": "L", "August 2027": "I", "September 2027": "N",

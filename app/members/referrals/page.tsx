@@ -20,7 +20,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
   const chapterName = (id: string) => (chapters.find((c) => c.id === id)?.name ?? "").replace(/^NexCore /, "");
   // Referrals go to any BusinessGPS member, in any chapter.
   const others: DirectoryMember[] = people.filter((p) => p.id !== me.id).map((p) => ({
-    id: p.id, name: p.name, business: p.business, industry: p.industry, chapter: chapterName(p.chapter_id), email: p.email, phone: p.phone,
+    id: p.id, name: p.name, business: p.business, industry: p.industry, chapter: chapterName(p.chapter_id), email: p.email, phone: p.phone, photo_url: p.photo_url,
   }));
   const received = refs.filter((r) => r.to_member === me.id);
   const given = refs.filter((r) => r.from_member === me.id);
