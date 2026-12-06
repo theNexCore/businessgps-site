@@ -121,26 +121,28 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         </ul>
       </Card>
 
-      <Card eyebrow={me.role === "admin" ? "Uploads · for every chapter" : "Uploads"} title={`What to upload for ${label}`}>
-        <p className="mb-2 text-sm text-navy/65">
+      {me.role === “admin” && (
+      <Card eyebrow=”Uploads · for every chapter” title={`What to upload for ${label}`}>
+        <p className=”mb-2 text-sm text-navy/65”>
           One slot per file. Weekly files land on each chapter’s own meeting that week. Uploading into a filled slot replaces it.
         </p>
-        <ul className="divide-y divide-faint">
-          <SlotRow label="Book summary (PDF)" hint="The written summary. Becomes “Read our summary” on the book card." file={slotFile("book-summary")}
-            fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
-          <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+        <ul className=”divide-y divide-faint”>
+          <SlotRow label=”Book summary (PDF)” hint=”The written summary. Becomes “Read our summary” on the book card.” file={slotFile(“book-summary”)}
+            fields={{ slot: “book-summary”, month: key, ...(book ? { book: book.id } : {}) }} />
+          <SlotRow label=”Member packet (PDF)” hint=”The month at a glance, sent to every member.” file={slotFile(“packet”)} fields={{ slot: “packet”, month: key }} />
           {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
             const mt = chapterMeetingFor(w);
-            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
+            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? “ · only in months with a fifth meeting” : “”;
             return [
-              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
-              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />,
+              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile(“handout”, w)} fields={{ slot: “handout”, month: key, week: w }} />,
+              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile(“facilitator”, w)} fields={{ slot: “facilitator”, month: key, week: w }} />,
             ];
           })}
         </ul>
       </Card>
+      )}
 
-      <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
+      {me.role === "admin" && <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
         <p className="mb-4 text-sm text-navy/65">
           This book only shows during {label}, so nothing else changes.{book ? " To change it, tick “Replace it”." : ""} The book summary PDF is attached from the upload list above.
         </p>
@@ -163,9 +165,9 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
             <Submit variant="navy">{book ? "Save changes" : `Save ${label} book`}</Submit>
           </div>
         </ActionForm>
-      </Card>
+      </Card>}
 
-      {book && (
+      {me.role === "admin" && book && (
         <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
           {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} /></div>}
           {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn’t work: {book.audio_error}</p>}
@@ -182,6 +184,13 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
             <summary className="cursor-pointer font-bold text-navy">Or upload your own recording</summary>
             <div className="mt-3"><BigUpload bookMonth={key} label="Upload audio" /></div>
           </details>
+        </Card>
+      )}
+
+      {me.role !== "admin" && book && (
+        <Card eyebrow="Book of the month" title={`${label}: ${book.title}`}>
+          <p className="text-sm text-navy/65">Set by headquarters. Members see this during {label}.</p>
+          {book.why && <p className="mt-2 text-sm text-navy/80">{book.why}</p>}
         </Card>
       )}
 
