@@ -89,6 +89,7 @@ export type Meeting = {
   summary: string | null;
   prep: string | null;
   cancelled: boolean;
+  week: number | null;
 };
 
 export type Referral = {

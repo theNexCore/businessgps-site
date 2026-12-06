@@ -291,7 +291,11 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         <ActionForm action={addSpotlight} className="grid gap-4 md:grid-cols-4" resetOnSuccess>
           <Select label="Meeting" name="meeting" defaultValue="" required>
             <option value="" disabled>Pick a meeting</option>
-            {weekOptions.filter((m) => m.meets_on >= todayCentral()).map((m) => <option key={m.id} value={m.id}>{fmtDate(m.meets_on)} · {m.title}</option>)}
+            {weekOptions.filter((m) => m.meets_on >= todayCentral() && m.week != null).map((m) => {
+                const d = new Date(m.meets_on + "T12:00:00");
+                const label = d.toLocaleString("en-US", { month: "long", year: "numeric" }) + ` · Week ${m.week}`;
+                return <option key={m.id} value={m.id}>{label}</option>;
+              })}
           </Select>
           <Select label="Member" name="member" defaultValue="" required>
             <option value="" disabled>Pick a member</option>
@@ -332,9 +336,13 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         <Card eyebrow="Calendar" title="Add or edit a meeting">
           <p className="mb-4 text-sm text-navy/65">Same date overwrites that meeting. “Work before the meeting” shows on every member’s home page.</p>
           <ActionForm action={saveMeeting} className="space-y-4" resetOnSuccess>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Date" name="meets_on" type="date" required />
               <Field label="Focus" name="focus" placeholder="Focus10 · Associations" />
+              <Select label="Week of month" name="week" defaultValue="">
+                <option value="">—</option>
+                {[1,2,3,4,5].map((w) => <option key={w} value={w}>Week {w}{w === 3 ? " · Spotlights" : ""}</option>)}
+              </Select>
             </div>
             <Field label="Title" name="title" required />
             <TextArea label="What it’s about" name="summary" />

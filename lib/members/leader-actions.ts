@@ -188,12 +188,13 @@ export async function saveMeeting(_: FormState, form: FormData): Promise<FormSta
   const title = clean(form.get("title"));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(meetsOn) || !title) return { error: "A date and a title are required." };
   await sql`
-    INSERT INTO meetings (chapter_id, meets_on, title, focus, summary, prep, cancelled)
+    INSERT INTO meetings (chapter_id, meets_on, title, focus, summary, prep, cancelled, week)
     VALUES (${me.chapter_id}, ${meetsOn}, ${title}, ${orNull(clean(form.get("focus")))}, ${orNull(clean(form.get("summary")))},
-            ${orNull(clean(form.get("prep")))}, ${form.get("cancelled") === "on"})
+            ${orNull(clean(form.get("prep")))}, ${form.get("cancelled") === "on"},
+            ${orNull(clean(form.get("week"))) ? Number(clean(form.get("week"))) : null})
     ON CONFLICT (chapter_id, meets_on) DO UPDATE SET
       title = EXCLUDED.title, focus = EXCLUDED.focus, summary = EXCLUDED.summary,
-      prep = EXCLUDED.prep, cancelled = EXCLUDED.cancelled`;
+      prep = EXCLUDED.prep, cancelled = EXCLUDED.cancelled, week = EXCLUDED.week`;
   done();
   return { ok: "Meeting saved." };
 }
