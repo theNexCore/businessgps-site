@@ -1,8 +1,9 @@
 import { requireMember } from "@/lib/members/dal";
-import { chapterMembers, lastSpotlights, spotlightsBetween, todayCentral } from "@/lib/members/queries";
+import { chapterMembers, chapterMeetingsInYear, lastSpotlights, spotlightsBetween, todayCentral } from "@/lib/members/queries";
 import { fmtDate } from "@/components/members/fields";
 import { ORG_LEADERSHIP, SEATS } from "@/lib/members/seats";
 import { Card } from "@/components/members/fields";
+import { ChapterCalendar } from "@/components/members/ChapterCalendar";
 
 export const metadata = { title: "My Chapter" };
 
@@ -12,7 +13,15 @@ export default async function ChapterPage() {
   const [ty, tm] = todayCentral().split("-").map(Number);
   const monthStart = `${ty}-${String(tm).padStart(2, "0")}-01`;
   const monthEnd = new Date(Date.UTC(ty, tm, 0)).toISOString().slice(0, 10);
-  const [monthSpots, lastSpots] = await Promise.all([spotlightsBetween(me.chapter_id, monthStart, monthEnd), lastSpotlights(me.chapter_id)]);
+  const thisYear = ty;
+  const nextYear = ty + 1;
+  const [monthSpots, lastSpots, meetingsThis, meetingsNext] = await Promise.all([
+    spotlightsBetween(me.chapter_id, monthStart, monthEnd),
+    lastSpotlights(me.chapter_id),
+    chapterMeetingsInYear(me.chapter_id, thisYear),
+    chapterMeetingsInYear(me.chapter_id, nextYear),
+  ]);
+  const allMeetings = [...meetingsThis, ...meetingsNext];
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const orgLeaders = people.filter((p) => p.role !== "member");
   const bySeat = new Map(people.filter((p) => p.seat).map((p) => [p.seat as string, p]));
@@ -38,6 +47,10 @@ export default async function ChapterPage() {
             ))}
           </ul>
         ) : <p className="text-navy/60">No spotlights scheduled this month yet.</p>}
+      </Card>
+
+      <Card eyebrow="Chapter Calendar" title="Meetings">
+        <ChapterCalendar meetings={allMeetings} />
       </Card>
 
       <Card eyebrow="Leadership" title="Leadership seats">
