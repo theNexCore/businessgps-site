@@ -346,6 +346,25 @@ export function meetingsInMonth(chapterId: string, key: string) {
     ORDER BY meets_on`;
 }
 
+/** All non-cancelled meetings for a chapter in a given calendar year, ordered by date. */
+export type ChapterMeeting = {
+  id: number;
+  meets_on: string;
+  title: string;
+  event_type: string | null;
+  location: string | null;
+};
+
+export function chapterMeetingsInYear(chapterId: string, year: number) {
+  return sql<ChapterMeeting>`
+    SELECT id, meets_on, title, event_type, location FROM meetings
+    WHERE chapter_id = ${chapterId}
+      AND cancelled = false
+      AND meets_on >= ${`${year}-01-01`}::date
+      AND meets_on <= ${`${year}-12-31`}::date
+    ORDER BY meets_on`;
+}
+
 /** Open "need a referral" posts across every chapter, newest first. */
 export function openNeeds() {
   return sql<{ id: number; member_id: number; name: string; business: string | null; email: string; phone: string | null; chapter_id: string; need: string; details: string | null; created_at: Date }>`
