@@ -18,8 +18,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     return new Response("Not found.", { status: 404 });
   }
 
-  // Log this download and check for excessive activity (fire-and-forget, never blocks the response)
-  void logAndCheck(me.id, id, me.chapter_id, me.name ?? me.email ?? String(me.id));
+  // Check and log download — blocks if member has hit the daily limit
+  const blocked = await checkAndLog(me.id, id, me.chapter_id, me.name ?? me.email ?? String(me.id));
+  if (blocked) return new Response("Download limit reached. Contact your chapter leader.", { status: 429 });
 
   const headers: Record<string, string> = {
     "Content-Type": f.content_type,
@@ -50,26 +51,38 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   return new Response(new Uint8Array(body), { headers: { ...headers, "Content-Length": String(body.length) } });
 }
 
-async function logAndCheck(memberId: number, materialId: number, chapterId: string, memberName: string) {
+/** Returns true if the member is over the limit (do not serve the file). */
+async function checkAndLog(memberId: number, materialId: number, chapterId: string, memberName: string): Promise<boolean> {
   try {
-    // Insert log row
+    // Count BEFORE logging this attempt
+    const [{ count: before }] = await sql<{ count: string }>`
+      SELECT COUNT(*)::text AS count FROM download_log
+      WHERE member_id = ${memberId} AND downloaded_at > now() - interval '24 hours'`;
+
+    const n = Number(before);
+
+    if (n >= ALERT_THRESHOLD) {
+      // Already at or over limit — alert on the first blocked attempt, then every 10
+      if (n === ALERT_THRESHOLD || (n - ALERT_THRESHOLD) % 10 === 0) {
+        void sendAlert(memberId, memberName, chapterId, n);
+      }
+      return true; // blocked
+    }
+
+    // Under limit — log and serve
     await sql`
       INSERT INTO download_log (member_id, material_id, chapter_id)
       VALUES (${memberId}, ${materialId}, ${chapterId})`;
 
-    // Count downloads in the last 24 hours for this member
-    const [{ count }] = await sql<{ count: string }>`
-      SELECT COUNT(*)::text AS count FROM download_log
-      WHERE member_id = ${memberId} AND downloaded_at > now() - interval '24 hours'`;
-
-    const n = Number(count);
-
-    // Alert exactly at threshold, then again at every 10 above it, to avoid spam
-    if (n === ALERT_THRESHOLD || (n > ALERT_THRESHOLD && (n - ALERT_THRESHOLD) % 10 === 0)) {
-      await sendAlert(memberId, memberName, chapterId, n);
+    // Send alert exactly when they hit the threshold
+    if (n + 1 === ALERT_THRESHOLD) {
+      void sendAlert(memberId, memberName, chapterId, n + 1);
     }
+
+    return false;
   } catch (err) {
     console.error("[download-log] error:", err);
+    return false; // on DB error, don't block
   }
 }
 
