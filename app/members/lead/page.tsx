@@ -198,6 +198,112 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
             ))}
           </div>
         )}
+        {showAll ? (() => {
+          // Group members by chapter_id for collapsible sections
+          const byChapter = new Map<string, typeof active>();
+          for (const p of active) {
+            const cid = p.chapter_id;
+            if (!byChapter.has(cid)) byChapter.set(cid, []);
+            byChapter.get(cid)!.push(p);
+          }
+          return (
+            <div className="space-y-2">
+              {[...byChapter.entries()].map(([cid, cMembers]) => (
+                <details key={cid} open className="group rounded-xl border border-faint overflow-hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-wash px-5 py-3 hover:bg-faint/60 transition-colors select-none">
+                    <span className="font-bold text-navy">{chapterName(cid)}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy/70">{cMembers.length} member{cMembers.length !== 1 ? "s" : ""}</span>
+                      <svg className="w-4 h-4 text-navy/50 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                    </span>
+                  </summary>
+                  <ul className="divide-y divide-faint">
+                    {cMembers.map((p) => {
+                      const mine = memberships.filter((x) => x.member_id === p.id);
+                      return (
+                        <li key={p.id} className="py-5 px-5">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <Link href={`/members/lead/member/${p.id}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
+                              <p className="text-sm text-navy/60">{p.email}</p>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              {p.id !== me.id && (
+                                <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
+                                  <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
+                              )}
+                            </div>
+                          </div>
+                          <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                            {admin && (
+                              <form action={setRole} className="flex items-end gap-2">
+                                <input type="hidden" name="id" value={p.id} />
+                                <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                                  Access
+                                  <select key={`role-${p.id}-${p.role}`} name="role" defaultValue={p.role} className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                                    <option value="member">Member</option>
+                                    <option value="leader">BusinessGPS Leadership</option>
+                                    <option value="admin">Admin</option>
+                                  </select>
+                                </label>
+                                <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
+                              </form>
+                            )}
+                            {admin && (
+                              <form action={setPaymentStatus} className="flex items-end gap-2">
+                                <input type="hidden" name="id" value={p.id} />
+                                <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                                  Membership
+                                  <span className="ml-1 normal-case tracking-normal">
+                                    · {money(paidBy.get(p.id)?.total_cents ?? 0)} paid
+                                    {p.paid_through ? ` · through ${fmtDate(p.paid_through)}` : paidBy.get(p.id)?.last_paid ? ` · last ${fmtDate(paidBy.get(p.id)!.last_paid!)}` : ""}
+                                  </span>
+                                  <select key={`pay-${p.id}-${p.payment_status}`} name="payment_status" defaultValue={p.payment_status} className={`${small} mt-1 w-full normal-case tracking-normal ${
+                                    p.payment_status === "past due" ? "font-bold text-redink" : p.payment_status === "current" ? "font-bold text-tealink" : ""}`}>
+                                    {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{PAYMENT_LABELS[s]}</option>)}
+                                  </select>
+                                </label>
+                                <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
+                              </form>
+                            )}
+                            {admin && (
+                              <div>
+                                <form action={addToChapter} className="flex items-end gap-2">
+                                  <input type="hidden" name="id" value={p.id} />
+                                  <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                                    Chapters
+                                    <select name="chapter" defaultValue="" className={`${small} mt-1 w-full normal-case tracking-normal`}>
+                                      <option value="" disabled>Add to a chapter…</option>
+                                      {chapters.filter((c) => !mine.some((x) => x.chapter_id === c.id)).map((c) => (
+                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Add</button>
+                                </form>
+                                <ul className="mt-2 flex flex-wrap gap-2">
+                                  {mine.map((x) => (
+                                    <li key={x.chapter_id} className="flex items-center gap-1.5 rounded-full bg-wash px-3 py-1 text-xs font-semibold">
+                                      {chapterName(x.chapter_id)}{x.seat ? ` · ${x.seat}` : ""}
+                                      {mine.length > 1 && (
+                                        <form action={removeFromChapter}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="chapter" value={x.chapter_id} />
+                                          <button aria-label={`Remove from ${chapterName(x.chapter_id)}`} className="font-bold text-redink">×</button></form>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              ))}
+            </div>
+          );
+        })() : (
         <ul className="divide-y divide-faint">
           {active.map((p) => {
             const a = attBy.get(p.id);
@@ -324,6 +430,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
             );
           })}
         </ul>
+        )}
       </Card>
 
       <Card eyebrow="Spotlights" title="Schedule spotlights">
