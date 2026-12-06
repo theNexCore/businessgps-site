@@ -105,7 +105,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         </nav>
       </div>
 
-      <Card eyebrow={`Members see this ${opens}`} title={`${label}: what’s ready`}>
+      <Card eyebrow={`Members see this ${opens}`} title={`${label}: what's ready`}>
         <ul className="divide-y divide-faint">
           <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
           <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
@@ -121,21 +121,21 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         </ul>
       </Card>
 
-      {me.role === “admin” && (
-      <Card eyebrow=”Uploads · for every chapter” title={`What to upload for ${label}`}>
-        <p className=”mb-2 text-sm text-navy/65”>
-          One slot per file. Weekly files land on each chapter’s own meeting that week. Uploading into a filled slot replaces it.
+      {me.role === "admin" && (
+      <Card eyebrow="Uploads · for every chapter" title={`What to upload for ${label}`}>
+        <p className="mb-2 text-sm text-navy/65">
+          One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
-        <ul className=”divide-y divide-faint”>
-          <SlotRow label=”Book summary (PDF)” hint=”The written summary. Becomes “Read our summary” on the book card.” file={slotFile(“book-summary”)}
-            fields={{ slot: “book-summary”, month: key, ...(book ? { book: book.id } : {}) }} />
-          <SlotRow label=”Member packet (PDF)” hint=”The month at a glance, sent to every member.” file={slotFile(“packet”)} fields={{ slot: “packet”, month: key }} />
+        <ul className="divide-y divide-faint">
+          <SlotRow label="Book summary (PDF)" hint="The written summary. Becomes "Read our summary" on the book card." file={slotFile("book-summary")}
+            fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
+          <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
           {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
             const mt = chapterMeetingFor(w);
-            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? “ · only in months with a fifth meeting” : “”;
+            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
             return [
-              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile(“handout”, w)} fields={{ slot: “handout”, month: key, week: w }} />,
-              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile(“facilitator”, w)} fields={{ slot: “facilitator”, month: key, week: w }} />,
+              <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
+              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />,
             ];
           })}
         </ul>
@@ -144,7 +144,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {me.role === "admin" && <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
         <p className="mb-4 text-sm text-navy/65">
-          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick “Replace it”." : ""} The book summary PDF is attached from the upload list above.
+          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick "Replace it"." : ""} The book summary PDF is attached from the upload list above.
         </p>
         <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2">
           <input type="hidden" name="month" value={key} />
@@ -170,9 +170,9 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
       {me.role === "admin" && book && (
         <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
           {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} /></div>}
-          {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn’t work: {book.audio_error}</p>}
+          {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn't work: {book.audio_error}</p>}
           <p className="mb-3 text-sm text-navy/65">
-            Upload or paste the written summary and save. ElevenLabs reads it twice, in a man’s voice ({VOICES.male.name}) and a woman’s voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
+            Upload or paste the written summary and save. ElevenLabs reads it twice, in a man's voice ({VOICES.male.name}) and a woman's voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
           </p>
           <ActionForm action={saveBookSummary} className="space-y-3">
             <input type="hidden" name="book" value={book.id} />
@@ -212,8 +212,8 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
               <input type="hidden" name="meets_on" value={x.meets_on} />
               <Field label="Title" name="title" required defaultValue={x.title} />
               <Field label="Focus" name="focus" defaultValue={x.focus ?? ""} placeholder="Focus10 · Associations" />
-              <TextArea label="Work before the meeting" hint="(shows on every member’s home page)" name="prep" defaultValue={x.prep ?? ""} />
-              <TextArea label="What it’s about" name="summary" defaultValue={x.summary ?? ""} />
+              <TextArea label="Work before the meeting" hint="(shows on every member's home page)" name="prep" defaultValue={x.prep ?? ""} />
+              <TextArea label="What it's about" name="summary" defaultValue={x.summary ?? ""} />
               <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="cancelled" defaultChecked={x.cancelled} /> No meeting this week</label>
               <Submit variant="outline">Save this week</Submit>
             </ActionForm>
@@ -248,7 +248,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         <Card eyebrow="Upload a month at once" title="Drop all the files">
           <BulkUpload />
           <p className="mt-3 text-xs text-navy/55">
-            A date in the file name (like {ids.size ? meetings[0].meets_on : `${key}-07`}) puts it on that week. “Facilitator”, “Cheat sheet” or “Huddle” in the name makes it leaders-only.
+            A date in the file name (like {ids.size ? meetings[0].meets_on : `${key}-07`}) puts it on that week. "Facilitator", "Cheat sheet" or "Huddle" in the name makes it leaders-only.
           </p>
         </Card>
       </div>
