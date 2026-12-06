@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireMember } from "@/lib/members/dal";
-import { EVENT_TYPES } from "@/lib/members/member-actions";
+import { EVENT_TYPES } from "@/lib/members/event-types";
 import { SubmitEventForm } from "./SubmitEventForm";
 
 export const metadata: Metadata = { title: "Submit an Event" };

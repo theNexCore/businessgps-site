@@ -3,20 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "./db";
 import { requireMember } from "./dal";
+import { EVENT_TYPES, type EventType } from "./event-types";
 
 function clean(v: FormDataEntryValue | null): string {
   return typeof v === "string" ? v.trim() : "";
 }
-
-export const EVENT_TYPES = [
-  "Special Event",
-  "Social Event",
-  "Member Event",
-  "Leadership Meeting",
-  "Makeup Meeting",
-] as const;
-
-export type EventType = (typeof EVENT_TYPES)[number];
 
 export async function submitEvent(_: { ok?: string; error?: string } | undefined, form: FormData): Promise<{ ok?: string; error?: string }> {
   const me = await requireMember();
