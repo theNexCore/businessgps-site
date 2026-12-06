@@ -217,13 +217,20 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                       const ahead12 = new Date(today); ahead12.setFullYear(ahead12.getFullYear() + 1);
                       const ago12s = ago12.toISOString().slice(0, 10);
                       const ahead12s = ahead12.toISOString().slice(0, 10);
-                      const covered = (sp?.last_on && sp.last_on >= ago12s) || (sp?.next_on && sp.next_on <= ahead12s);
+                      const hasRecent = !!(sp?.last_on && sp.last_on >= ago12s);
+                      const hasScheduled = !!(sp?.next_on && sp.next_on <= ahead12s);
+                      const green = hasRecent || hasScheduled;
+                      // Red if member joined 120+ days ago with no spotlight ever scheduled
+                      const ago120 = new Date(today); ago120.setDate(ago120.getDate() - 120);
+                      const ago120s = ago120.toISOString().slice(0, 10);
+                      const red = !green && !!(p.joined_on && p.joined_on <= ago120s);
+                      const color = green ? "text-tealink" : red ? "text-redink" : "text-blue";
                       const label = sp?.next_on
                         ? `Spotlight scheduled ${fmtDate(sp.next_on)}`
                         : sp?.last_on
                           ? `Last spotlight ${fmtDate(sp.last_on, { month: "short", day: "numeric", year: "numeric" })}`
                           : "No spotlight yet";
-                      return <p className={`mt-1 text-xs font-bold ${covered ? "text-tealink" : "text-redink"}`}>{label}</p>;
+                      return <p className={`mt-1 text-xs font-bold ${color}`}>{label}</p>;
                     })()}
                   </div>
                   <div className="flex items-center gap-4">

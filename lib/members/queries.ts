@@ -370,20 +370,20 @@ export function meetingsInMonth(chapterId: string, key: string) {
     ORDER BY meets_on`;
 }
 
-/** All non-cancelled meetings for a chapter in a given calendar year, ordered by date. */
+/** Meetings for a chapter in a given calendar year, including cancelled ones for the calendar. */
 export type ChapterMeeting = {
   id: number;
   meets_on: string;
   title: string;
   event_type: string | null;
   location: string | null;
+  cancelled: boolean;
 };
 
 export function chapterMeetingsInYear(chapterId: string, year: number) {
   return sql<ChapterMeeting>`
-    SELECT id, meets_on, title, event_type, location FROM meetings
+    SELECT id, meets_on, title, event_type, location, cancelled FROM meetings
     WHERE chapter_id = ${chapterId}
-      AND cancelled = false
       AND meets_on >= ${`${year}-01-01`}::date
       AND meets_on <= ${`${year}-12-31`}::date
     ORDER BY meets_on`;

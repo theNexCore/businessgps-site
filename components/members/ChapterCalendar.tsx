@@ -114,9 +114,13 @@ export function ChapterCalendar({ meetings }: { meetings: Meeting[] }) {
                   <span className={`block text-right text-xs font-bold ${isToday ? "text-white" : "text-navy/70"}`}>{day}</span>
                   {dayMeetings.map((m, mi) => (
                     <div key={mi} className={`mt-0.5 rounded px-1 py-0.5 text-[10px] font-semibold leading-tight truncate ${
-                      isToday ? "bg-white/20 text-white" : "bg-blue text-white"
+                      isToday
+                        ? "bg-white/20 text-white"
+                        : m.cancelled
+                          ? "bg-redink text-white"
+                          : "bg-blue text-white"
                     }`}>
-                      {m.title}
+                      {m.cancelled ? "No Meeting" : m.title}
                     </div>
                   ))}
                 </div>
@@ -129,9 +133,9 @@ export function ChapterCalendar({ meetings }: { meetings: Meeting[] }) {
           {schedMeetings.length === 0 ? (
             <p className="px-5 py-6 text-sm text-navy/50">No meetings this month.</p>
           ) : schedMeetings.map(m => (
-            <div key={m.id} className="flex gap-4 px-5 py-4">
+            <div key={m.id} className={`flex gap-4 px-5 py-4 ${m.cancelled ? "opacity-70" : ""}`}>
               <div className="shrink-0 w-14 text-center">
-                <p className="text-xs font-bold uppercase tracking-wide text-blue">
+                <p className={`text-xs font-bold uppercase tracking-wide ${m.cancelled ? "text-redink" : "text-blue"}`}>
                   {isoToLocal(m.meets_on).toLocaleDateString("en-US", { month: "short" })}
                 </p>
                 <p className="text-2xl font-bold text-navy leading-none">
@@ -142,8 +146,10 @@ export function ChapterCalendar({ meetings }: { meetings: Meeting[] }) {
                 </p>
               </div>
               <div className="min-w-0 pt-1">
-                <p className="font-bold text-navy">{m.title}</p>
-                {m.location && <p className="text-sm text-navy/60 mt-0.5">{m.location}</p>}
+                <p className={`font-bold ${m.cancelled ? "text-redink" : "text-navy"}`}>
+                  {m.cancelled ? "No Meeting" : m.title}
+                </p>
+                {!m.cancelled && m.location && <p className="text-sm text-navy/60 mt-0.5">{m.location}</p>}
               </div>
             </div>
           ))}
