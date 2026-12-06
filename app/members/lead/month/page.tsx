@@ -127,7 +127,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
         <ul className="divide-y divide-faint">
-          <SlotRow label="Book summary (PDF)" hint="The written summary. Becomes "Read our summary" on the book card." file={slotFile("book-summary")}
+          <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
             fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
           <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
           {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
@@ -144,7 +144,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {me.role === "admin" && <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
         <p className="mb-4 text-sm text-navy/65">
-          This book only shows during {label}, so nothing else changes.{book ? " To change it, tick "Replace it"." : ""} The book summary PDF is attached from the upload list above.
+          This book only shows during {label}, so nothing else changes.{book ? ' To change it, tick "Replace it".' : ""} The book summary PDF is attached from the upload list above.
         </p>
         <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2">
           <input type="hidden" name="month" value={key} />
