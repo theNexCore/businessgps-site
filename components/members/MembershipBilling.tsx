@@ -26,7 +26,12 @@ export async function MembershipBilling({ me }: { me: Member }) {
   return (
     <Card eyebrow="Membership" title={hasSub ? "Your membership" : "Start your membership"}>
       <p className={`text-lg font-bold ${color}`}>{PAYMENT_LABELS[me.payment_status]}</p>
-      {me.paid_through && <p className="text-sm text-navy/70">Paid through {fmtDate(me.paid_through, { month: "long", day: "numeric", year: "numeric" })}</p>}
+      {me.paid_through && (() => {
+        const [y, mo, d] = me.paid_through.split("-").map(Number);
+        const next = new Date(Date.UTC(y, mo, d)); // one month after paid_through
+        const nextStr = next.toISOString().slice(0, 10);
+        return <p className="text-sm text-navy/70">Next billing date: {fmtDate(nextStr, { month: "long", day: "numeric", year: "numeric" })}</p>;
+      })()}
       {billing?.card_last4 && <p className="text-sm text-navy/70">Card on file: {billing.card_brand?.replace(/_/g, " ").toLowerCase()} ending {billing.card_last4}</p>}
       {!launched && (
         <p className="mt-2 rounded-xl bg-wash px-4 py-2.5 text-sm text-navy">
