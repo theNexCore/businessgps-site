@@ -21,7 +21,7 @@ const MONTHS_2027: MonthEntry[] = [
   { month: "September 2027", week1: "2027-08-30", weeks: 5 },
   { month: "October 2027",   week1: "2027-10-04", weeks: 4 },
   { month: "November 2027",  week1: "2027-11-01", weeks: 4, skipWeek: 4 },
-  { month: "December 2027",  week1: "2027-11-29", weeks: 2 },
+  { month: "December 2027",  week1: "2027-12-06", weeks: 3 },
 ];
 
 // Week themes
