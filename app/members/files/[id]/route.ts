@@ -1,6 +1,10 @@
 import { currentMember } from "@/lib/members/dal";
 import { get } from "@vercel/blob";
 import { canSeeMaterial, sql } from "@/lib/members/db";
+import { sendEmail } from "@/lib/members/notify";
+
+const ALERT_THRESHOLD = 25; // downloads in one 24-hour window triggers first alert
+const ALERT_EMAIL = process.env.ADMIN_ALERT_EMAIL ?? "jim@ourbizgps.com";
 
 /** Streams one material to a signed-in member it is meant for. Supports Range for audio. */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -13,6 +17,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!f || (f.chapter_id && f.chapter_id !== me.chapter_id && me.role !== "admin") || !(me.role === "admin" || canSeeMaterial(f.audience, me))) {
     return new Response("Not found.", { status: 404 });
   }
+
+  // Log this download and check for excessive activity (fire-and-forget, never blocks the response)
+  void logAndCheck(me.id, id, me.chapter_id, me.name ?? me.email ?? String(me.id));
+
   const headers: Record<string, string> = {
     "Content-Type": f.content_type,
     "Content-Disposition": `${f.content_type.startsWith("audio/") && !new URL(req.url).searchParams.has("download") ? "inline" : "attachment"}; filename="${f.filename.replace(/"/g, "")}"`,
@@ -40,4 +48,41 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     });
   }
   return new Response(new Uint8Array(body), { headers: { ...headers, "Content-Length": String(body.length) } });
+}
+
+async function logAndCheck(memberId: number, materialId: number, chapterId: string, memberName: string) {
+  try {
+    // Insert log row
+    await sql`
+      INSERT INTO download_log (member_id, material_id, chapter_id)
+      VALUES (${memberId}, ${materialId}, ${chapterId})`;
+
+    // Count downloads in the last 24 hours for this member
+    const [{ count }] = await sql<{ count: string }>`
+      SELECT COUNT(*)::text AS count FROM download_log
+      WHERE member_id = ${memberId} AND downloaded_at > now() - interval '24 hours'`;
+
+    const n = Number(count);
+
+    // Alert exactly at threshold, then again at every 10 above it, to avoid spam
+    if (n === ALERT_THRESHOLD || (n > ALERT_THRESHOLD && (n - ALERT_THRESHOLD) % 10 === 0)) {
+      await sendAlert(memberId, memberName, chapterId, n);
+    }
+  } catch (err) {
+    console.error("[download-log] error:", err);
+  }
+}
+
+async function sendAlert(memberId: number, memberName: string, chapterId: string, count: number) {
+  const subject = `⚠️ High download activity — ${memberName} (${count} files in 24 h)`;
+  const text = [
+    `A member has downloaded ${count} files in the past 24 hours.`,
+    ``,
+    `Member: ${memberName} (ID ${memberId})`,
+    `Chapter: ${chapterId}`,
+    `Downloads in last 24 hours: ${count}`,
+    ``,
+    `Log in to review: https://ourbizgps.com/members/lead`,
+  ].join("\n");
+  await sendEmail({ to: ALERT_EMAIL, subject, text });
 }

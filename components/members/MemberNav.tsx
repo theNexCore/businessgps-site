@@ -37,6 +37,7 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
     { href: "/members/referrals", label: "Referrals & Wins" },
     { href: "/members/materials", label: "Materials" },
     { href: "/members/calendar", label: "Calendar & Training" },
+    { href: "/members/archive", label: "Archive" },
     { href: "/members/profile", label: "Profile" },
     ...(showLeader
       ? [

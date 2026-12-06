@@ -409,3 +409,21 @@ export async function pendingEvents(chapterId: string) {
     WHERE m.chapter_id = ${chapterId} AND m.status = 'pending'
     ORDER BY m.meets_on`;
 }
+
+/** All books with their monthly materials, oldest first, for the archive page. */
+export async function archiveBooks(chapterId: string): Promise<Array<Book & { materials: MaterialRow[] }>> {
+  const [books, materials] = await Promise.all([
+    sql<Book>`SELECT * FROM books WHERE chapter_id = ${chapterId} OR chapter_id IS NULL ORDER BY month DESC`,
+    sql<MaterialRow>`
+      SELECT m.id, m.title, m.filename, m.audience, m.chapter_id, m.month, m.note, m.size_bytes,
+             m.uploaded_at, m.slot, m.week, NULL::int AS meeting_id, NULL::text AS meets_on, NULL::text AS meeting_title
+      FROM materials m
+      WHERE (m.chapter_id = ${chapterId} OR m.chapter_id IS NULL)
+        AND m.meeting_id IS NULL AND m.month IS NOT NULL
+      ORDER BY m.month DESC, m.uploaded_at DESC`,
+  ]);
+  return books.map((b) => ({
+    ...b,
+    materials: materials.filter((m) => m.month === b.month),
+  }));
+}
