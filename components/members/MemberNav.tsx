@@ -50,7 +50,7 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
   const options: ViewMode[] = admin ? ["admin", "leader", "member"] : ["leader", "member"];
 
   return (
-    <nav aria-label="Member back office" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
+    <nav aria-label="Member back office" className="-mx-1 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map((i) => {
         const active = i.href === "/members" || i.href === "/members/lead" ? path === i.href : path.startsWith(i.href);
         return (
@@ -58,7 +58,7 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
             key={i.href}
             href={i.href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+            className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
               active ? "bg-white text-navy" : "text-white/80 hover:bg-white/10 hover:text-white"
             }`}
           >
@@ -72,7 +72,7 @@ export function MemberNav({ leader, admin }: { leader: boolean; admin?: boolean 
             value={view}
             onChange={(e) => switchView(e.target.value as ViewMode)}
             aria-label="Switch view"
-            className="cursor-pointer appearance-none rounded-full border border-white/30 bg-transparent py-2 pl-4 pr-8 text-xs font-bold text-white/70 transition-colors hover:border-white/60 hover:text-white focus:outline-none"
+            className="cursor-pointer appearance-none rounded-full border border-white/30 bg-transparent py-1.5 pl-3 pr-7 text-xs font-bold text-white/70 transition-colors hover:border-white/60 hover:text-white focus:outline-none"
           >
             {options.map((v) => (
               <option key={v} value={v} className="bg-navy text-white">
