@@ -2,9 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
 
 export function MemberNav({ leader }: { leader: boolean }) {
   const path = usePathname();
+  const [memberView, setMemberView] = useState(false);
+
+  // Persist toggle across page loads
+  useEffect(() => {
+    try { setMemberView(localStorage.getItem("bgps-member-view") === "1"); } catch {}
+  }, []);
+
+  function toggleView() {
+    const next = !memberView;
+    setMemberView(next);
+    try { localStorage.setItem("bgps-member-view", next ? "1" : "0"); } catch {}
+  }
+
+  const showLeader = leader && !memberView;
+
   const items = [
     { href: "/members", label: "Home" },
     { href: "/members/chapter", label: "My Chapter" },
@@ -12,13 +28,14 @@ export function MemberNav({ leader }: { leader: boolean }) {
     { href: "/members/materials", label: "Materials" },
     { href: "/members/calendar", label: "Calendar & Training" },
     { href: "/members/profile", label: "Profile" },
-    ...(leader
+    ...(showLeader
       ? [
           { href: "/members/lead/check-in", label: "Check-In" },
           { href: "/members/lead", label: "Leadership" },
         ]
       : []),
   ];
+
   return (
     <nav aria-label="Member back office" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
       {items.map((i) => {
@@ -36,6 +53,14 @@ export function MemberNav({ leader }: { leader: boolean }) {
           </Link>
         );
       })}
+      {leader && (
+        <button
+          onClick={toggleView}
+          className="ml-2 whitespace-nowrap rounded-full border border-white/30 px-4 py-2 text-xs font-bold text-white/60 transition-colors hover:border-white/60 hover:text-white/90"
+        >
+          {memberView ? "Leader view" : "Member view"}
+        </button>
+      )}
     </nav>
   );
 }
