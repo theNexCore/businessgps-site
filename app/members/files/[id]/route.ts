@@ -11,18 +11,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const me = await currentMember();
   if (!me) return new Response("Sign in first.", { status: 401 });
   const id = Number((await ctx.params).id);
-  const rows = await sql<{ filename: string; content_type: string; audience: string[]; chapter_id: string | null; content: Buffer | null; blob_url: string | null; size_bytes: number | null }>`
-    SELECT filename, content_type, audience, chapter_id, content, blob_url, size_bytes FROM materials WHERE id = ${id}`;
+  const rows = await sql<{ filename: string; content_type: string; audience: string[]; chapter_id: string | null; content: Buffer | null; blob_url: string | null; size_bytes: number | null; month: string | null }>`
+    SELECT filename, content_type, audience, chapter_id, content, blob_url, size_bytes, month FROM materials WHERE id = ${id}`;
   const f = rows[0];
   if (!f || (f.chapter_id && f.chapter_id !== me.chapter_id && me.role !== "admin") || !(me.role === "admin" || canSeeMaterial(f.audience, me))) {
     return new Response("Not found.", { status: 404 });
   }
 
-  // Audio files (book summaries, etc.) are exempt from the download limit
-  const isAudio = f.content_type.startsWith("audio/");
+  // Only archive materials (month < current month) are subject to the download limit.
+  // Current-month and undated materials (audio, meeting docs, etc.) always download freely.
+  const currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+  const isArchive = f.month !== null && f.month < currentMonth;
 
-  // Check and log download — blocks if member has hit the daily limit (non-audio only)
-  if (!isAudio) {
+  if (isArchive) {
     const blocked = await checkAndLog(me.id, id, me.chapter_id, me.name ?? me.email ?? String(me.id));
     if (blocked) return new Response("Download limit reached. Contact your chapter leader.", { status: 429 });
   }

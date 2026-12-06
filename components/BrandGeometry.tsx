@@ -17,11 +17,14 @@ export function BrandArc({
   position = "top-right",
   tone = "navy",
   size = 460,
+  opacity,
   className = "",
 }: {
   position?: "top-right" | "top-left" | "bottom-right" | "bottom-left";
   tone?: "navy" | "teal" | "white";
   size?: number;
+  /** Override the default opacity (0–1). Defaults to 0.10 on white, 0.07 on others. */
+  opacity?: number;
   className?: string;
 }) {
   // Fixed offsets, not percentages: on a tall section a percentage offset
@@ -36,13 +39,14 @@ export function BrandArc({
   }[position];
 
   // A watermark, so it is knocked well back; on navy it also needs lifting.
-  const wash = tone === "white" ? "opacity-[0.10]" : "opacity-[0.07]";
+  const defaultOpacity = tone === "white" ? 0.10 : 0.07;
+  const resolvedOpacity = opacity ?? defaultOpacity;
 
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute ${corner} ${wash} ${className}`}
-      style={{ width: size, height: size }}
+      className={`pointer-events-none absolute ${corner} ${className}`}
+      style={{ width: size, height: size, opacity: resolvedOpacity }}
     >
       <CompassMark part="full" />
     </span>

@@ -48,7 +48,7 @@ export default function HomePage() {
     <>
       {/* 3.1 Hero — full bleed navy, no lockup (it is centred in the header above) */}
       <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={620} />
+        <BrandArc position="top-right" tone="white" size={620} opacity={0.17} className="!top-1/2 !-translate-y-1/2" />
         <Container className="relative z-10 py-20 sm:py-28 lg:py-32">
           <h1 className="max-w-4xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
             Come here to grow. On purpose.
