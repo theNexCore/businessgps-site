@@ -41,7 +41,7 @@ const MONTHS_2028: MonthEntry[] = [
   { month: "September 2028", week1: "2028-08-29", weeks: 5 },
   { month: "October 2028",   week1: "2028-10-03", weeks: 4 },
   { month: "November 2028",  week1: "2028-10-31", weeks: 4, skipWeek: 4 }, // Thanksgiving = week 4 (Nov 28)
-  { month: "December 2028",  week1: "2028-12-05", weeks: 3 },              // Dec 5, 12, 19; skip 26
+  { month: "December 2028",  week1: "2028-12-03", weeks: 2 },              // Dec 3, Dec 10
 ];
 
 const MONTHS_2029: MonthEntry[] = [
@@ -141,21 +141,48 @@ const WEEK2: Record<string, { principle: string; book: string; author: string }>
   "December 2029":  { principle: "Sum of the Five",                     book: "7 Strategies for Wealth & Happiness", author: "Jim Rohn" },
 };
 
-// LINK letter per month (L Nov/Mar/Jul, I Dec/Apr/Aug, N Jan/May/Sep, K Feb/Jun/Oct)
-const LINK_LETTER: Record<string, string> = {
-  "December 2026": "I",
-  "January 2027": "N", "February 2027": "K", "March 2027": "L",
-  "April 2027": "I", "May 2027": "N", "June 2027": "K",
-  "July 2027": "L", "August 2027": "I", "September 2027": "N",
-  "October 2027": "K", "November 2027": "L", "December 2027": "I",
-  "January 2028": "N", "February 2028": "K", "March 2028": "L",
-  "April 2028": "I", "May 2028": "N", "June 2028": "K",
-  "July 2028": "L", "August 2028": "I", "September 2028": "N",
-  "October 2028": "K", "November 2028": "L", "December 2028": "I",
-  "January 2029": "N", "February 2029": "K", "March 2029": "L",
-  "April 2029": "I", "May 2029": "N", "June 2029": "K",
-  "July 2029": "L", "August 2029": "I", "September 2029": "N",
-  "October 2029": "K", "November 2029": "L", "December 2029": "I",
+// LINK letter + lesson subject per month
+const LINK_DATA: Record<string, { letter: string; subject: string }> = {
+  "December 2026": { letter: "I", subject: "Investing your time and ideas in someone right there in the moment" },
+  // 2027
+  "January 2027":   { letter: "N", subject: "Ways to nurture professional relationships" },
+  "February 2027":  { letter: "K", subject: "Ways to inspire and support others professionally and personally" },
+  "March 2027":     { letter: "L", subject: "Active listening — what it is and why most people aren't doing it" },
+  "April 2027":     { letter: "I", subject: "Investing your time and ideas in someone right there in the moment" },
+  "May 2027":       { letter: "N", subject: "How to stay consistently present in someone's professional life" },
+  "June 2027":      { letter: "K", subject: "Re-connecting with someone you've lost touch with" },
+  "July 2027":      { letter: "L", subject: "Listening for what's underneath — what people mean vs. what they say" },
+  "August 2027":    { letter: "I", subject: "The science of full presence" },
+  "September 2027": { letter: "N", subject: "Small consistent actions compound into deep professional loyalty" },
+  "October 2027":   { letter: "K", subject: "Gratitude as a Kindle tool" },
+  "November 2027":  { letter: "L", subject: "Listening under pressure — staying present when you disagree" },
+  "December 2027":  { letter: "I", subject: "Closing the year with intention — investing in people before January resets" },
+  // 2028
+  "January 2028":   { letter: "N", subject: "Consistency vs. intensity — why showing up regularly beats showing up big" },
+  "February 2028":  { letter: "K", subject: "Second and third-degree Kindle — how re-connecting sparks a network effect" },
+  "March 2028":     { letter: "L", subject: "Mirroring and matching — the neuroscience of how reflecting someone builds rapport" },
+  "April 2028":     { letter: "I", subject: "Investing early — why how you show up in the first few conversations matters" },
+  "May 2028":       { letter: "N", subject: "Accountability as nurture — checking in on someone's goals shows you care" },
+  "June 2028":      { letter: "K", subject: "Timing your re-connection — when people are most receptive and why" },
+  "July 2028":      { letter: "L", subject: "Listening for the ask underneath the ask — what people really need" },
+  "August 2028":    { letter: "I", subject: "Investing in someone's confidence — a well-placed word of belief can change their trajectory" },
+  "September 2028": { letter: "N", subject: "Sustainable nurture — supporting others without over-extending yourself" },
+  "October 2028":   { letter: "K", subject: "Low-tech Kindle — why analog follow-up outperforms digital" },
+  "November 2028":  { letter: "L", subject: "Listening across difference — staying curious when someone's experience differs from yours" },
+  "December 2028":  { letter: "I", subject: "Year-end investment audit — who invested in you, and who did you invest in?" },
+  // 2029
+  "January 2029":   { letter: "N", subject: "The science of belonging — people stay in a network because of how it makes them feel" },
+  "February 2029":  { letter: "K", subject: "Kindle as legacy — consistent follow-up over years creates your strongest advocates" },
+  "March 2029":     { letter: "L", subject: "Silence as a listening tool — why pausing before you respond makes people feel heard" },
+  "April 2029":     { letter: "I", subject: "Investing in someone's vision — asking about the big picture deepens a relationship" },
+  "May 2029":       { letter: "N", subject: "The ripple effect — nurturing one person well influences how they treat everyone around them" },
+  "June 2029":      { letter: "K", subject: "Building a Kindle system — making re-connection a habit, not a reaction" },
+  "July 2029":      { letter: "L", subject: "Listening to build trust — why people share more with those who listen well" },
+  "August 2029":    { letter: "I", subject: "The gift of a question — asking the right question is one of the highest forms of investment" },
+  "September 2029": { letter: "N", subject: "Nurturing through transitions — staying connected when someone's business or life is changing" },
+  "October 2029":   { letter: "K", subject: "The comeback Kindle — reconnecting with someone you've lost touch with" },
+  "November 2029":  { letter: "L", subject: "Listening as leadership — why the most influential people in a room often talk least" },
+  "December 2029":  { letter: "I", subject: "Three-year investment review — who are the three people you've invested in most?" },
 };
 
 function addDays(date: string, days: number): string {
@@ -173,7 +200,10 @@ function weekDetail(month: string, weekNum: number): string {
   if (weekNum === 1) return `Focus10 · ${FOCUS10[month] ?? ""}`;
   if (weekNum === 2) return WEEK2[month]?.principle ?? "Principle Lesson";
   if (weekNum === 3) return "Spotlights";
-  if (weekNum === 4) return `LINK · ${LINK_LETTER[month] ?? ""}`;
+  if (weekNum === 4) {
+    const link = LINK_DATA[month];
+    return link ? `LINK · ${link.letter} — ${link.subject}` : "LINK";
+  }
   if (weekNum === 5) return "Speed Networking";
   return "";
 }
