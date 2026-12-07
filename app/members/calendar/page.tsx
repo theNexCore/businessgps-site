@@ -261,7 +261,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold leading-snug">{weekDetail(month, w)}</p>
                       {weekBook(month, w) && (
-                        <p className="mt-0.5 text-xs italic opacity-70">{weekBook(month, w)}</p>
+                        <p className="mt-0.5 text-xs opacity-70"><span className="font-semibold not-italic">Recommended Reading:</span> <span className="italic">{weekBook(month, w)}</span></p>
                       )}
                       <p className="mt-0.5 text-xs opacity-50">Week of {fmtDate(weekDate)}{skipped ? " · optional" : ""}</p>
                     </div>
