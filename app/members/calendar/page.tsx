@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Calendar & Training" };
 type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number; optionalFrom?: number };
 
 const MONTHS_2026: MonthEntry[] = [
-  { month: "December 2026", week1: "2026-11-30", weeks: 5, optionalFrom: 4 }, // Wks 4+5 optional (holiday)
+  { month: "December 2026", week1: "2026-11-30", weeks: 3 },
 ];
 
 const MONTHS_2027: MonthEntry[] = [
