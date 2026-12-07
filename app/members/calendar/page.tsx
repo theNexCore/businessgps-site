@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Calendar & Training" };
 // Monthly meeting schedule (Monday-anchored weeks, 4-4-5 quarterly pattern)
 // week1 = ISO date of the Monday that opens week 1 for that month-group
 // weeks = number of meeting weeks; skipWeek = week number cancelled for a holiday
-type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number };
+type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number; optionalFrom?: number };
 
 const MONTHS_2026: MonthEntry[] = [
-  { month: "December 2026", week1: "2026-11-30", weeks: 3 },              // Nov 30, Dec 7, Dec 14; skip 21+
+  { month: "December 2026", week1: "2026-11-30", weeks: 5, optionalFrom: 4 }, // Wks 4+5 optional (holiday)
 ];
 
 const MONTHS_2027: MonthEntry[] = [
@@ -26,7 +26,7 @@ const MONTHS_2027: MonthEntry[] = [
   { month: "September 2027", week1: "2027-08-30", weeks: 5 },
   { month: "October 2027",   week1: "2027-10-04", weeks: 4 },
   { month: "November 2027",  week1: "2027-11-01", weeks: 4, skipWeek: 4 },
-  { month: "December 2027",  week1: "2027-11-29", weeks: 3 },             // Nov 29, Dec 6, Dec 13; skip 20+
+  { month: "December 2027",  week1: "2027-11-29", weeks: 5, optionalFrom: 4 }, // Wks 4+5 optional (holiday)
 ];
 
 const MONTHS_2028: MonthEntry[] = [
@@ -41,7 +41,7 @@ const MONTHS_2028: MonthEntry[] = [
   { month: "September 2028", week1: "2028-08-29", weeks: 5 },
   { month: "October 2028",   week1: "2028-10-03", weeks: 4 },
   { month: "November 2028",  week1: "2028-10-31", weeks: 4, skipWeek: 4 }, // Thanksgiving = week 4 (Nov 28)
-  { month: "December 2028",  week1: "2028-12-03", weeks: 2 },              // Dec 3, Dec 10
+  { month: "December 2028",  week1: "2028-12-03", weeks: 5, optionalFrom: 4 }, // Wks 4+5 optional (holiday)
 ];
 
 const MONTHS_2029: MonthEntry[] = [
@@ -56,7 +56,7 @@ const MONTHS_2029: MonthEntry[] = [
   { month: "September 2029", week1: "2029-09-01", weeks: 5 },
   { month: "October 2029",   week1: "2029-10-06", weeks: 4 },
   { month: "November 2029",  week1: "2029-11-03", weeks: 4, skipWeek: 4 }, // Thanksgiving = week 4 (Nov 27)
-  { month: "December 2029",  week1: "2029-12-01", weeks: 2 },              // Dec 1, Dec 8; skip 15+
+  { month: "December 2029",  week1: "2029-12-01", weeks: 5, optionalFrom: 4 }, // Wks 4+5 optional (holiday)
 ];
 
 const MONTHS_BY_YEAR: Record<string, MonthEntry[]> = {
@@ -275,7 +275,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {months.map(({ month, week1, weeks, skipWeek }) => (
+        {months.map(({ month, week1, weeks, skipWeek, optionalFrom }) => (
           <div key={month} className="rounded-2xl border border-faint bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-baseline justify-between">
               <h3 className="text-base font-extrabold text-navy">{month}</h3>
@@ -286,14 +286,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 const skipped = skipWeek === w;
                 const weekDate = addDays(week1, (w - 1) * 7);
                 return (
-                  <li key={w} className={`flex items-start gap-3 rounded-xl border px-3 py-2 ${skipped ? "opacity-40" : ""} ${THEME[w]?.color ?? ""}`}>
+                  <li key={w} className={`flex items-start gap-3 rounded-xl border px-3 py-2 ${skipped || (optionalFrom && w >= optionalFrom) ? "opacity-50" : ""} ${THEME[w]?.color ?? ""}`}>
                     <span className="mt-0.5 text-xs font-bold opacity-60">W{w}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold leading-snug">{weekDetail(month, w)}</p>
                       {weekBook(month, w) && (
                         <p className="mt-0.5 text-xs opacity-70"><span className="font-semibold not-italic">Recommended Reading:</span> <span className="italic">{weekBook(month, w)}</span></p>
                       )}
-                      <p className="mt-0.5 text-xs opacity-50">Week of {fmtDate(weekDate)}{skipped ? " · optional" : ""}</p>
+                      <p className="mt-0.5 text-xs opacity-50">Week of {fmtDate(weekDate)}{skipped || (optionalFrom && w >= optionalFrom) ? " · optional" : ""}</p>
                     </div>
                   </li>
                 );
