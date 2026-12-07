@@ -69,7 +69,7 @@ const MONTHS_BY_YEAR: Record<string, MonthEntry[]> = {
 // Week themes
 const THEME: Record<number, { label: string; color: string }> = {
   1: { label: "Focus10",          color: "bg-blue/10 text-blue border-blue/20" },
-  2: { label: "Book & Principle", color: "bg-tealink/10 text-tealink border-tealink/20" },
+  2: { label: "Principle Lesson", color: "bg-tealink/10 text-tealink border-tealink/20" },
   3: { label: "Spotlights",       color: "bg-redink/10 text-redink border-redink/20" },
   4: { label: "LINK",             color: "bg-navy/10 text-navy border-navy/20" },
   5: { label: "Speed Networking", color: "bg-gold/10 text-navy border-gold/30" },
@@ -171,7 +171,7 @@ function fmtDate(iso: string): string {
 
 function weekDetail(month: string, weekNum: number): string {
   if (weekNum === 1) return `Focus10 · ${FOCUS10[month] ?? ""}`;
-  if (weekNum === 2) return WEEK2[month]?.principle ?? "Principle";
+  if (weekNum === 2) return WEEK2[month]?.principle ?? "Principle Lesson";
   if (weekNum === 3) return "Spotlights";
   if (weekNum === 4) return `LINK · ${LINK_LETTER[month] ?? ""}`;
   if (weekNum === 5) return "Speed Networking";
