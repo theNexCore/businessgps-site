@@ -99,7 +99,7 @@ const FOCUS10: Record<string, string> = {
 // Week-two principle + book — sourced from Books tab and The Principles tab in the sheet
 const WEEK2: Record<string, { principle: string; book: string; author: string }> = {
   // 2026 (Dec only)
-  "December 2026": { principle: "Dunbar's Number",          book: "7 Strategies for Wealth & Happiness", author: "Jim Rohn" },
+  "December 2026": { principle: "The Sum of the Five",      book: "7 Strategies for Wealth & Happiness", author: "Jim Rohn" },
   // 2027
   "January 2027":   { principle: "Ikigai",                                book: "The Go-Giver",                              author: "Bob Burg & John David Mann" },
   "February 2027":  { principle: "Johari Window",                         book: "Quit",                                      author: "Annie Duke" },
