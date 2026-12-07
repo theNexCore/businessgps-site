@@ -44,10 +44,26 @@ const MONTHS_2028: MonthEntry[] = [
   { month: "December 2028",  week1: "2028-12-05", weeks: 3 },              // Dec 5, 12, 19; skip 26
 ];
 
+const MONTHS_2029: MonthEntry[] = [
+  { month: "January 2029",   week1: "2029-01-07", weeks: 4 },
+  { month: "February 2029",  week1: "2029-02-04", weeks: 4 },
+  { month: "March 2029",     week1: "2029-03-04", weeks: 5 },
+  { month: "April 2029",     week1: "2029-04-07", weeks: 4 },
+  { month: "May 2029",       week1: "2029-05-05", weeks: 4 },
+  { month: "June 2029",      week1: "2029-06-02", weeks: 5 },
+  { month: "July 2029",      week1: "2029-07-07", weeks: 4 },
+  { month: "August 2029",    week1: "2029-08-04", weeks: 4 },
+  { month: "September 2029", week1: "2029-09-01", weeks: 5 },
+  { month: "October 2029",   week1: "2029-10-06", weeks: 4 },
+  { month: "November 2029",  week1: "2029-11-03", weeks: 4, skipWeek: 4 }, // Thanksgiving = week 4 (Nov 27)
+  { month: "December 2029",  week1: "2029-12-01", weeks: 2 },              // Dec 1, Dec 8; skip 15+
+];
+
 const MONTHS_BY_YEAR: Record<string, MonthEntry[]> = {
   "2026": MONTHS_2026,
   "2027": MONTHS_2027,
   "2028": MONTHS_2028,
+  "2029": MONTHS_2029,
 };
 
 // Week themes
@@ -73,6 +89,11 @@ const FOCUS10: Record<string, string> = {
   "April 2028": "Check-In", "May 2028": "Presence", "June 2028": "Processes",
   "July 2028": "Consistency", "August 2028": "Voice", "September 2028": "You",
   "October 2028": "Assess, Evolve, Grow", "November 2028": "Protection", "December 2028": "Associations",
+  // 2029 (year 3 — same fiscal rotation)
+  "January 2029": "Tracking", "February 2029": "Purpose", "March 2029": "Well-Being",
+  "April 2029": "Check-In", "May 2029": "Presence", "June 2029": "Processes",
+  "July 2029": "Consistency", "August 2029": "Voice", "September 2029": "You",
+  "October 2029": "Assess, Evolve, Grow", "November 2029": "Protection", "December 2029": "Associations",
 };
 
 // Week-two principle + book
@@ -105,6 +126,19 @@ const WEEK2: Record<string, { principle: string; book: string; author: string }>
   "October 2028":   { principle: "I Never Lose",                      book: "Failing Forward",               author: "John Maxwell" },
   "November 2028":  { principle: "The Fear of Losing",                book: "Thinking, Fast and Slow",       author: "Daniel Kahneman" },
   "December 2028":  { principle: "Give First",                        book: "Give and Take",                 author: "Adam Grant" },
+  // 2029 (year 3)
+  "January 2029":   { principle: "What Gets Watched Gets Better",     book: "Measure What Matters",          author: "John Doerr" },
+  "February 2029":  { principle: "Go the Extra Mile",                  book: "The Go-Giver",                  author: "Burg & Mann" },
+  "March 2029":     { principle: "Decide Early",                        book: "Decisive",                      author: "Chip & Dan Heath" },
+  "April 2029":     { principle: "Don't Throw Good After Bad",          book: "Quit",                          author: "Annie Duke" },
+  "May 2029":       { principle: "Nobody's Watching as Closely as You Think", book: "The Courage to Be Disliked", author: "Kishimi & Koga" },
+  "June 2029":      { principle: "Close the Right Loops",               book: "The 80/20 Principle",           author: "Richard Koch" },
+  "July 2029":      { principle: "The Penny Principle",                 book: "The Compound Effect",           author: "Darren Hardy" },
+  "August 2029":    { principle: "Selling Is Serving",                  book: "To Sell Is Human",              author: "Daniel Pink" },
+  "September 2029": { principle: "The Confidence Trap",                 book: "Think Again",                   author: "Adam Grant" },
+  "October 2029":   { principle: "Follow Through",                      book: "Grit",                          author: "Angela Duckworth" },
+  "November 2029":  { principle: "The Fear of Losing",                  book: "Thinking, Fast and Slow",       author: "Daniel Kahneman" },
+  "December 2029":  { principle: "Sum of the Five",                     book: "7 Strategies for Wealth & Happiness", author: "Jim Rohn" },
 };
 
 // LINK letter per month (L Nov/Mar/Jul, I Dec/Apr/Aug, N Jan/May/Sep, K Feb/Jun/Oct)
@@ -118,6 +152,10 @@ const LINK_LETTER: Record<string, string> = {
   "April 2028": "I", "May 2028": "N", "June 2028": "K",
   "July 2028": "L", "August 2028": "I", "September 2028": "N",
   "October 2028": "K", "November 2028": "L", "December 2028": "I",
+  "January 2029": "N", "February 2029": "K", "March 2029": "L",
+  "April 2029": "I", "May 2029": "N", "June 2029": "K",
+  "July 2029": "L", "August 2029": "I", "September 2029": "N",
+  "October 2029": "K", "November 2029": "L", "December 2029": "I",
 };
 
 function addDays(date: string, days: number): string {
@@ -148,7 +186,7 @@ function weekBook(month: string, weekNum: number): string | null {
   return null;
 }
 
-const YEARS = ["2026", "2027", "2028"] as const;
+const YEARS = ["2026", "2027", "2028", "2029"] as const;
 type Year = (typeof YEARS)[number];
 
 function fmtFull(iso: string): string {
