@@ -12,8 +12,10 @@ import { chapters } from "@/data/chapters";
 export const metadata: Metadata = { title: { default: "Back Office", template: "%s · Back Office — BusinessGPS" }, robots: { index: false } };
 
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
-  await retireLaunchCoaches();
+  // The member check comes first: it reads the session cookie, which keeps this
+  // layout request-time only, so builds never touch the database.
   const me = await requireMember();
+  await retireLaunchCoaches();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
   const today = isLeader(me) ? await todaysMeeting(me.chapter_id) : null;
