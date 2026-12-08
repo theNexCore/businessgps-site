@@ -67,15 +67,17 @@ function SlotRow({ label, hint, file, fields }: { label: string; hint: string; f
           <Submit variant="outline" className="px-4 py-2">Clear N/A</Submit>
         </ActionForm>
       ) : (
-        <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
-          {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
-          <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
+            {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+            <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
+            <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
+          </ActionForm>
           <ActionForm action={markSlotNA} className="contents">
             {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <Submit variant="outline" className="px-3 py-2 text-xs">N/A</Submit>
           </ActionForm>
-        </ActionForm>
+        </div>
       )}
     </li>
   );
