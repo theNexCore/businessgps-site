@@ -111,7 +111,7 @@ export function ChapterCalendar({ meetings }: { meetings: Meeting[] }) {
                     isToday ? "bg-navy text-white" : dayMeetings.length ? "bg-blue/5 hover:bg-blue/10" : "hover:bg-wash"
                   }`}
                 >
-                  <span className={`block text-right text-xs font-bold ${isToday ? "text-white" : "text-navy/70"}`}>{day}</span>
+                  <span className={`block text-right text-xs font-bold ${isToday ? "text-white" : "text-slate"}`}>{day}</span>
                   {dayMeetings.map((m, mi) => (
                     <div key={mi} className={`mt-0.5 rounded px-1 py-0.5 text-[10px] font-semibold leading-tight truncate ${
                       isToday

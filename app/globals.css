@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Keep Tailwind out of the stray untracked c/ folder (binaries produce junk class candidates). */
+@source not "../c";
 
 @theme {
   /* ---- BusinessGPS brand tokens (non-negotiable) ---- */
@@ -14,15 +16,93 @@
   --color-teal: #01a6c2;
   --color-wash: #f4f7fb;
   --color-faint: #dee6f2;
+  /* v3 redesign tokens. */
+  --color-midnight: #000c29; /* footer, deepest band */
+  --color-paper: #faf8f4;    /* warm alternate band; navy on paper 16.24:1 */
+  --color-slate: #5b6b8c;    /* secondary text; 5.35:1 on white, 5.04:1 on paper */
+  --color-slate-light: #b8c4dc; /* secondary text on navy and midnight */
+  /* Members-area highlights (calendar events). gold-dark is the text shade: 5.6:1 on white. */
+  --color-gold: #c99a1e;
+  --color-gold-dark: #7d5d00;
 
-  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Inter carries body and UI; Sora is display only; Source Serif 4 is quotes only. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-quote: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
 
   --radius-panel: 1.5rem;
 
-  /* Section eyebrow labels. One token, site-wide (v2.1: +25% over the old 0.75rem). */
-  --text-eyebrow: 0.9375rem;
+  /* Eyebrow labels: 13px mobile, 14px from sm (see the eyebrow utility below). */
+  --text-eyebrow: 0.8125rem;
   --text-eyebrow--line-height: 1.3;
+}
+
+/*
+ * The type scale (desktop / mobile). Headings are Sora; lead and body are Inter.
+ * Utilities rather than components so they compose with colour and spacing.
+ */
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  @media (min-width: 64rem) {
+    font-size: 4.5rem;
+  }
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  @media (min-width: 64rem) {
+    font-size: 3.5rem;
+  }
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  @media (min-width: 64rem) {
+    font-size: 2.5rem;
+  }
+}
+@utility text-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  @media (min-width: 64rem) {
+    font-size: 1.75rem;
+  }
+}
+@utility text-h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  @media (min-width: 64rem) {
+    font-size: 1.375rem;
+  }
+}
+@utility text-lead {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  @media (min-width: 64rem) {
+    font-size: 1.375rem;
+  }
+}
+@utility text-small {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 500;
 }
 
 @layer base {
@@ -37,6 +117,16 @@
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Display type is Sora, wherever a heading lands. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
   }
 
   /* Visible focus everywhere — accessibility requirement. */
@@ -57,11 +147,43 @@
 }
 
 @layer utilities {
-  /* Long-form reading copy uses the serif stack. */
+  /* Long-form reading copy: Inter 17px / 18px from sm, 1.65, measure capped at 64ch. */
   .prose-body {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.75;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  @media (min-width: 40rem) {
+    .prose-body {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* Heavy type is display type: any 800-weight line (statements, big numbers)
+     is set in Sora, since Inter is only loaded to 600. */
+  .font-extrabold {
+    font-family: var(--font-display);
+  }
+
+  .eyebrow {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 40rem) {
+    .eyebrow {
+      font-size: 0.875rem;
+    }
+  }
+
+  .font-quote {
+    font-family: var(--font-quote);
+    font-style: italic;
+    font-weight: 400;
   }
 
 

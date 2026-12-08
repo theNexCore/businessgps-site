@@ -14,7 +14,7 @@ export default function SignupPage() {
       <div className="mx-auto max-w-md">
         <p className="text-eyebrow font-bold uppercase tracking-[0.2em] text-blue">Members</p>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-navy">Create your account</h1>
-        <p className="mt-3 text-navy/70">
+        <p className="mt-3 text-slate">
           For BusinessGPS members. BusinessGPS is by approval. Create your login here; a chapter leader reviews every new account before it opens.
         </p>
         <RecaptchaForm action={signup} className="mt-8 space-y-4" resetOnSuccess>
@@ -35,7 +35,7 @@ export default function SignupPage() {
           <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
           <RecaptchaSubmit className="w-full">Create account</RecaptchaSubmit>
         </RecaptchaForm>
-        <p className="mt-6 text-sm text-navy/70">
+        <p className="mt-6 text-sm text-slate">
           Already have an account?{" "}
           <Link href="/login" className="font-bold text-blue underline-offset-4 hover:underline">Sign in</Link>
         </p>

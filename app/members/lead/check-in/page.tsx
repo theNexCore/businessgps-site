@@ -99,7 +99,7 @@ export default async function CheckInPage({ searchParams }: { searchParams: Prom
           </Card>
 
           <Card eyebrow="Guest tracker" title="All guests">
-            <p className="mb-3 text-sm text-navy/65">Flagged at {GUEST_VISIT_LIMIT}+ visits: time for the membership conversation.</p>
+            <p className="mb-3 text-sm text-slate">Flagged at {GUEST_VISIT_LIMIT}+ visits: time for the membership conversation.</p>
             <ul className="divide-y divide-faint">
               {guests.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">

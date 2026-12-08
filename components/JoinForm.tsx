@@ -11,6 +11,7 @@ type FieldName =
   | "email"
   | "mobile"
   | "business"
+  | "situation"
   | "industry"
   | "chapter"
   | "referral"
@@ -21,6 +22,7 @@ const fieldNames: FieldName[] = [
   "email",
   "mobile",
   "business",
+  "situation",
   "industry",
   "chapter",
   "referral",
@@ -32,6 +34,12 @@ type Errors = Partial<Record<FieldName, string>>;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const OTHER = "Other";
+
+/** Who the applicant is: required, so chapter leadership knows before the first conversation. */
+const SITUATIONS = [
+  "I own a business",
+  "I work for someone else and want to build something of my own",
+] as const;
 
 /** "Why do you want in?" — check all that apply. */
 const WHY_OPTIONS = [
@@ -53,7 +61,8 @@ function validate(data: Record<FieldName, string>, otherWithoutText: boolean): E
   if (!data.mobile.trim()) errors.mobile = "Please enter a mobile number.";
   else if (data.mobile.replace(/\D/g, "").length < 10)
     errors.mobile = "Please enter a full ten-digit number.";
-  // Business name is optional — it still posts, it just isn't gated on.
+  // Business or employer is optional — it still posts, it just isn't gated on.
+  if (!data.situation) errors.situation = "Please choose the one that fits you.";
   if (!data.industry.trim()) errors.industry = "Please enter your industry.";
   if (!data.chapter) errors.chapter = "Please choose a chapter.";
   // "Why do you want in?" is optional. The one rule: ticking Other and then
@@ -62,9 +71,16 @@ function validate(data: Record<FieldName, string>, otherWithoutText: boolean): E
   return errors;
 }
 
-const labelClass = "block text-sm font-bold tracking-tight text-navy";
+const labelClass = "block text-base font-semibold text-navy";
 const controlClass =
-  "mt-2 w-full rounded-xl border-2 border-faint bg-white px-4 py-3 text-base text-navy transition-colors placeholder:text-navy/60 focus:border-blue focus:outline-none";
+  "mt-2 min-h-12 w-full rounded-xl border-2 border-faint bg-white px-4 py-3 text-base text-navy transition-colors placeholder:text-navy/60 focus:border-blue focus:outline-none";
+
+/** Heads each group of fields; the first one sits flush, the rest under a rule. */
+function GroupHeading({ children, first = false }: { children: string; first?: boolean }) {
+  return (
+    <h2 className={`text-h4 text-navy ${first ? "" : "border-t border-faint pt-8"}`}>{children}</h2>
+  );
+}
 
 function Label({ htmlFor, children, required }: { htmlFor: string; children: string; required?: boolean }) {
   return (
@@ -217,18 +233,41 @@ export function JoinForm() {
       {/* Formspree uses _subject as the notification email's subject line. */}
       <input type="hidden" name="_subject" value="BusinessGPS membership application" />
 
+      <GroupHeading first>About you</GroupHeading>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field name="name" label="Full name" required autoComplete="name" error={errors.name} />
         <Field name="email" label="Email" type="email" required autoComplete="email" error={errors.email} />
         <Field name="mobile" label="Mobile" type="tel" required autoComplete="tel" error={errors.mobile} />
-        {/* Optional: an applicant may not have a business name to give yet. */}
-        <Field
-          name="business"
-          label="Business name"
-          autoComplete="organization"
-          error={errors.business}
-        />
       </div>
+
+      <GroupHeading>Your work</GroupHeading>
+      {/* Optional: an applicant may not have a business or employer to give yet. */}
+      <Field
+        name="business"
+        label="Business or employer"
+        autoComplete="organization"
+        error={errors.business}
+      />
+
+      <fieldset aria-describedby={errors.situation ? "situation-error" : undefined}>
+        <legend className={labelClass}>
+          Which fits you?<span className="text-redink"> *</span>
+        </legend>
+        <div className="mt-3 grid gap-3">
+          {SITUATIONS.map((option) => (
+            <label
+              key={option}
+              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 transition-colors has-[:checked]:border-blue has-[:checked]:bg-blue/5 ${
+                errors.situation ? "border-redink" : "border-faint hover:border-navy/25"
+              }`}
+            >
+              <input type="radio" name="situation" value={option} className="h-5 w-5 shrink-0 accent-[#005FFE]" />
+              <span className="text-base font-semibold tracking-tight text-navy">{option}</span>
+            </label>
+          ))}
+        </div>
+        <FieldError name="situation" message={errors.situation} />
+      </fieldset>
 
       <Field
         name="industry"
@@ -238,6 +277,7 @@ export function JoinForm() {
         error={errors.industry}
       />
 
+      <GroupHeading>Your chapter</GroupHeading>
       <div>
         <Label htmlFor="chapter" required>
           Chapter
@@ -248,7 +288,7 @@ export function JoinForm() {
           ref={chapterRef}
           defaultValue=""
           aria-invalid={errors.chapter ? true : undefined}
-          aria-describedby={errors.chapter ? "chapter-error" : undefined}
+          aria-describedby={errors.chapter ? "chapter-error chapter-note" : "chapter-note"}
           className={`${controlClass} ${errors.chapter ? "border-redink" : ""}`}
         >
           <option value="">Choose a chapter…</option>
@@ -259,14 +299,19 @@ export function JoinForm() {
           ))}
           <option value={START_YOUR_OWN}>{START_YOUR_OWN}</option>
         </select>
+        <p id="chapter-note" className="mt-2 text-sm text-slate">
+          Forming chapters launch at the start of a month once five committed members are secured.
+          Members are present every week. No exceptions.
+        </p>
         <FieldError name="chapter" message={errors.chapter} />
       </div>
 
+      <GroupHeading>A little more</GroupHeading>
       <Field name="referral" label="How did you hear about us / who invited you?" error={errors.referral} />
 
       <fieldset>
         <legend className={labelClass}>Why do you want in?</legend>
-        <p className="mt-1 text-sm text-navy/65">Check all that apply.</p>
+        <p className="mt-1 text-sm text-slate">Check all that apply.</p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {WHY_OPTIONS.map((option) => {
@@ -327,7 +372,7 @@ export function JoinForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex items-center justify-center rounded-full bg-redink px-8 py-4 text-base font-bold text-white transition-colors hover:bg-[#b30000] disabled:cursor-not-allowed disabled:opacity-60"
+        className="font-display inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-redink px-8 text-base font-bold text-white transition-colors hover:bg-[#b30000] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {status === "sending" ? "Sending…" : "Send application"}
       </button>

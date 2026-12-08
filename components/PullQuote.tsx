@@ -23,12 +23,12 @@ export function PullQuote({ tone = "dark" }: { tone?: "dark" | "light" }) {
       <figcaption
         className={
           "mt-5 text-sm font-bold uppercase tracking-[0.16em] " +
-          (light ? "text-white/70" : "text-navy/70")
+          (light ? "text-white/70" : "text-slate")
         }
       >
         Darnell Self
       </figcaption>
-      <p className={"prose-body mt-4 text-sm " + (light ? "text-white/70" : "text-navy/70")}>
+      <p className={"prose-body mt-4 text-sm " + (light ? "text-white/70" : "text-slate")}>
         The referral is the seed. The orchard is why you&rsquo;re here.
       </p>
     </figure>

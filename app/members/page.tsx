@@ -50,7 +50,7 @@ export default async function MembersHome() {
             <>
               <p className="text-lg font-bold text-blue">{fmtDate(meeting.meets_on, { weekday: "long", month: "long", day: "numeric" })}</p>
               {meeting.focus && <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-navy/60">{meeting.focus}</p>}
-              {meeting.summary && <p className="mt-3 text-navy/80">{meeting.summary}</p>}
+              {meeting.summary && <p className="mt-3 text-slate">{meeting.summary}</p>}
               {meeting.prep && (
                 <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">Your work before the meeting</p>
@@ -87,7 +87,7 @@ export default async function MembersHome() {
               <div className="h-3 overflow-hidden rounded-full bg-faint" role="img" aria-label={`${att.pct} percent attendance`}>
                 <div className="h-full rounded-full bg-blue" style={{ width: `${att.pct}%` }} />
               </div>
-              <p className="mt-3 text-sm text-navy/70">You’ve been at {att.attended} of {att.held} meetings since you joined.</p>
+              <p className="mt-3 text-sm text-slate">You’ve been at {att.attended} of {att.held} meetings since you joined.</p>
             </>
           )}
         </Card>

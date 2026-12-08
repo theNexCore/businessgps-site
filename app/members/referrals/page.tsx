@@ -67,7 +67,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
               <li key={r.id} className="flex flex-wrap justify-between gap-2 py-3">
                 <div>
                   <p><span className="font-bold">{r.contact_name}</span> <span className="text-navy/60">to {r.to_name} · {fmtDate(r.created_at)}</span></p>
-                  {r.notes && <p className="text-sm text-navy/75">{r.notes}</p>}
+                  {r.notes && <p className="text-sm text-slate">{r.notes}</p>}
                 </div>
                 <p className="text-sm font-bold capitalize text-blue">{r.status}{r.value_cents ? ` · ${money(r.value_cents)}` : ""}</p>
               </li>
@@ -101,7 +101,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
                 <div>
                   <p className="font-bold">{r.contact_name} <span className="font-normal text-navy/60">from {r.from_name} · {fmtDate(r.created_at)}{r.value_cents ? ` · ${money(r.value_cents)}` : ""}</span></p>
                   {r.contact_info && <p className="text-sm text-blue">{r.contact_info}</p>}
-                  {r.notes && <p className="text-sm text-navy/75">{r.notes}</p>}
+                  {r.notes && <p className="text-sm text-slate">{r.notes}</p>}
                 </div>
                 <form action={updateReferral} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="id" value={r.id} />
@@ -137,7 +137,7 @@ export default async function ReferralsPage({ searchParams }: { searchParams: Pr
             {needs.map((n) => (
               <li key={n.id} className="py-3">
                 <p className="font-bold">{n.need}</p>
-                {n.details && <p className="text-sm text-navy/75">{n.details}</p>}
+                {n.details && <p className="text-sm text-slate">{n.details}</p>}
                 <p className="mt-1 text-sm text-navy/60">
                   {n.name}{n.business ? ` · ${n.business}` : ""} · {fmtDate(n.created_at)}
                 </p>

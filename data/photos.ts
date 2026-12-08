@@ -57,20 +57,18 @@ function frame(index: number): Photo {
 
 /**
  * Where photos appear. Kept deliberately sparse: photos are archive texture,
- * never hero photography.
+ * never hero photography, and never more than one per band.
+ *
+ * These 2017-2019 frames are placeholders for photos of current NexCore rooms.
+ * As those come in (real members only, with consent), replace the frames here
+ * and drop the navy overlay and .photo-archive filter for them in PhotoTile.
+ * Until then, slots that call for a current room (the home hero) use the
+ * brand geometry instead of a photo.
  */
 export const photoSets = {
-  /** Home: feathered behind the "not a networking group" hook. */
-  hook: candid[7],
-  /** Home: the group portrait beside "This room asks something of you." */
-  homeRequirements: frame(21),
-  /** Home: the strip in the history band. */
-  homeHistory: [groups[0], candid[1], groups[3], candid[7]],
   /** /in-practice: "Show up early." and the guest panel. */
   showUpEarly: candid[0],
   guestPanel: frame(12),
-  /** /chapters: a two-up strip. */
-  chapters: [frame(11), frame(10)],
   /** /history: the narrative gallery, six to eight images. */
   history: [
     candid[2],

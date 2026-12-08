@@ -17,21 +17,14 @@ function ConsentNote({ className }: { className: string }) {
   );
 }
 
-/** The short version, for the navy footer on every page. */
+/** The short version, the "Stay in touch" column of the footer on every page. */
 export function FooterNewsletter() {
   return (
-    <section
-      id="subscribe"
-      aria-label="Newsletter"
-      className="mt-12 grid scroll-mt-40 gap-6 border-t border-white/10 pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] lg:gap-12"
-    >
-      <div>
-        <h2 className="text-xl font-extrabold tracking-tight text-white">{headline}</h2>
-        <p className="mt-2 max-w-sm text-sm text-white/70">{subtext}</p>
-      </div>
-      <div>
-        <NewsletterForm tone="navy" />
-        <ConsentNote className="text-white/60" />
+    <section id="subscribe" aria-label="Newsletter" className="scroll-mt-24">
+      <p className="text-small text-slate-light">{subtext}</p>
+      <div className="mt-4">
+        <NewsletterForm tone="navy" stacked />
+        <ConsentNote className="text-slate-light" />
       </div>
     </section>
   );
@@ -40,16 +33,16 @@ export function FooterNewsletter() {
 /** The full version, closing the home page just above the footer. */
 export function NewsletterBand() {
   return (
-    <Band tone="wash">
+    <Band tone="paper">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
         <div>
           <Eyebrow>Newsletter</Eyebrow>
           <SectionHeading>{headline}</SectionHeading>
-          <p className="prose-body mt-6 max-w-md text-lg text-navy/80">{subtext}</p>
+          <p className="prose-body mt-6 max-w-md text-lg text-slate">{subtext}</p>
         </div>
         <div>
           <NewsletterForm tone="light" />
-          <ConsentNote className="text-navy/70" />
+          <ConsentNote className="text-slate" />
         </div>
       </div>
     </Band>

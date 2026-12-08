@@ -11,9 +11,9 @@ export function BookCard({ book, next = false, discussed }: { book: Book; next?:
 
   return (
     <Card eyebrow={`${next ? "Next" : "This"} month’s book · ${book.month}`} title={book.title}>
-      {book.author && <p className="-mt-3 font-semibold text-navy/70">by {book.author}</p>}
+      {book.author && <p className="-mt-3 font-semibold text-slate">by {book.author}</p>}
       {discussed && <p className="mt-2 font-bold text-blue">We discuss it {discussed}</p>}
-      {book.why && <p className="mt-2 text-navy/80">{book.why}</p>}
+      {book.why && <p className="mt-2 text-slate">{book.why}</p>}
       {(book.audio_material_id || book.audio_alt_material_id) && (
         <BookAudio male={book.audio_material_id} female={book.audio_alt_material_id}
           maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} />

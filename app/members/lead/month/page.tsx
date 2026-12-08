@@ -20,7 +20,7 @@ function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <li className="flex gap-3 py-2">
       <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${ok ? "bg-tealink" : "bg-redink"}`}>{ok ? "✓" : "!"}</span>
-      <span className={ok ? "text-navy/70" : "font-semibold text-navy"}>{children}</span>
+      <span className={ok ? "text-slate" : "font-semibold text-navy"}>{children}</span>
     </li>
   );
 }
@@ -140,7 +140,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {me.role === "admin" && (
       <Card eyebrow="Uploads · for every chapter" title={`What to upload for ${label}`}>
-        <p className="mb-2 text-sm text-navy/65">
+        <p className="mb-2 text-sm text-slate">
           One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
         <ul className="divide-y divide-faint">
@@ -162,7 +162,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
       )}
 
       {me.role === "admin" && <Card eyebrow="Book of the month" title={book ? `${label}: ${book.title}` : `${label}: no book yet`}>
-        <p className="mb-4 text-sm text-navy/65">
+        <p className="mb-4 text-sm text-slate">
           This book only shows during {label}, so nothing else changes.{book ? ' To change it, tick "Replace it".' : ""} The book summary PDF is attached from the upload list above.
         </p>
         <ActionForm action={saveBook} className="grid gap-4 md:grid-cols-2">
@@ -190,7 +190,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
           {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} /></div>}
           {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn't work: {book.audio_error}</p>}
-          <p className="mb-3 text-sm text-navy/65">
+          <p className="mb-3 text-sm text-slate">
             Upload or paste the written summary and save. ElevenLabs reads it twice, in a man's voice ({VOICES.male.name}) and a woman's voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
           </p>
           <ActionForm action={saveBookSummary} className="space-y-3">
@@ -208,8 +208,8 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {me.role !== "admin" && book && (
         <Card eyebrow="Book of the month" title={`${label}: ${book.title}`}>
-          <p className="text-sm text-navy/65">Set by headquarters. Members see this during {label}.</p>
-          {book.why && <p className="mt-2 text-sm text-navy/80">{book.why}</p>}
+          <p className="text-sm text-slate">Set by headquarters. Members see this during {label}.</p>
+          {book.why && <p className="mt-2 text-sm text-slate">{book.why}</p>}
         </Card>
       )}
 
@@ -240,7 +240,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
               <p className="mb-2 text-sm font-bold text-navy">Files for this week</p>
               <FileList files={weekFiles(x.id)} />
               {spots.filter((s) => s.meeting_id === x.id).length > 0 && (
-                <p className="mt-3 text-sm text-navy/70">Spotlights: {spots.filter((s) => s.meeting_id === x.id).map((s) => s.name).join(", ")}</p>
+                <p className="mt-3 text-sm text-slate">Spotlights: {spots.filter((s) => s.meeting_id === x.id).map((s) => s.name).join(", ")}</p>
               )}
               <ActionForm action={uploadMaterial} className="mt-4 space-y-3" resetOnSuccess>
                 <input type="hidden" name="meeting" value={x.id} />

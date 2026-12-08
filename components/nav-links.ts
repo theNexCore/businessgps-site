@@ -5,8 +5,9 @@ export type NavItem = {
 };
 
 /**
- * Nav order, left to right: What It Is · Philosophy · In Practice · Chapters ·
- * History · Visit, then the Apply button (which is never a plain nav tab).
+ * The header nav, left to right: What It Is · Philosophy · In Practice ·
+ * Chapters · Visit. Members and Apply sit to the right of it and are not
+ * part of this list; History and Subscribe live in the footer.
  */
 export const navLinks: NavItem[] = [
   { href: "/what-it-is", label: "What It Is" },
@@ -29,13 +30,17 @@ export const navLinks: NavItem[] = [
       { href: "/chapters#launch", label: "Launch a Chapter" },
     ],
   },
-  { href: "/history", label: "History" },
   { href: "/visit", label: "Visit" },
 ];
 
-/** The nav splits either side of the centred lockup on wide screens. */
-export const navLeft = navLinks.slice(0, 3);
-export const navRight = navLinks.slice(3);
+/** The footer's Explore column. */
+export const footerLinks = [
+  { href: "/what-it-is", label: "What It Is" },
+  { href: "/philosophy", label: "Philosophy" },
+  { href: "/in-practice", label: "In Practice" },
+  { href: "/chapters", label: "Chapters" },
+  { href: "/history", label: "History" },
+];
 
 export const contact = {
   phone: "314.347.1120",

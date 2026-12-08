@@ -15,7 +15,7 @@ function Tick({ emphasis }: { emphasis?: boolean }) {
       <path
         d="M4 12.5l5 5L20 6.5"
         fill="none"
-        stroke={emphasis ? "#FF0000" : "#005FFE"}
+        stroke={emphasis ? "#018197" : "#005FFE"}
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -26,9 +26,9 @@ function Tick({ emphasis }: { emphasis?: boolean }) {
 
 export function PriceBlock() {
   return (
-    <div className="grid items-center gap-10 rounded-panel border border-faint bg-wash px-6 py-12 sm:px-12 sm:py-14 lg:grid-cols-2 lg:gap-16">
+    <div className="grid items-center gap-10 rounded-panel border border-faint bg-paper px-6 py-12 sm:px-12 sm:py-14 lg:grid-cols-2 lg:gap-16">
       <div>
-        <p className="flex items-start font-extrabold leading-none tracking-tighter text-teal">
+        <p className="flex items-start font-extrabold leading-none tracking-tighter text-tealink">
           <span className="text-6xl sm:text-7xl">$</span>
           <span className="text-8xl sm:text-9xl">59</span>
           <span className="mt-2 text-4xl sm:mt-3 sm:text-5xl">95</span>
@@ -42,7 +42,7 @@ export function PriceBlock() {
             <Tick emphasis={item.emphasis} />
             <span
               className={`text-lg tracking-tight ${
-                item.emphasis ? "font-bold text-redink" : "font-semibold text-navy"
+                item.emphasis ? "font-semibold text-tealink" : "font-medium text-navy"
               }`}
             >
               {item.text}

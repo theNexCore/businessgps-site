@@ -4,10 +4,10 @@ export const SEATS = [
   { name: "Onboarding Facilitator", does: "Makes sure no one is a stranger by their third meeting. Connects you to two or three people." },
   { name: "Chapter Coach", does: "Owns the teachable point. What gets taught comes from this room." },
   { name: "Growth Keeper", does: "Holds your goals and keeps the spotlight schedule. Tracks referrals, because when it happens, we want to know." },
-  { name: "Community Coordinator", does: "Gets the chapter out into the community. Runs the quarterly giveback and reads the announcements." },
+  { name: "Community Coordinator", does: "Gets the chapter out into the community. Runs the chapter’s giveback and reads the announcements." },
   { name: "Welcome Crew Lead", does: "Makes sure no guest ever stands alone. Follows up with every guest within two days." },
   { name: "Keeper of the Clock", does: "Guards the seventy minutes. Starts on time, ends on time." },
-  { name: "Event Organizer", does: "Plans one social a quarter. No agenda. That’s the point." },
+  { name: "Event Organizer", does: "Plans the chapter’s periodic social events. No agenda. That’s the point." },
   { name: "Chapter Launch Coach", does: "Gets the chapter off the ground and coaches every seat through its first six months after launch." },
 ] as const;
 

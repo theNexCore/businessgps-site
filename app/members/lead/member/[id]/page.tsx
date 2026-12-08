@@ -39,7 +39,7 @@ export default async function MemberDetail({ params, searchParams }: { params: P
       <Link href="/members/lead" className="text-sm font-bold text-blue hover:underline">← Back to Leadership</Link>
 
       <Card eyebrow={chapterName(chapter)} title={p.name}>
-        <p className="text-navy/70">{[p.business, p.email, p.phone].filter(Boolean).join(" · ")}</p>
+        <p className="text-slate">{[p.business, p.email, p.phone].filter(Boolean).join(" · ")}</p>
         <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl bg-wash p-4"><dt className="text-xs font-bold uppercase tracking-wider text-navy/55">Account</dt>
             <dd className="mt-1 text-lg font-bold capitalize">{p.status}</dd>
@@ -85,7 +85,7 @@ export default async function MemberDetail({ params, searchParams }: { params: P
 
         {admin && (
           <Card eyebrow={`${money(total)} total`} title="Payments">
-            <p className="mb-3 text-sm text-navy/65">Membership is paid through Square only. Payments appear here automatically.</p>
+            <p className="mb-3 text-sm text-slate">Membership is paid through Square only. Payments appear here automatically.</p>
             <ul className="divide-y divide-faint border-t border-faint">
               {pays.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">

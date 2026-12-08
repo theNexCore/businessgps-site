@@ -1,12 +1,9 @@
 /**
- * Member voices, in carousel order: real quotes lead, placeholders follow.
+ * Member voices, in grid order.
  *
- * `live: false` renders the placeholder treatment instead of a quote, so a
- * card can ship before its words come back. To publish one: paste the quote,
- * flip `live` to true, and move it up above the remaining placeholders.
- *
- * The carousel reads straight off this array — adding a sixth voice is one
- * object and nothing else.
+ * Only `live: true` quotes are shown; a `live: false` entry stays off the page
+ * until its words come back. To publish one: paste the quote verbatim and flip
+ * `live` to true. Never write a quote on someone's behalf.
  */
 
 export type Quote = {

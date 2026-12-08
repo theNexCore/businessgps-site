@@ -151,7 +151,7 @@ export function GuestForm() {
     return (
       <div role="status" className="rounded-2xl border border-faint bg-wash p-7 sm:p-9">
         <h2 className="text-2xl font-extrabold tracking-tight text-navy">You&rsquo;re registered.</h2>
-        <p className="prose-body mt-4 text-navy/80">
+        <p className="prose-body mt-4 text-slate">
           The chapter will be expecting you. Questions before then? Email{" "}
           <a href="mailto:join@ourbizgps.com" className="font-semibold text-blue underline underline-offset-4">
             join@ourbizgps.com

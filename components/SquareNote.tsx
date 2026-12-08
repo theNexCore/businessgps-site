@@ -4,7 +4,7 @@ export const SQUARE_LINK = "https://square.link/u/OWBELtgt";
  * How payment works. Mirrored on /join (under the form) and /thanks.
  */
 export function SquareNote({ tone = "dark" }: { tone?: "dark" | "light" }) {
-  const body = tone === "light" ? "text-white/70" : "text-navy/70";
+  const body = tone === "light" ? "text-white/70" : "text-slate";
   const strong = tone === "light" ? "text-white" : "text-navy";
 
   return (

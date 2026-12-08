@@ -30,9 +30,9 @@ export async function MembershipBilling({ me }: { me: Member }) {
         const [y, mo, d] = me.paid_through.split("-").map(Number);
         const next = new Date(Date.UTC(y, mo, d)); // one month after paid_through
         const nextStr = next.toISOString().slice(0, 10);
-        return <p className="text-sm text-navy/70">Next billing date: {fmtDate(nextStr, { month: "long", day: "numeric", year: "numeric" })}</p>;
+        return <p className="text-sm text-slate">Next billing date: {fmtDate(nextStr, { month: "long", day: "numeric", year: "numeric" })}</p>;
       })()}
-      {billing?.card_last4 && <p className="text-sm text-navy/70">Card on file: {billing.card_brand?.replace(/_/g, " ").toLowerCase()} ending {billing.card_last4}</p>}
+      {billing?.card_last4 && <p className="text-sm text-slate">Card on file: {billing.card_brand?.replace(/_/g, " ").toLowerCase()} ending {billing.card_last4}</p>}
       {!launched && (
         <p className="mt-2 rounded-xl bg-wash px-4 py-2.5 text-sm text-navy">
           Your chapter is in <b>pre-launch</b>. Your first month is paid today and covers the month the chapter launches. Monthly billing starts the month after launch.
@@ -45,14 +45,14 @@ export async function MembershipBilling({ me }: { me: Member }) {
       )}
 
       {me.payment_status === "comped" ? (
-        <p className="mt-3 text-sm text-navy/70">Your membership is covered. Nothing to pay.</p>
+        <p className="mt-3 text-sm text-slate">Your membership is covered. Nothing to pay.</p>
       ) : canPay ? (
         <div className="mt-4">
           {hasSub && <p className="mb-2 text-sm font-semibold text-navy">Update your card</p>}
           <CardForm appId={appId!} locationId={locationId!} sandbox={squareSandbox()} label={hasSub ? "Save new card" : launched ? "Start membership" : "Pay first month"} />
         </div>
       ) : (
-        <p className="mt-3 text-sm text-navy/70">Online payment is being set up. Talk to your Chapter Lead in the meantime.</p>
+        <p className="mt-3 text-sm text-slate">Online payment is being set up. Talk to your Chapter Lead in the meantime.</p>
       )}
     </Card>
   );

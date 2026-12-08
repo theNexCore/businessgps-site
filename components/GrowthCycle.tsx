@@ -29,7 +29,7 @@ export function GrowthCycle() {
             <CompassPoint tone="teal" />
             <h3 className="text-xl font-extrabold tracking-tight text-navy">{node.label}</h3>
           </div>
-          <p className="prose-body mt-3 text-navy/75">{node.body}</p>
+          <p className="prose-body mt-3 text-slate">{node.body}</p>
           {index === NODES.length - 1 ? (
             <p className="mt-4 flex items-center gap-2 text-sm font-bold text-tealink">
               <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">

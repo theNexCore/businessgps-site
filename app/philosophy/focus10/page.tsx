@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandArc, TealArc } from "@/components/BrandGeometry";
 import { CTAPanel } from "@/components/CTAPanel";
 import { Focus10Diagram } from "@/components/Focus10Diagram";
 import { GrowthCycle } from "@/components/GrowthCycle";
-import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
+import { Band, Eyebrow, PageHero, SectionHeading } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "The Focus10",
@@ -17,9 +16,9 @@ export const metadata: Metadata = {
  * Layer copy is taken straight off the supplied Focus10 artwork.
  */
 const layers = [
-  { name: "Core", body: "Protection, presence, well-being.", href: "#core" },
-  { name: "Expression", body: "Purpose, voice, consistency.", href: "#expression" },
-  { name: "Influence", body: "Processes, associations, tracking.", href: "#influence" },
+  { name: "Core", body: "Protection, presence, well-being.", href: "#core", accent: "bg-tealink" },
+  { name: "Expression", body: "Purpose, voice, consistency.", href: "#expression", accent: "bg-redink" },
+  { name: "Influence", body: "Processes, associations, tracking.", href: "#influence", accent: "bg-blue" },
 ];
 
 /**
@@ -112,79 +111,61 @@ const categories = [
 export default function Focus10Page() {
   return (
     <>
-      <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={560} />
-        <Container className="relative z-10 py-16 sm:py-24">
-          <Eyebrow tone="light">The framework</Eyebrow>
-          <h1 className="text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            The Focus10.
-          </h1>
-          <p className="prose-body mt-7 max-w-2xl text-lg text-white/85">
-            The Focus10 is a working system for intentional growth. It stands on its own. What
-            BusinessGPS does is put people around you to make it stick.
-          </p>
-          <AccentStrip tone="light" className="mt-10 max-w-[180px]" />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="The framework"
+        title="The Focus10."
+        lead="The Focus10 is a working system for intentional growth. What BusinessGPS does is put people around you to make it stick."
+      />
 
-      <Band tone="wash">
-        <p className="mb-10 max-w-3xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-navy sm:text-3xl">
+      <Band tone="paper">
+        <p className="text-h2 mx-auto max-w-3xl text-balance text-center text-navy">
           The Focus10 is the blueprint for intentional growth.
         </p>
-        <div className="flex justify-center">
+        <div className="mt-12 flex justify-center">
           {/* The artwork is dark-field; the ring frames it rather than letting
               it float as a black square on the light panel. */}
-          <div className="w-full max-w-[780px] overflow-hidden rounded-2xl ring-1 ring-navy/10">
+          <div className="w-full max-w-[560px] overflow-hidden rounded-2xl ring-1 ring-navy/10">
             <Focus10Diagram />
           </div>
         </div>
+
+        {/* The three layers, under the diagram. */}
+        <ul className="mt-12 grid gap-5 md:grid-cols-3">
+          {layers.map((layer) => (
+            <li key={layer.name}>
+              <a
+                href={layer.href}
+                className="group flex h-full flex-col rounded-2xl border border-faint bg-white p-7 transition-colors hover:border-tealink/50"
+              >
+                <span className={`block h-1.5 w-12 rounded-full ${layer.accent}`} aria-hidden="true" />
+                <h3 className="text-h4 mt-5 text-navy">{layer.name}</h3>
+                <p className="mt-2 flex-1 text-base text-slate">{layer.body}</p>
+                <span className="mt-5 font-semibold text-blue underline-offset-4 group-hover:underline">Read the {layer.name.toLowerCase()} elements</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </Band>
 
       <Band tone="white">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-20">
-          <div>
-            <Eyebrow>Reading it</Eyebrow>
-            <SectionHeading>You are the center.</SectionHeading>
-            <p className="prose-body mt-6 max-w-md text-navy/75">
-              Everything in The Focus10 works outward from one person. The layers around the center
-              are where growth happens.
-            </p>
-            <p className="prose-body mt-5 max-w-md text-navy/75">
-              Everything circles around you because all nine elements plus you &mdash; the ten
-              &mdash; work together. None is more important than another. Except you.
-            </p>
-          </div>
-
-          <ol className="space-y-8">
-            <li className="border-l-4 border-navy pl-6">
-              <p className="text-xl font-extrabold tracking-tight text-navy">You</p>
-              <p className="prose-body mt-2 text-navy/75">The center of the framework.</p>
-            </li>
-            {layers.map((layer) => (
-              <li key={layer.name}>
-                <a
-                  href={layer.href}
-                  className="group block cursor-pointer border-l-4 border-faint pl-6 transition-colors hover:border-blue"
-                >
-                  <p className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-navy transition-colors group-hover:text-blue">
-                    {layer.name}
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-navy/35 transition-colors group-hover:text-blue" aria-hidden="true">
-                      <path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </p>
-                  <p className="prose-body mt-2 text-navy/75">{layer.body}</p>
-                </a>
-              </li>
-            ))}
-          </ol>
+        <div className="max-w-3xl">
+          <Eyebrow>Reading it</Eyebrow>
+          <SectionHeading>You are the center.</SectionHeading>
+          <p className="prose-body mt-6 text-slate">
+            Everything in The Focus10 works outward from one person. The layers around the center
+            are where growth happens.
+          </p>
+          <p className="prose-body mt-5 text-slate">
+            Everything circles around you because all nine elements plus you &mdash; the ten
+            &mdash; work together. None is more important than another. Except you.
+          </p>
         </div>
       </Band>
 
       {/* Assess → Evolve → Grow → back to Assess. */}
-      <Band tone="wash">
+      <Band tone="paper">
         <Eyebrow>The cycle</Eyebrow>
         <SectionHeading className="max-w-2xl">Assess. Evolve. Grow.</SectionHeading>
-        <TealArc className="mt-5 w-40" />
         <div className="mt-12">
           <GrowthCycle />
         </div>
@@ -194,7 +175,7 @@ export default function Focus10Page() {
       <Band tone="white">
         <Eyebrow>The ten, defined</Eyebrow>
         <SectionHeading className="max-w-3xl">Nine elements, and you.</SectionHeading>
-        <p className="prose-body mt-7 max-w-3xl text-lg text-navy/80">
+        <p className="prose-body mt-7 max-w-3xl text-lg text-slate">
           Every one of these will read differently to you &mdash; based on where you are, where
           you&rsquo;ve been, and where you want to go.
         </p>
@@ -213,7 +194,7 @@ export default function Focus10Page() {
               </h3>
 
               <div className="px-7 py-8 sm:px-9 sm:py-10">
-                <p className="prose-body max-w-3xl text-lg text-navy/80">{category.intro}</p>
+                <p className="prose-body max-w-3xl text-lg text-slate">{category.intro}</p>
 
                 {category.quote ? (
                   <figure className={`mt-7 max-w-2xl border-l-4 pl-6 ${category.rule}`}>
@@ -236,7 +217,7 @@ export default function Focus10Page() {
                       </dt>
                       {/* The pull-quote lives inside the <dd>: a <dl> may only
                           hold dt/dd pairs (optionally wrapped in a div). */}
-                      <dd className="prose-body mt-2 max-w-3xl text-navy/75">
+                      <dd className="prose-body mt-2 max-w-3xl text-slate">
                         {element.body}
                         {"inner" in element && element.inner ? (
                         <figure className={`mt-5 max-w-2xl border-l-4 pl-6 ${category.rule}`}>
@@ -265,25 +246,32 @@ export default function Focus10Page() {
           ))}
         </div>
 
-        <p className="prose-body mt-10 max-w-3xl text-lg text-navy/80">
+        <p className="prose-body mt-10 max-w-3xl text-lg text-slate">
           That&rsquo;s nine elements. You at the center is the tenth. No fourth category.
         </p>
       </Band>
 
-      <Band tone="wash">
-        <p className="max-w-4xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-4xl">
-          The Focus10 is the framework.{" "}
-          <span className="text-blue">BusinessGPS is the environment.</span>{" "}
-          <span className="text-tealink">L.I.N.K. is what connects it all.</span>
+      {/* The architecture statement, then the V10 statement beneath it. */}
+      <Band tone="paper">
+        <p className="text-h2 max-w-4xl text-balance text-navy">
+          Focus10 is the what. <span className="text-tealink">L.I.N.K. is the how.</span>
         </p>
-        <p className="prose-body mt-8 max-w-3xl text-lg text-navy/80">
+        <p className="text-lead mt-6 max-w-3xl text-navy">
+          Together they cover every aspect of relationships, personal growth, development and
+          accountability, with no gaps. BusinessGPS is the room where it&rsquo;s practiced.
+        </p>
+        <p className="mt-10 max-w-3xl border-l-4 border-tealink pl-6 text-lg font-semibold text-navy">
+          V10: We place the Focus10 as the framework. BusinessGPS is the environment. Link is what
+          connects it all.
+        </p>
+        <p className="prose-body mt-8 text-slate">
           <Link href="/philosophy/link" className="font-semibold text-blue underline underline-offset-4">
             L.I.N.K. makes the whole thing work within the BusinessGPS framework.
           </Link>
         </p>
       </Band>
 
-      <Band tone="white" top={false} bottom={false}>
+      <Band tone="white" bottom={false}>
         <CTAPanel
           heading="The framework only works in a room."
           body="Apply to be a member, or visit a chapter first. Visiting is free. Always."
@@ -291,7 +279,7 @@ export default function Focus10Page() {
           secondary={{ href: "/philosophy/link", label: "See L.I.N.K." }}
         />
       </Band>
-      <div className="h-16 bg-white sm:h-24" />
+      <div className="h-16 bg-white md:h-24 lg:h-32" />
     </>
   );
 }

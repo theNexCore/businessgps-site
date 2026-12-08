@@ -104,7 +104,7 @@ export function IndustryDirectory({ members: everyone, myChapter }: { members: D
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-sm font-bold text-navy/40">{m.name[0]}</span>
                     )}
                     <span>
-                      <span className="font-bold">{m.name}</span>{m.business ? <span className="text-navy/70"> · {m.business}</span> : null}
+                      <span className="font-bold">{m.name}</span>{m.business ? <span className="text-slate"> · {m.business}</span> : null}
                       <span className="block text-navy/55">{m.chapter}{m.phone ? <> · <a href={`tel:${m.phone}`} className="hover:underline">{m.phone}</a></> : null} · <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a></span>
                     </span>
                   </span>

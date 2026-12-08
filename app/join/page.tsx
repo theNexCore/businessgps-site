@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { BrandArc } from "@/components/BrandGeometry";
+import Link from "next/link";
 import { JoinForm } from "@/components/JoinForm";
 import { SquareNote } from "@/components/SquareNote";
-import { AccentStrip, Band, Container, Eyebrow } from "@/components/ui";
+import { Band, PageHero } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Apply to be a member",
@@ -11,31 +11,60 @@ export const metadata: Metadata = {
   alternates: { canonical: "/join" },
 };
 
+/** The price card: sticky beside the form on desktop, a block above it on phones. */
+function PriceCard() {
+  return (
+    <div className="rounded-panel border border-faint bg-paper p-7 sm:p-8">
+      <p className="font-display text-4xl font-extrabold tracking-tight text-navy">
+        $59.95 <span className="text-lg font-bold text-slate">a month</span>
+      </p>
+      <p className="text-small mt-1 text-slate">Month to month.</p>
+      <ul className="mt-6 space-y-3 border-t border-faint pt-6 text-base text-navy">
+        <li>Membership is continuous: month to month, with no term and no end date.</li>
+        <li className="font-semibold">Members are present every week. No exceptions.</li>
+      </ul>
+      <p className="mt-6 border-t border-faint pt-6 text-base text-navy">
+        Visiting first is welcome &mdash; and free.{" "}
+        <Link href="/visit" className="font-semibold text-blue underline underline-offset-4">
+          Register as a guest
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 export default function JoinPage() {
   return (
     <>
-      <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={560} />
-        <Container className="relative z-10 py-16 sm:py-24">
-          <Eyebrow tone="light">Membership</Eyebrow>
-          <h1 className="text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Apply to be a member.
-          </h1>
-          <p className="prose-body mt-7 max-w-2xl text-lg text-white/85">
+      <PageHero
+        eyebrow="Membership"
+        title="Apply to be a member."
+        lead={
+          <>
             Membership is $59.95 a month, month to month, and every application is reviewed by chapter
-            leadership. Visiting first is welcome &mdash; and free.
-          </p>
-          <AccentStrip tone="light" className="mt-10 max-w-[180px]" />
-        </Container>
-      </section>
+            leadership. Membership is continuous: month to month, with no term and no end date. Visiting
+            first is welcome &mdash; and free.
+          </>
+        }
+      />
 
-      <Band tone="white" width="narrow">
-        <JoinForm />
+      <Band tone="white">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <aside className="lg:order-2 lg:col-span-5">
+            <div className="lg:sticky lg:top-24">
+              <PriceCard />
+            </div>
+          </aside>
 
-        <div className="mt-14 rounded-2xl border border-faint bg-wash p-7 sm:p-9">
-          <h2 className="text-xl font-extrabold tracking-tight text-navy">How payment works</h2>
-          <div className="mt-4">
-            <SquareNote />
+          <div className="lg:order-1 lg:col-span-7">
+            <JoinForm />
+
+            <div className="mt-14 rounded-2xl border border-faint bg-wash p-7 sm:p-9">
+              <h2 className="text-h4 text-navy">How payment works</h2>
+              <div className="mt-4">
+                <SquareNote />
+              </div>
+            </div>
           </div>
         </div>
       </Band>

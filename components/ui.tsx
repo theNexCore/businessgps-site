@@ -11,8 +11,8 @@ export function Container({
   /** "narrow" is the reading width used by /join and /thanks. */
   width?: "default" | "narrow";
 }) {
-  const max = width === "narrow" ? "max-w-3xl" : "max-w-6xl";
-  return <div className={`mx-auto w-full ${max} px-5 sm:px-8 ${className}`}>{children}</div>;
+  const max = width === "narrow" ? "max-w-3xl" : "max-w-[1200px]";
+  return <div className={`mx-auto w-full ${max} px-5 lg:px-8 ${className}`}>{children}</div>;
 }
 
 type ButtonProps = {
@@ -24,8 +24,9 @@ type ButtonProps = {
   className?: string;
 };
 
+// Sora 700, 16px. 52px tall and full width on phones, 48px and content-width from sm.
 const buttonBase =
-  "inline-flex items-center justify-center rounded-full px-7 py-3.5 text-base font-bold tracking-tight transition-colors";
+  "font-display inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-7 text-base font-bold leading-none tracking-tight transition-colors sm:min-h-12 sm:w-auto";
 
 const buttonVariants = {
   red: "bg-redink text-white hover:bg-[#b30000]",
@@ -72,17 +73,9 @@ export function AccentStrip({
   );
 }
 
-/** Small uppercase eyebrow above a section heading. */
+/** Small uppercase eyebrow above a section heading. Teal on navy, tealink on light. */
 export function Eyebrow({ children, tone = "dark" }: { children: ReactNode; tone?: "dark" | "light" }) {
-  return (
-    <p
-      className={`mb-4 text-eyebrow font-bold uppercase tracking-[0.2em] ${
-        tone === "light" ? "text-teal" : "text-blue"
-      }`}
-    >
-      {children}
-    </p>
-  );
+  return <p className={`eyebrow mb-4 ${tone === "light" ? "text-teal" : "text-tealink"}`}>{children}</p>;
 }
 
 export function SectionHeading({
@@ -98,7 +91,7 @@ export function SectionHeading({
 }) {
   return (
     <Tag
-      className={`text-balance text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl md:text-5xl ${
+      className={`text-h2 text-balance ${
         tone === "light" ? "text-white" : "text-navy"
       } ${className}`}
     >
@@ -107,14 +100,50 @@ export function SectionHeading({
   );
 }
 
-/** Rounded navy panel — the core surface of the design language. */
+/** Rounded navy panel — flat navy, no gradient. */
 export function NavyPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={`on-navy relative overflow-hidden rounded-panel bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)] ${className}`}
-    >
+  return <div className={`on-navy relative overflow-hidden rounded-panel bg-navy ${className}`}>{children}</div>;
+}
+
+/**
+ * The inner-page hero: flat navy, eyebrow in teal, H1 left-aligned, 96px of
+ * vertical padding on desktop. No compass arc, no four-colour bar. `aside`
+ * takes the optional right-hand column (a photo, a price card).
+ */
+export function PageHero({
+  eyebrow,
+  title,
+  lead,
+  children,
+  aside,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  children?: ReactNode;
+  aside?: ReactNode;
+}) {
+  const copy = (
+    <div>
+      <Eyebrow tone="light">{eyebrow}</Eyebrow>
+      <h1 className="text-h1 max-w-4xl text-balance text-white">{title}</h1>
+      {lead ? <p className="text-lead mt-6 max-w-2xl text-slate-light">{lead}</p> : null}
       {children}
     </div>
+  );
+  return (
+    <section className="on-navy bg-navy">
+      <Container className="py-16 sm:py-20 lg:py-24">
+        {aside ? (
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">{copy}</div>
+            <div className="lg:col-span-5">{aside}</div>
+          </div>
+        ) : (
+          copy
+        )}
+      </Container>
+    </section>
   );
 }
 
@@ -138,8 +167,8 @@ export function Section({
   top?: boolean;
   bottom?: boolean;
 }) {
-  const paddingTop = top ? "pt-16 sm:pt-24" : "pt-0";
-  const paddingBottom = bottom ? "pb-16 sm:pb-24" : "pb-0";
+  const paddingTop = top ? "pt-16 md:pt-24 lg:pt-32" : "pt-0";
+  const paddingBottom = bottom ? "pb-16 md:pb-24 lg:pb-32" : "pb-0";
   return (
     <section id={id} className={`${paddingTop} ${paddingBottom} ${className}`}>
       {children}
@@ -163,7 +192,7 @@ export function Band({
   backdrop,
 }: {
   children: ReactNode;
-  tone?: "white" | "wash" | "navy";
+  tone?: "white" | "paper" | "wash" | "navy" | "midnight";
   className?: string;
   id?: string;
   top?: boolean;
@@ -174,12 +203,15 @@ export function Band({
 }) {
   const tones = {
     white: "bg-white",
+    paper: "bg-paper",
     wash: "bg-wash",
     navy: "on-navy bg-navy text-white",
+    midnight: "on-navy bg-midnight text-white",
   } as const;
 
-  const paddingTop = top ? "pt-16 sm:pt-24" : "pt-0";
-  const paddingBottom = bottom ? "pb-16 sm:pb-24" : "pb-0";
+  // 64px mobile, 96px tablet, 128px desktop.
+  const paddingTop = top ? "pt-16 md:pt-24 lg:pt-32" : "pt-0";
+  const paddingBottom = bottom ? "pb-16 md:pb-24 lg:pb-32" : "pb-0";
 
   return (
     <section

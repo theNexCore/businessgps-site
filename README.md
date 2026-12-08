@@ -35,7 +35,7 @@ Node 20+ is required (built and tested on Node 24).
 /philosophy            Philosophy          — the pillars
 /philosophy/focus10    The Focus10         — the framework
 /philosophy/link       L.I.N.K.            — the four practices
-/in-practice           In Practice         — the meeting, the quarter, the year
+/in-practice           In Practice         — the meeting, the month
 /chapters              Chapters            — find / apply / launch
 /chapters/leadership   Chapter Leadership  — the eight seats
 /history               History
@@ -94,14 +94,10 @@ The five blocks, their durations, colours and arc weights. Single source of trut
 `weight` controls the size of each arc. It is **not** a duration — `duration` is a display string.
 The wheel shows durations only; it must never display a clock time.
 
-### The year wheel — `data/year.ts`
+### Beyond the weekly meeting — `data/year.ts`
 
-Four quarters of thirteen weeks, the socials and givebacks inside them, the annual growth event
-near year-end, and leadership turnover on the year boundary. The fiscal year opens the week of
-November 1 and closes October 31.
-
-`markers[].at` is a position around the ring from 0 to 1, measured clockwise from the year
-boundary — structure, not calendar dates.
+Periodic social events, the chapter giveback, and the annual workshop, shown as three cards on
+`/in-practice`. Structure, not calendar dates.
 
 ### Chapter photos — `data/photos.ts`
 
@@ -242,12 +238,12 @@ assumptions, so the cutover is the final step and nothing needs rebuilding for i
 
 ```
 app/                    the ten routes above, plus /thanks
-  layout.tsx            Sora font, metadata, header + footer, skip link
+  layout.tsx            Sora (display), Inter (body), Source Serif 4 (quotes), metadata, header + footer, skip link
   opengraph-image.tsx   build-time OG card
   robots.ts sitemap.ts
 components/
-  Header / HeaderShell / UtilityBar   two-tier sticky header, centred lockup
-  MeetingWheel, YearWheel             hand-built inline SVG, no chart library
+  Header / HeaderShell                single-row sticky header, lockup left, full-screen mobile sheet
+  MeetingBar, MonthStructure          70-minute segmented bar, five-week timeline
   SelfSelect, PullQuote               shared blocks used on more than one page
   BrandGeometry                       arcs, arrow, compass points
   …

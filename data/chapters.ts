@@ -19,6 +19,8 @@ export type Chapter = {
   locationName: string;
   address: string;
   leaderName: string;
+  /** Optional headshot under /public, e.g. "/leaders/jane-doe.jpg". */
+  leaderPhoto?: string;
   leaderRole: string;
   email: string;
 };
@@ -26,7 +28,7 @@ export type Chapter = {
 export const statusLabels: Record<ChapterStatus, string> = {
   meeting: "Active",
   launching: "Now meeting",
-  coming: "Coming soon",
+  coming: "Forming",
 };
 
 export const chapters: Chapter[] = [
@@ -77,6 +79,7 @@ export const chapters: Chapter[] = [
     locationName: "NexCore South County",
     address: "11820 Tesson Ferry Rd, Ste 1120, Saint Louis, MO 63128",
     leaderName: "Clint Klenke",
+    leaderPhoto: "/leaders/clint-klenke.jpg",
     leaderRole: "Chapter leader",
     email: "chapter4@ourbizgps.com",
   },
@@ -86,6 +89,7 @@ export const chapters: Chapter[] = [
     status: "coming",
     day: "TBD",
     time: "TBD",
+    note: "Launches when five committed members are secured.",
     locationName: "TBD",
     address: "TBD",
     leaderName: "TBD",

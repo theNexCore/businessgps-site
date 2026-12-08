@@ -17,9 +17,9 @@ export function PostList({ items, empty = "Nothing posted yet." }: { items: Post
             {!p.chapter_id && <span className="text-xs font-semibold text-navy/50">All chapters</span>}
           </div>
           <h3 className="mt-2 text-lg font-bold text-navy">{p.title}</h3>
-          <p className="mt-1 whitespace-pre-line text-navy/80">{p.body}</p>
+          <p className="mt-1 whitespace-pre-line text-slate">{p.body}</p>
           {(p.location || p.link) && (
-            <p className="mt-2 text-sm text-navy/70">
+            <p className="mt-2 text-sm text-slate">
               {p.location}
               {p.location && p.link ? " · " : ""}
               {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" className="font-bold text-blue hover:underline">Details</a>}

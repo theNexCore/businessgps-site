@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { BrandArc, BrandArrow, TealArc } from "@/components/BrandGeometry";
+import { BrandArrow, TealArc } from "@/components/BrandGeometry";
 import { CTAPanel } from "@/components/CTAPanel";
 import { PhotoTile } from "@/components/PhotoTile";
-import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
+import { Band, Eyebrow, PageHero, SectionHeading } from "@/components/ui";
 import { photoSets } from "@/data/photos";
 
 export const metadata: Metadata = {
@@ -17,20 +17,11 @@ const gallery = photoSets.history;
 export default function HistoryPage() {
   return (
     <>
-      <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={560} />
-        <Container className="relative z-10 py-16 sm:py-24">
-          <Eyebrow tone="light">History</Eyebrow>
-          <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            What happened in those rooms.
-          </h1>
-          <p className="prose-body mt-7 max-w-2xl text-lg text-white/85">
-            What happened in those rooms is well documented. And it&rsquo;s happening again right
-            now.
-          </p>
-          <AccentStrip tone="light" className="mt-10 max-w-[180px]" />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="History"
+        title="What happened in those rooms."
+        lead={<>What happened in those rooms is well documented. And it&rsquo;s happening again right now.</>}
+      />
 
       {/* 1. 2017 */}
       <Band tone="white">
@@ -39,7 +30,7 @@ export default function HistoryPage() {
             2017
           </p>
           <div>
-            <p className="prose-body text-lg text-navy/80">
+            <p className="prose-body text-lg text-slate">
               BusinessGPS launches its first chapter out of the NexCore building in St. Louis and
               grows to multiple chapters. From the first weeks, its rooms taught the same four
               practices members learn today: Listen, Invest, Nurture, Kindle.
@@ -61,10 +52,10 @@ export default function HistoryPage() {
       </Band>
 
       {/* 2. What the rooms produced */}
-      <Band tone="wash">
+      <Band tone="paper">
         <Eyebrow>What the rooms produced</Eyebrow>
         <SectionHeading className="max-w-3xl">Relationships that outlived the meetings.</SectionHeading>
-        <p className="prose-body mt-7 max-w-3xl text-lg text-navy/80">
+        <p className="prose-body mt-7 max-w-3xl text-lg text-slate">
           New partnerships formed between members. New businesses created.
         </p>
 
@@ -75,7 +66,7 @@ export default function HistoryPage() {
               has employees of its own. One of them is a BusinessGPS member.
             </p>
           </blockquote>
-          <figcaption className="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-navy/70">
+          <figcaption className="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-slate">
             Bernadette Corbeil &mdash; Founder, Artemis Construction
           </figcaption>
         </figure>
@@ -101,20 +92,20 @@ export default function HistoryPage() {
               strongest business relationships today. And that was nearly ten years ago.&rdquo;
             </p>
           </blockquote>
-          <figcaption className="mt-8 text-sm font-bold uppercase tracking-[0.18em] text-navy/70">
+          <figcaption className="mt-8 text-sm font-bold uppercase tracking-[0.18em] text-slate">
             Jim Shelvy &middot; Founder
           </figcaption>
         </figure>
       </Band>
 
       {/* 4. 2026 */}
-      <Band tone="wash">
+      <Band tone="paper">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,0.55fr)_minmax(0,1fr)] lg:gap-16">
           <p className="text-5xl font-extrabold leading-none tracking-tighter text-navy sm:text-7xl">
             2026
           </p>
           <div>
-            <p className="prose-body text-lg text-navy/80">
+            <p className="prose-body text-lg text-slate">
               BusinessGPS relaunches. Same beliefs, built to reach even further.
             </p>
             <BrandArrow className="mt-8" />
@@ -141,7 +132,7 @@ export default function HistoryPage() {
           secondary={{ href: "/chapters", label: "Find a chapter" }}
         />
       </Band>
-      <div className="h-16 bg-white sm:h-24" />
+      <div className="h-16 bg-white md:h-24 lg:h-32" />
     </>
   );
 }

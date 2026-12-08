@@ -1,15 +1,33 @@
 import type { Metadata } from "next";
-import { Sora } from "next/font/google";
+import { Inter, Sora, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
+// Display and headings.
 const sora = Sora({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["700", "800"],
   variable: "--font-sora",
+  display: "swap",
+});
+
+// Body and UI.
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+// Quotes only.
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -21,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s — BusinessGPS",
   },
   description:
-    "BusinessGPS is a weekly growth community. We build people. People build relationships. Relationships build business.",
+    "BusinessGPS is a long-term growth chapter for business owners and professionals. We build people. People build relationships. Relationships build business.",
   applicationName: "BusinessGPS",
   keywords: [
     "BusinessGPS",
@@ -38,7 +56,7 @@ export const metadata: Metadata = {
     url: "https://ourbizgps.com",
     title: "BusinessGPS — Come here to grow. On purpose.",
     description:
-      "A weekly growth community. We build people. People build relationships. Relationships build business.",
+      "A long-term growth chapter for business owners and professionals. We build people. People build relationships. Relationships build business.",
   },
   twitter: {
     card: "summary_large_image",
@@ -50,7 +68,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={sora.variable}>
+    <html lang="en" className={`${sora.variable} ${inter.variable} ${sourceSerif.variable}`}>
       <body className="flex min-h-screen flex-col bg-white antialiased">
         <a
           href="#main"

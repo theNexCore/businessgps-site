@@ -5,7 +5,7 @@ import { chapterMeetingsInYear, todayCentral } from "@/lib/members/queries";
 
 export const metadata: Metadata = { title: "Calendar & Training" };
 
-// Monthly meeting schedule (Monday-anchored weeks, 4-4-5 quarterly pattern)
+// Monthly meeting schedule (Monday-anchored weeks, 4- or 5-week monthly pattern)
 // week1 = ISO date of the Monday that opens week 1 for that month-group
 // weeks = number of meeting weeks; skipWeek = week number cancelled for a holiday
 type MonthEntry = { month: string; week1: string; weeks: number; skipWeek?: number; optionalFrom?: number };
@@ -69,7 +69,7 @@ const MONTHS_BY_YEAR: Record<string, MonthEntry[]> = {
 // Week themes
 const THEME: Record<number, { label: string; color: string }> = {
   1: { label: "Focus10",          color: "bg-blue/10 text-blue border-blue/20" },
-  2: { label: "Principle Lesson", color: "bg-tealink/10 text-tealink border-tealink/20" },
+  2: { label: "Book & Principle", color: "bg-tealink/10 text-tealink border-tealink/20" },
   3: { label: "Spotlights",       color: "bg-redink/10 text-redink border-redink/20" },
   4: { label: "LINK",             color: "bg-navy/10 text-navy border-navy/20" },
   5: { label: "Speed Networking", color: "bg-gold/10 text-navy border-gold/30" },
@@ -107,9 +107,9 @@ const WEEK2: Record<string, { principle: string; book: string; author: string }>
   "April 2027":     { principle: "Blue Zones",                            book: "Decisive",                                  author: "Chip Heath & Dan Heath" },
   "May 2027":       { principle: "Kaizen",                                book: "The Compound Effect",                       author: "Darren Hardy" },
   "June 2027":      { principle: "Growth Mindset",                        book: "Think Again",                               author: "Adam Grant" },
-  "July 2027":      { principle: "Plan-Do-Check-Act (PDCA)",              book: "The 80/20 Principle",                       author: "Richard Koch" },
-  "August 2027":    { principle: "Mindfulness (Jon Kabat-Zinn)",          book: "The Courage to Be Disliked",                author: "Ichiro Kishimi & Fumitake Koga" },
-  "September 2027": { principle: "Aristotle's Rhetoric",                  book: "To Sell Is Human",                          author: "Daniel Pink" },
+  "July 2027":      { principle: "PDCA (Plan-Do-Check-Act)",              book: "The 80/20 Principle",                       author: "Richard Koch" },
+  "August 2027":    { principle: "Mindfulness",                          book: "The Courage to Be Disliked",                author: "Ichiro Kishimi & Fumitake Koga" },
+  "September 2027": { principle: "Aristotle's Rhetoric (Ethos, Pathos, Logos)", book: "To Sell Is Human",                          author: "Daniel Pink" },
   "October 2027":   { principle: "Maslow's Hierarchy of Needs",           book: "Grit",                                      author: "Angela Duckworth" },
   "November 2027":  { principle: "Prospect Theory",                       book: "Thinking, Fast and Slow",                   author: "Daniel Kahneman" },
   "December 2027":  { principle: "Dunbar's Number",                       book: "Never Eat Alone",                           author: "Keith Ferrazzi" },
@@ -127,7 +127,7 @@ const WEEK2: Record<string, { principle: string; book: string; author: string }>
   "November 2028":  { principle: "Taleb's Barbell Strategy",              book: "Never Split the Difference",                author: "Chris Voss" },
   "December 2028":  { principle: "Metcalfe's Law",                        book: "Winning with People",                       author: "John C. Maxwell" },
   // 2029
-  "January 2029":   { principle: "Stoic Telos",                           book: "Man's Search for Meaning",                  author: "Viktor Frankl" },
+  "January 2029":   { principle: "Stoic Telos (Living by Your Highest Aim)", book: "Man's Search for Meaning",                  author: "Viktor Frankl" },
   "February 2029":  { principle: "Unfu*k Yourself",                       book: "Unfu*k Yourself",                           author: "Gary John Bishop" },
   "March 2029":     { principle: "The Balanced Scorecard",                book: "The Checklist Manifesto",                   author: "Atul Gawande" },
   "April 2029":     { principle: "Harvard Study of Adult Development",    book: "Why We Sleep",                              author: "Matthew Walker" },
@@ -198,7 +198,7 @@ function fmtDate(iso: string): string {
 
 function weekDetail(month: string, weekNum: number): string {
   if (weekNum === 1) return `Focus10 · ${FOCUS10[month] ?? ""}`;
-  if (weekNum === 2) return WEEK2[month]?.principle ?? "Principle Lesson";
+  if (weekNum === 2) return WEEK2[month]?.principle ?? "Book & Principle";
   if (weekNum === 3) return "Spotlights";
   if (weekNum === 4) {
     const link = LINK_DATA[month];
@@ -321,11 +321,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 <h3 className="mb-3 text-base font-extrabold text-navy">{monthLabel}</h3>
                 <ul className="space-y-3">
                   {mtgs.map((m) => (
-                    <li key={m.id} className={`rounded-xl border px-3 py-2 ${m.event_type === "Special Event" || m.event_type === "Social Event" || m.event_type === "Member Event" ? "border-gold/30 bg-gold/5" : "border-faint bg-wash/40"}`}>
+                    <li key={m.id} className={`rounded-xl border px-3 py-2 ${m.event_type === "Annual Workshop" ? "border-navy bg-navy/5" : m.event_type === "Special Event" || m.event_type === "Periodic Social Event" || m.event_type === "Member Event" ? "border-gold/30 bg-gold/5" : "border-faint bg-wash/40"}`}>
                       <p className="text-xs font-bold text-navy">{fmtFull(m.meets_on)}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-navy/80">{m.title}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate">{m.title}</p>
                       {m.event_type && m.event_type !== "Regular Meeting" && (
-                        <p className="mt-0.5 text-xs font-bold text-gold-dark">{m.event_type}</p>
+                        <p className={`mt-0.5 text-xs font-bold ${m.event_type === "Annual Workshop" ? "text-navy" : "text-gold-dark"}`}>{m.event_type}</p>
                       )}
                       {m.location && <p className="mt-0.5 text-xs text-navy/50">{m.location}</p>}
                     </li>

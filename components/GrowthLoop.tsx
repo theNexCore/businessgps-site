@@ -1,27 +1,38 @@
 /**
  * Why it's called BusinessGPS: the loop. People build relationships, relationships
- * build business, business builds people, and around again. Drawn as a closed ring
- * of four steps so it reads as a cycle, not a slogan.
+ * build business, business builds people, and around again. Four inline steps
+ * joined by arrows — no cards — stacking on phones.
  */
 const steps = ["We build people", "People build relationships", "Relationships build business", "Business builds people"];
 
+function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 text-teal ${className}`} aria-hidden="true">
+      <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function GrowthLoop() {
   return (
-    <div className="relative mx-auto max-w-4xl">
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <ol className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
         {steps.map((s, i) => (
-          <li key={s} className="relative rounded-2xl bg-white/10 px-5 py-6 text-center">
-            <span className="block text-xs font-bold uppercase tracking-[0.16em] text-teal">{String(i + 1).padStart(2, "0")}</span>
-            <span className="mt-2 block text-lg font-extrabold leading-tight tracking-tight text-white">{s}</span>
-            {i < steps.length - 1 && (
-              <span aria-hidden="true" className="absolute -right-3.5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-teal text-sm font-bold text-navy lg:flex">→</span>
-            )}
+          <li key={s} className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
+            <span className="font-display text-xl font-bold leading-tight tracking-tight text-white lg:text-[1.375rem]">
+              {s}
+            </span>
+            {i < steps.length - 1 ? <Arrow className="rotate-90 lg:rotate-0" /> : null}
           </li>
         ))}
       </ol>
-      {/* The return path: the last step feeds the first. */}
-      <div aria-hidden="true" className="mx-6 mt-3 hidden h-6 rounded-b-2xl border-x-2 border-b-2 border-dashed border-teal/70 lg:block" />
-      <p className="mt-3 text-center text-sm font-bold uppercase tracking-[0.16em] text-teal">And around again</p>
+      {/* The last step feeds the first. */}
+      <p className="eyebrow mt-6 flex items-center gap-2 text-teal">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        And around again
+      </p>
     </div>
   );
 }

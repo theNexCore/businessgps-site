@@ -93,7 +93,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                     {e.location ? ` · ${e.location}` : ""}
                     {e.submitter_name ? ` · submitted by ${e.submitter_name}` : ""}
                   </p>
-                  {e.description && <p className="mt-1 text-sm text-navy/70">{e.description}</p>}
+                  {e.description && <p className="mt-1 text-sm text-slate">{e.description}</p>}
                 </div>
                 <div className="flex gap-2">
                   <form action={approveEvent}>
@@ -113,7 +113,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
 
       {admin && (
         <Card eyebrow="Admin" title="Chapter launch status">
-          <p className="mb-4 text-sm text-navy/65">
+          <p className="mb-4 text-sm text-slate">
             Pre-launch: new members pay their first month when they join, and it covers the launch month. Launching starts everyone’s monthly billing one month after launch day.
           </p>
           <ul className="divide-y divide-faint">
@@ -158,7 +158,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       )}
 
       <Card eyebrow="Roster" title="Add a member">
-        <p className="mb-4 text-sm text-navy/65">Puts them on this chapter’s roster now, so you can check them in. When they sign up with the same email, the account becomes theirs.</p>
+        <p className="mb-4 text-sm text-slate">Puts them on this chapter’s roster now, so you can check them in. When they sign up with the same email, the account becomes theirs.</p>
         <ActionForm action={addMember} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" resetOnSuccess>
           <Field label="First name" name="first_name" required />
           <Field label="Last name" name="last_name" required />
@@ -213,7 +213,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-wash px-5 py-3 hover:bg-faint/60 transition-colors select-none">
                     <span className="font-bold text-navy">{chapterName(cid)}</span>
                     <span className="flex items-center gap-3">
-                      <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy/70">{cMembers.length} member{cMembers.length !== 1 ? "s" : ""}</span>
+                      <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-slate">{cMembers.length} member{cMembers.length !== 1 ? "s" : ""}</span>
                       <svg className="w-4 h-4 text-navy/50 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                     </span>
                   </summary>
@@ -471,7 +471,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
             {refs.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                 <span><span className="font-bold">{r.from_name}</span> → <span className="font-bold">{r.to_name}</span> · {r.contact_name} <span className="text-navy/55">· {fmtDate(r.created_at)}</span></span>
-                <span className={`font-bold capitalize ${r.status === "won" ? "text-tealink" : "text-navy/70"}`}>{r.status}{r.status === "won" && r.value_cents ? ` · ${money(r.value_cents)}` : ""}</span>
+                <span className={`font-bold capitalize ${r.status === "won" ? "text-tealink" : "text-slate"}`}>{r.status}{r.status === "won" && r.value_cents ? ` · ${money(r.value_cents)}` : ""}</span>
               </li>
             ))}
           </ul>
@@ -480,7 +480,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card eyebrow="Calendar" title="Add or edit a meeting">
-          <p className="mb-4 text-sm text-navy/65">Same date overwrites that meeting. “Work before the meeting” shows on every member’s home page.</p>
+          <p className="mb-4 text-sm text-slate">Same date overwrites that meeting. “Work before the meeting” shows on every member’s home page.</p>
           <ActionForm action={saveMeeting} className="space-y-4" resetOnSuccess>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Date" name="meets_on" type="date" required />
@@ -539,7 +539,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
 
       <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "No book this month"}
         action={<Link href="/members/lead/month" className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white">Plan a month</Link>}>
-        <p className="text-sm text-navy/65">Books, weekly files and meetings are set month by month in Plan a month. Each book only shows during its own month.</p>
+        <p className="text-sm text-slate">Books, weekly files and meetings are set month by month in Plan a month. Each book only shows during its own month.</p>
       </Card>
 
       <Card eyebrow="Materials" title="Upload a month at once">

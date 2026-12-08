@@ -1,6 +1,7 @@
 export const EVENT_TYPES = [
   "Special Event",
-  "Social Event",
+  "Periodic Social Event",
+  "Annual Workshop",
   "Member Event",
   "Leadership Meeting",
   "Makeup Meeting",

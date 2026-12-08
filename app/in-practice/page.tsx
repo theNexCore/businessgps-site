@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { BrandArc, CompassPoint, TealArc } from "@/components/BrandGeometry";
+import { CompassPoint } from "@/components/BrandGeometry";
 import { CTAPanel } from "@/components/CTAPanel";
+import { MeetingBar } from "@/components/MeetingBar";
 import { MeetingBlocks } from "@/components/MeetingBlocks";
-import { MeetingWheel } from "@/components/MeetingWheel";
-import { PhotoTile } from "@/components/PhotoTile";
 import { MonthStructure } from "@/components/MonthStructure";
-import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
+import { PhotoTile } from "@/components/PhotoTile";
+import { Band, Eyebrow, PageHero, SectionHeading } from "@/components/ui";
 import { TOTAL_MINUTES } from "@/data/meeting";
 import { photoSets } from "@/data/photos";
+import { legend as beyondTheMeeting } from "@/data/year";
 
 export const metadata: Metadata = {
   title: "In Practice",
@@ -26,74 +27,63 @@ const guestPoints = [
 export default function InPracticePage() {
   return (
     <>
-      <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={560} />
-        <Container className="relative z-10 py-16 sm:py-24">
-          <Eyebrow tone="light">In practice</Eyebrow>
-          <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            What it looks like in practice.
-          </h1>
-          <AccentStrip tone="light" className="mt-10 max-w-[180px]" />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="In practice"
+        title="What it looks like in practice."
+        lead="One rhythm, every week, and a room that knows you. That’s how business owners and professionals keep growing into leaders."
+      />
 
-      {/* 21 — the summary block that replaced the two scroll buttons */}
+      {/* The summary block that replaced the two scroll buttons. */}
       <Band tone="white">
-        <p className="max-w-4xl text-balance text-2xl font-extrabold leading-[1.3] tracking-tight text-navy sm:text-3xl">
+        <p className="text-h3 max-w-4xl text-balance text-navy">
           BusinessGPS is a structured weekly meeting designed to build authentic relationships and
           create intentional growth, leading to immeasurable results &mdash; both personally and
           professionally.
         </p>
-        <TealArc className="mt-8 w-40" />
 
         {/* The visual lays out the system; the quote lands it. */}
-        <figure className="mt-12 max-w-3xl border-l-4 border-teal pl-7 sm:pl-10">
+        <figure className="mt-12 max-w-3xl border-l-4 border-tealink pl-7 sm:pl-10">
           <blockquote>
-            <p className="text-balance text-2xl font-extrabold leading-tight tracking-tight text-navy sm:text-3xl">
+            <p className="font-quote text-balance text-2xl leading-[1.4] text-navy sm:text-3xl">
               &ldquo;You do not rise to the level of your goals. You fall to the level of your
               systems.&rdquo;
             </p>
           </blockquote>
-          <figcaption className="mt-5 text-sm font-bold uppercase tracking-[0.16em] text-navy/70">
-            James Clear
-          </figcaption>
+          <figcaption className="text-small mt-5 text-slate">James Clear</figcaption>
         </figure>
       </Band>
 
       {/* ---------- THE MEETING ---------- */}
-      <Band tone="white" id="the-meeting">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16">
+      <Band tone="paper" id="the-meeting" className="scroll-mt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <Eyebrow>The meeting &middot; before it starts</Eyebrow>
             <SectionHeading>Show up early.</SectionHeading>
-            <p className="prose-body mt-6 max-w-xl text-navy/80">
+            <p className="prose-body mt-6 text-slate">
               Doors open a half hour before. Coffee, conversation, no agenda. It is never required,
               and it is always worth it.
             </p>
           </div>
           <PhotoTile
             photo={photoSets.showUpEarly}
-            className="aspect-[2/1] w-full"
-            sizes="(max-width: 1024px) 92vw, 460px"
+            className="aspect-[4/3] w-full rounded-2xl"
+            sizes="(max-width: 1024px) 92vw, 560px"
           />
         </div>
       </Band>
 
-      {/* The dial sits left and enlarged; the blocks stack to its right. */}
-      <Band tone="wash">
+      {/* The seventy minutes as one bar; the blocks open beside it. */}
+      <Band tone="white">
         <Eyebrow>The meeting</Eyebrow>
         <SectionHeading className="max-w-2xl">Five blocks, in this order.</SectionHeading>
 
-        <div className="mt-12 grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="flex justify-center lg:justify-start">
-            <MeetingWheel maxWidth="max-w-[420px] lg:max-w-[460px]" />
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:gap-16">
+          <div>
+            <MeetingBar />
+            <p className="text-h4 mt-10 text-redink">{TOTAL_MINUTES} minutes. Then the room ends.</p>
           </div>
           <MeetingBlocks />
         </div>
-
-        <p className="mt-8 text-lg font-extrabold tracking-tight text-redink">
-          {TOTAL_MINUTES} minutes. Then the room ends.
-        </p>
       </Band>
 
       {/* Guest expectations */}
@@ -105,57 +95,71 @@ export default function InPracticePage() {
               {guestPoints.map((point) => (
                 <li key={point} className="flex items-start gap-4">
                   <CompassPoint tone="teal" className="mt-2 shrink-0" />
-                  <span className="text-lg font-bold tracking-tight text-white">{point}</span>
+                  <span className="text-lg font-semibold text-white">{point}</span>
                 </li>
               ))}
             </ul>
-            <p className="prose-body mt-9 text-white/75">
+            <p className="prose-body mt-9 text-slate-light">
               Visiting is free. Always. Come see the room, and come back until you know.
             </p>
           </div>
           <PhotoTile
             photo={photoSets.guestPanel}
-            className="aspect-[2/1] w-full"
+            className="aspect-[4/3] w-full rounded-2xl"
             sizes="(max-width: 1024px) 92vw, 420px"
           />
         </div>
       </Band>
 
       {/* ---------- THE STRUCTURE ---------- */}
-      <Band tone="wash" id="the-structure">
-        <BrandArc position="top-left" tone="navy" size={520} />
+      <Band tone="white" id="the-structure" className="scroll-mt-20">
         <Eyebrow>The structure</Eyebrow>
         <SectionHeading className="max-w-3xl">The same month in every chapter.</SectionHeading>
-        <TealArc className="mt-5 w-40" />
-        <p className="prose-body mt-8 max-w-3xl text-lg text-navy/80">
-          Every BusinessGPS chapter runs the same month, week by week. Any week is a good week to visit. But the value compounds: the same practices come back month after month, and the members who show up every week are the ones who grow.
+        <p className="prose-body mt-6 text-slate">
+          Every BusinessGPS chapter runs the same month, week by week. Any week is a good week to visit.
+          Members are present every week. No exceptions. The same practices come back month after month,
+          and the room grows together.
         </p>
-        <div className="mt-12">
+        <div className="mt-12 max-w-3xl">
           <MonthStructure />
         </div>
       </Band>
 
-      {/* 22 — closing statement */}
-      <Band tone="wash">
-        <p className="max-w-4xl text-balance text-2xl font-extrabold leading-[1.3] tracking-tight text-navy sm:text-3xl">
+      {/* Around the weekly rhythm. */}
+      <Band tone="paper">
+        <Eyebrow>Around the weekly rhythm</Eyebrow>
+        <SectionHeading className="max-w-3xl">Beyond the weekly meeting.</SectionHeading>
+        <ul className="mt-12 grid gap-5 md:grid-cols-3">
+          {beyondTheMeeting.map((item) => (
+            <li key={item.kind} className="rounded-2xl border border-faint bg-white p-7">
+              <span className="block h-1.5 w-12 rounded-full" style={{ backgroundColor: item.hex }} aria-hidden="true" />
+              <h3 className="text-h4 mt-5 text-navy">{item.label}.</h3>
+              <p className="mt-2 text-base text-slate">{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      {/* Closing statement */}
+      <Band tone="white">
+        <p className="text-h3 max-w-4xl text-balance text-navy">
           Lifelong relationships. Lifelong results. Do these things and it will change your life.
           That&rsquo;s a bold claim.{" "}
-          <span className="text-blue">
-            It&rsquo;s also the one you&rsquo;ll be making a year from the day you join. Just like
+          <span className="text-tealink">
+            It&rsquo;s also the one you&rsquo;ll be making once you&rsquo;re in the room. Just like
             everyone else does.
           </span>
         </p>
       </Band>
 
-      <Band tone="white" bottom={false}>
+      <Band tone="white" top={false}>
         <CTAPanel
           heading="Find a room near you."
           body="Chapters meet weekly across St. Louis. Pick one, or tell us you'd like to start your own."
-          primary={{ href: "/chapters", label: "Find a chapter" }}
-          secondary={{ href: "/join", label: "Apply to be a member" }}
+          primary={{ href: "/join", label: "Apply to be a member" }}
+          secondary={{ href: "/chapters", label: "Find a chapter" }}
         />
       </Band>
-      <div className="h-16 bg-white sm:h-24" />
     </>
   );
 }

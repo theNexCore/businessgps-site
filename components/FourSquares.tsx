@@ -51,7 +51,7 @@ export function FourSquares({
       </div>
 
       {caption ? (
-        <p className="prose-body mt-7 max-w-2xl text-navy/75">
+        <p className="prose-body mt-7 max-w-2xl text-slate">
           Everyone has something to teach. Everyone has something to learn.
         </p>
       ) : null}

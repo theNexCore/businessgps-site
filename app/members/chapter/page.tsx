@@ -30,7 +30,7 @@ export default async function ChapterPage() {
     <div className="space-y-6">
       {orgLeaders.length > 0 && (
         <Card eyebrow={ORG_LEADERSHIP.name} title={orgLeaders.map((p) => p.name).join(" · ")}>
-          <p className="text-navy/70">{ORG_LEADERSHIP.does}</p>
+          <p className="text-slate">{ORG_LEADERSHIP.does}</p>
         </Card>
       )}
 
@@ -41,7 +41,7 @@ export default async function ChapterPage() {
               <li key={`${s.meeting_id}-${s.member_id}`} className="rounded-2xl bg-wash p-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-blue">{fmtDate(s.meets_on)}</p>
                 <p className="mt-1 text-lg font-bold">{s.name}</p>
-                {s.business && <p className="text-sm text-navy/70">{s.business}</p>}
+                {s.business && <p className="text-sm text-slate">{s.business}</p>}
                 {s.format && <p className="mt-1 text-xs font-semibold text-navy/60">{s.format}</p>}
               </li>
             ))}
@@ -61,7 +61,7 @@ export default async function ChapterPage() {
               <li key={s.name} className="rounded-2xl bg-wash p-5">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue">{s.name}</p>
                 <p className={`mt-2 text-lg font-bold ${holder ? "text-navy" : "text-navy/40"}`}>{holder ? holder.name : "Open seat"}</p>
-                <p className="mt-2 text-sm text-navy/70">{s.does}</p>
+                <p className="mt-2 text-sm text-slate">{s.does}</p>
               </li>
             );
           })}
@@ -92,10 +92,10 @@ export default async function ChapterPage() {
                 <p className="font-semibold text-blue">
                   {p.business}
                   {p.business && p.industry ? " · " : ""}
-                  <span className="font-normal text-navy/70">{p.industry}</span>
+                  <span className="font-normal text-slate">{p.industry}</span>
                 </p>
               )}
-              {p.bio && <p className="mt-2 text-sm text-navy/80">{p.bio}</p>}
+              {p.bio && <p className="mt-2 text-sm text-slate">{p.bio}</p>}
               {p.ideal_referral && (
                 <p className="mt-2 text-sm"><span className="font-bold">Great referral:</span> {p.ideal_referral}</p>
               )}

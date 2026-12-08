@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { BrandArc, TealArc } from "@/components/BrandGeometry";
+import { TealArc } from "@/components/BrandGeometry";
 import { CompassAssembly } from "@/components/CompassAssembly";
 import { CompassMark } from "@/components/CompassMark";
 import { CTAPanel } from "@/components/CTAPanel";
 import { HappensThere } from "@/components/HappensThere";
 import { SelfSelect } from "@/components/SelfSelect";
-import { AccentStrip, Band, Container, Eyebrow, SectionHeading } from "@/components/ui";
+import { Band, Eyebrow, PageHero, SectionHeading } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "What It Is",
@@ -25,23 +25,18 @@ const costs = [
 export default function WhatItIsPage() {
   return (
     <>
-      <section className="on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
-        <BrandArc position="top-right" tone="white" size={560} />
-        <Container className="relative z-10 py-16 sm:py-24">
-          <Eyebrow tone="light">What it is</Eyebrow>
-          <h1 className="max-w-4xl text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            What it is (and what it is not)
-          </h1>
-          <p className="mt-6 text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-            This is not a networking group.
-          </p>
-          <p className="prose-body mt-7 max-w-3xl text-lg text-white/85">
+      <PageHero
+        eyebrow="What it is"
+        title="What it is (and what it is not)"
+        lead={
+          <>
             BusinessGPS is a structured weekly event where growth happens &mdash; personal and
             professional. People gather intentionally, to learn and to build real relationships.
-          </p>
-          <AccentStrip tone="light" className="mt-10 max-w-[180px]" />
-        </Container>
-      </section>
+          </>
+        }
+      >
+        <p className="text-h3 mt-6 text-white">This is not a networking group.</p>
+      </PageHero>
 
       {/* What a visitor actually walks into */}
       <Band tone="white">
@@ -57,7 +52,7 @@ export default function WhatItIsPage() {
       </Band>
 
       {/* What happens there */}
-      <Band tone="wash">
+      <Band tone="paper">
         <Eyebrow>What happens there</Eyebrow>
         {/* The mark sits in its own column beside the lines, never behind them,
             so it cannot interfere with the reveal or the text layer. */}
@@ -65,6 +60,18 @@ export default function WhatItIsPage() {
           <HappensThere />
           <CompassMark className="mx-auto hidden w-full max-w-[300px] opacity-10 lg:block" />
         </div>
+      </Band>
+
+      {/* Ongoing, with no end date. */}
+      <Band tone="navy">
+        <Eyebrow tone="light">Ongoing</Eyebrow>
+        <SectionHeading tone="light" className="max-w-3xl">Growth with no finish line.</SectionHeading>
+        <p className="text-lead mt-6 max-w-3xl text-slate-light">
+          There&rsquo;s no term, no graduation and no end date. We keep building the way you show up,
+          one honest week at a time, so you lead because people trust you, not because you pitched
+          them.
+        </p>
+        <p className="text-lead mt-4 font-semibold text-white">Members are present every week. No exceptions.</p>
       </Band>
 
       {/* What it costs */}
@@ -75,7 +82,7 @@ export default function WhatItIsPage() {
             <SectionHeading>
               can be measured. What you get can&rsquo;t be.
             </SectionHeading>
-            <p className="mt-8 text-5xl font-extrabold leading-none tracking-tighter text-teal sm:text-6xl">
+            <p className="mt-8 text-5xl font-extrabold leading-none tracking-tighter text-tealink sm:text-6xl">
               $59<span className="align-super text-2xl sm:text-3xl">95</span>
               <span className="ml-3 align-middle text-base font-bold uppercase tracking-[0.18em] text-navy/60">
                 a month
@@ -95,7 +102,7 @@ export default function WhatItIsPage() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span className="prose-body text-navy/80">{cost}</span>
+                <span className="prose-body text-slate">{cost}</span>
               </li>
             ))}
           </ul>
@@ -103,7 +110,7 @@ export default function WhatItIsPage() {
       </Band>
 
       {/* Who it's for */}
-      <Band tone="wash">
+      <Band tone="paper">
         <SelfSelect heading="Who it's for." />
       </Band>
 
@@ -115,7 +122,7 @@ export default function WhatItIsPage() {
           secondary={{ href: "/chapters", label: "Find a chapter" }}
         />
       </Band>
-      <div className="h-16 bg-white sm:h-24" />
+      <div className="h-16 bg-white md:h-24 lg:h-32" />
     </>
   );
 }

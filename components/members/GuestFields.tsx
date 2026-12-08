@@ -33,7 +33,7 @@ export function GuestFields({ guests, members, limit }: { guests: Guest[]; membe
             ))}
           </Select>
         ) : (
-          <p className="rounded-xl bg-wash px-4 py-3 text-sm text-navy/70">No returning guests yet. Use “1st meeting”.</p>
+          <p className="rounded-xl bg-wash px-4 py-3 text-sm text-slate">No returning guests yet. Use “1st meeting”.</p>
         )
       ) : (
         <>

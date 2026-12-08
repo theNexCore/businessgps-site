@@ -1,6 +1,19 @@
 import { CompassPoint } from "./BrandGeometry";
 import { SectionHeading } from "./ui";
 
+function Sign({ kind }: { kind: "plus" | "minus" }) {
+  return (
+    <svg viewBox="0 0 24 24" className="mt-1 h-[18px] w-[18px] shrink-0" aria-hidden="true">
+      <path
+        d={kind === "plus" ? "M12 4v16M4 12h16" : "M4 12h16"}
+        stroke={kind === "plus" ? "#018197" : "#DF0000"}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * "Is BusinessGPS for you?" — the self-selection block.
  * Shared by the home page and /what-it-is, so the two can never drift.
@@ -32,18 +45,12 @@ function Column({
 }) {
   return (
     <div className={tone === "want" ? "" : "lg:border-l lg:border-faint lg:pl-12"}>
-      <h3 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">{title}</h3>
+      <h3 className="text-h3 text-navy">{title}</h3>
       <ul className="mt-7 space-y-4">
         {items.map((item) => (
           <li key={item} className="flex gap-3.5">
-            {tone === "want" ? (
-              <CompassPoint tone="teal" className="mt-1.5 shrink-0" />
-            ) : (
-              <svg viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" stroke="#DF0000" strokeWidth="3.4" strokeLinecap="round" />
-              </svg>
-            )}
-            <span className="prose-body text-navy/75">{item}</span>
+            <Sign kind={tone === "want" ? "plus" : "minus"} />
+            <span className="text-lg leading-relaxed text-navy">{item}</span>
           </li>
         ))}
       </ul>
@@ -56,8 +63,9 @@ export function SelfSelect({ heading = "Is BusinessGPS for you?" }: { heading?: 
     <div>
       <SectionHeading className="max-w-2xl">{heading}</SectionHeading>
 
-      {/* Red italic, the same treatment "GPS" carries in the wordmark. */}
-      <p className="mt-4 text-2xl font-extrabold italic tracking-tight text-red sm:text-3xl">
+      {/* Italic, the same treatment "GPS" carries in the wordmark. Tealink, not
+          red: red is never used for text, and the page's one red is Apply. */}
+      <p className="mt-4 text-2xl font-extrabold italic tracking-tight text-tealink sm:text-3xl">
         It is if&hellip;
       </p>
 

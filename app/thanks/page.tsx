@@ -25,7 +25,7 @@ export default function ThanksPage() {
           </Button>
         </NavyPanel>
 
-        <p className="prose-body mt-10 text-navy/70">
+        <p className="prose-body mt-10 text-slate">
           Questions in the meantime? Email{" "}
           <a href="mailto:join@ourbizgps.com" className="font-semibold text-blue underline underline-offset-4">
             join@ourbizgps.com

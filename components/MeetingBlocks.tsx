@@ -43,7 +43,7 @@ export function MeetingBlocks() {
                   {block.name}
                 </span>
               </span>
-              <span className="shrink-0 text-sm font-bold uppercase tracking-[0.12em] text-navy/65">
+              <span className="shrink-0 text-sm font-bold uppercase tracking-[0.12em] text-slate">
                 {block.duration}
               </span>
               <svg
@@ -70,7 +70,7 @@ export function MeetingBlocks() {
               onMouseLeave={() => setHovered(null)}
               className="px-6 pb-6 sm:px-7"
             >
-              <p className="prose-body max-w-2xl pl-13 text-navy/75">{block.detail}</p>
+              <p className="prose-body max-w-2xl pl-13 text-slate">{block.detail}</p>
             </div>
           </li>
         );

@@ -18,7 +18,7 @@ function List({ items }: { items: MaterialRow[] }) {
               {[m.month, kb(m.size_bytes)].filter(Boolean).join(" · ")}
               {!m.audience.includes("all") && ` · For: ${m.audience.join(", ")}`}
             </p>
-            {m.note && <p className="mt-1 text-sm text-navy/80">{m.note}</p>}
+            {m.note && <p className="mt-1 text-sm text-slate">{m.note}</p>}
             {m.filename.match(/\.(mp3|m4a|wav)$/i) && <audio controls preload="none" src={`/members/files/${m.id}`} className="mt-3 w-full max-w-md" />}
           </div>
           <a href={`/members/files/${m.id}`} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-blue">Download</a>

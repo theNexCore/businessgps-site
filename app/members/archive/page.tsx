@@ -37,7 +37,7 @@ export default async function ArchivePage() {
       {books.map((b) => (
         <Card key={b.id} eyebrow={b.month} title={b.title}>
           {b.author && <p className="mb-3 text-sm text-navy/60">by {b.author}</p>}
-          {b.why && <p className="mb-4 text-sm text-navy/80">{b.why}</p>}
+          {b.why && <p className="mb-4 text-sm text-slate">{b.why}</p>}
           {b.materials.length > 0 ? (
             <ul className="divide-y divide-faint">
               {b.materials.map((m) => (

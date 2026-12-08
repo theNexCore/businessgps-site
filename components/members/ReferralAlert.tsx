@@ -39,7 +39,7 @@ export function ReferralAlert() {
       <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-tealink">New referral</p>
         <h2 id="ref-alert" className="mt-2 text-2xl font-extrabold tracking-tight text-navy">{alert.from_name} sent you a referral</h2>
-        <p className="mt-3 text-navy/80"><span className="font-bold">{alert.contact_name}</span>{alert.notes ? ` · ${alert.notes}` : ""}</p>
+        <p className="mt-3 text-slate"><span className="font-bold">{alert.contact_name}</span>{alert.notes ? ` · ${alert.notes}` : ""}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="/members/referrals?tab=got" onClick={close} className="rounded-full bg-redink px-6 py-3 text-sm font-bold text-white hover:bg-[#b30000]">See it</a>
           <button type="button" onClick={close} className="rounded-full border-2 border-faint px-6 py-3 text-sm font-bold text-navy hover:border-navy">Later</button>
