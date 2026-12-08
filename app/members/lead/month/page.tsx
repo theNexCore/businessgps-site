@@ -7,6 +7,7 @@ import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
 import { BigUpload } from "@/components/members/BigUpload";
+import { AudiencePicker } from "@/components/members/AudiencePicker";
 import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fields";
 import type { MaterialRow } from "@/lib/members/db";
 
@@ -14,7 +15,12 @@ export const metadata = { title: "Plan a month" };
 // Saving the summary makes the audio right after the response; give it room.
 export const maxDuration = 300;
 
-const leadersOnly = (f: MaterialRow) => !f.audience.includes("all");
+function audienceLabel(audience: string[]): string {
+  if (audience.includes("all")) return "every member";
+  if (audience.includes("leaders") && audience.length === 1) return "leaders only";
+  // Specific seats — always include Chapter Lead implicitly, so just list the named seats.
+  return audience.filter((a) => a !== "leaders").join(", ");
+}
 
 function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
@@ -31,20 +37,11 @@ function FileList({ files }: { files: MaterialRow[] }) {
     <ul className="divide-y divide-faint text-sm">
       {files.map((f) => (
         <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
-          <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {leadersOnly(f) ? "leaders" : "every member"}</span></span>
+          <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {audienceLabel(f.audience)}</span></span>
           {f.chapter_id && <form action={deleteMaterial}><input type="hidden" name="id" value={f.id} /><button className="text-xs font-bold text-redink hover:underline">Delete</button></form>}
         </li>
       ))}
     </ul>
-  );
-}
-
-function Audience() {
-  return (
-    <div className="flex gap-5 text-sm font-semibold">
-      <label className="flex items-center gap-2"><input type="radio" name="audience" value="all" defaultChecked /> Every member</label>
-      <label className="flex items-center gap-2"><input type="radio" name="audience" value="leaders" /> Leaders only</label>
-    </div>
   );
 }
 
@@ -219,7 +216,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <input type="hidden" name="month" value={label} />
           <Field label="File" hint="(up to 4 MB)" name="file" type="file" accept=".pdf,.mp3,.m4a,.docx,.pptx" required />
           <Field label="Title" name="title" required placeholder={`${label} member packet`} />
-          <div className="md:col-span-2"><Audience /></div>
+          <div className="md:col-span-2"><AudiencePicker /></div>
           <div className="md:col-span-2"><Submit variant="navy">Upload</Submit></div>
         </ActionForm>
       </Card>
@@ -246,7 +243,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
                 <input type="hidden" name="meeting" value={x.id} />
                 <Field label="Add a file" name="file" type="file" accept=".pdf,.mp3,.m4a,.docx,.pptx" required />
                 <Field label="Title" name="title" required />
-                <Audience />
+                <AudiencePicker />
                 <Submit variant="navy">Upload</Submit>
               </ActionForm>
             </div>
