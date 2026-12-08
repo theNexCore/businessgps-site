@@ -139,24 +139,44 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
 
       {me.role === "admin" && (
       <Card eyebrow="Uploads · for every chapter" title={`What to upload for ${label}`}>
-        <p className="mb-2 text-sm text-navy/65">
+        <p className="mb-4 text-sm text-navy/65">
           One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
-        <ul className="divide-y divide-faint">
-          <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
-            fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
-          <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
-          {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
-            const mt = chapterMeetingFor(w);
-            const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
-            return [
-              w === 1
-                ? <li key={`h${w}`} className="flex items-center gap-3 py-3 text-sm"><span className="rounded-full bg-tealink/15 px-2 py-0.5 text-xs font-bold text-tealink">N/A</span><span className="text-navy/60">Week 1: member handout — not applicable for spotlight week</span></li>
-                : <SlotRow key={`h${w}`} label={`Week ${w}: member handout`} hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />,
-              <SlotRow key={`f${w}`} label={`Week ${w}: facilitator guide`} hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />,
-            ];
-          })}
-        </ul>
+
+        {/* Monthly section */}
+        <details className="group mb-1" open>
+          <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
+            <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+            Monthly docs
+          </summary>
+          <ul className="mt-1 divide-y divide-faint pl-2">
+            <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
+              fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
+            <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+          </ul>
+        </details>
+
+        {/* Per-week sections */}
+        {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
+          const mt = chapterMeetingFor(w);
+          const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
+          const weekReady = (w === 1 || !!slotFile("handout", w)) && !!slotFile("facilitator", w);
+          return (
+            <details key={w} className="group mb-1" open>
+              <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
+                <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+                Week {w}{mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · 5th-week months only" : ""}
+                {weekReady && <span className="ml-auto text-xs font-bold text-tealink">✓ ready</span>}
+              </summary>
+              <ul className="mt-1 divide-y divide-faint pl-2">
+                {w === 1
+                  ? <li className="flex items-center gap-3 py-3 text-sm"><span className="rounded-full bg-tealink/15 px-2 py-0.5 text-xs font-bold text-tealink">N/A</span><span className="text-navy/60">Member handout — not applicable for spotlight week</span></li>
+                  : <SlotRow label="Member handout" hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />}
+                <SlotRow label="Facilitator guide" hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />
+              </ul>
+            </details>
+          );
+        })}
       </Card>
       )}
 
