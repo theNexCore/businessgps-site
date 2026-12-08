@@ -66,6 +66,8 @@ function frame(index: number): Photo {
  * brand geometry instead of a photo.
  */
 export const photoSets = {
+  /** Home: feathered behind the "not a networking group" hook. */
+  hook: candid[7],
   /** /in-practice: "Show up early." and the guest panel. */
   showUpEarly: candid[0],
   guestPanel: frame(12),

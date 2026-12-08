@@ -236,6 +236,54 @@
     }
   }
 
+  /*
+   * Homepage hero and "not a networking group" only. Those two sections are
+   * the live site's markup, but the handoff restyled Container, Band, Button,
+   * and .prose-body for every page. These rules put the live metrics back
+   * inside .live-home-front and leave every other section alone.
+   *
+   * Live .prose-body is Georgia 17px / 1.75, with no 64ch cap (max-w-* wins).
+   * Live buttons are py-3.5, content height, Sora. Live container is max-w-6xl
+   * with px-8 from sm. Live bands are pt-16 / sm:pt-24, including at lg.
+   */
+  .live-home-front .prose-body {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .live-home-front .prose-body.max-w-2xl {
+    max-width: 42rem;
+  }
+  .live-home-front .prose-body.max-w-3xl {
+    max-width: 48rem;
+  }
+  .live-home-front .font-bold {
+    font-family: var(--font-display);
+  }
+  .live-home-front a.rounded-full {
+    min-height: 0;
+    line-height: calc(1.5 / 1);
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+  .live-home-front > .mx-auto {
+    max-width: 72rem;
+  }
+  .live-home-front.bg-white {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  @media (min-width: 40rem) {
+    .live-home-front > .mx-auto {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+    .live-home-front.bg-white {
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+  }
+
   /* Documentary treatment for the 2018-era chapter photos: reads as archive. */
   .photo-archive {
     filter: grayscale(0.22) contrast(1.04) brightness(1.1) saturate(0.9);

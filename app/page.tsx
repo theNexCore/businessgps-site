@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CompassMark } from "@/components/CompassMark";
+import { BrandArc, BrandArrow } from "@/components/BrandGeometry";
+import { FeatheredPhoto } from "@/components/FeatheredPhoto";
 import { GrowthLoop } from "@/components/GrowthLoop";
 import { HistoryBand } from "@/components/HistoryBand";
 import { IsntBox } from "@/components/IsntBox";
@@ -11,8 +12,9 @@ import { PullQuote } from "@/components/PullQuote";
 import { QuoteCards } from "@/components/QuoteCards";
 import { SelfSelect } from "@/components/SelfSelect";
 import { WhatAndHow } from "@/components/WhatAndHow";
-import { Band, Button, Container, Eyebrow, SectionHeading } from "@/components/ui";
+import { AccentStrip, Band, Button, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { chapters } from "@/data/chapters";
+import { photoSets } from "@/data/photos";
 
 export const metadata: Metadata = {
   title: "BusinessGPS — Come here to grow. On purpose.",
@@ -20,16 +22,6 @@ export const metadata: Metadata = {
     "BusinessGPS is a long-term growth chapter in St. Louis for business owners and professionals. We build people. People build relationships. Relationships build business. Visiting is free.",
   alternates: { canonical: "/" },
 };
-
-const proof = ["Once a week", "70 minutes, hard stop", "30 members max", "1 member per industry"];
-
-const audiences = [
-  { title: "You own a business.", body: "Grow the person running it, and the business follows." },
-  {
-    title: "You work for someone else and want to build something of your own.",
-    body: "Grow into a leader people trust, wherever you are now.",
-  },
-];
 
 const asks = [
   {
@@ -57,83 +49,54 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Hero — flat navy, 7/5. */}
-      <section className="on-navy bg-navy">
-        <Container className="py-16 sm:py-20 lg:py-28">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <Eyebrow tone="light">A weekly growth chapter &middot; St. Louis</Eyebrow>
-              <h1 className="text-display max-w-3xl text-balance text-white">Come here to grow. On purpose.</h1>
-              <p className="text-lead mt-6 max-w-2xl text-slate-light">
-                For business owners, and for people who work for someone else and want to build something
-                of their own. A long-term growth chapter, ongoing with no end date. You grow into a leader
-                through trust, not pitching.
-              </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                <Button href="/join" variant="red">
-                  Apply to be a member
-                </Button>
-                <Button href="/visit" variant="ghost">
-                  Visit free
-                </Button>
-              </div>
-              <p className="text-small mt-5 text-slate-light">Visiting is free. Always.</p>
-            </div>
-
-            {/* Reserved for a photo of a current room (16:10, no overlay). Until
-                one exists, the brand geometry holds the space — never stand-in people. */}
-            <div className="relative lg:col-span-5">
-              <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 opacity-30">
-                <CompassMark part="full" />
-              </span>
-              <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-[#0a2459]">
-                <span aria-hidden="true" className="h-[70%] opacity-90">
-                  <CompassMark part="full" className="h-full w-auto" />
-                </span>
-              </div>
-            </div>
+      {/* 3.1 Hero — restored from the live site. `live-home-front` puts back the
+          live container, type, and button metrics the handoff restyled globally. */}
+      <section className="live-home-front on-navy relative overflow-hidden bg-navy bg-[radial-gradient(120%_120%_at_15%_0%,#052a6e_0%,#001749_58%)]">
+        <BrandArc position="top-right" tone="white" size={620} opacity={0.17} className="!top-1/2 !-translate-y-1/2" />
+        <Container className="relative z-10 py-20 sm:py-28 lg:py-32">
+          <h1 className="max-w-4xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            Come here to grow. On purpose.
+          </h1>
+          <p className="prose-body mt-7 max-w-2xl text-lg text-white/85 sm:text-xl">
+            BusinessGPS is a weekly growth community. We build people. People build relationships.
+            Relationships build business.
+          </p>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <Button href="/join" variant="red">
+              Apply to be a member
+            </Button>
+            <Button href="/what-it-is" variant="ghost">
+              What is BusinessGPS?
+            </Button>
           </div>
-
-          <ul className="text-small mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-slate-light lg:mt-16">
-            {proof.map((item) => (
-              <li key={item} className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-teal" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-6 text-sm font-bold text-white/70">Visiting is free. Always.</p>
+          <AccentStrip tone="light" className="mt-14 max-w-[220px]" />
         </Container>
       </section>
 
-      {/* 2. This is not a networking group. */}
-      <Band tone="paper">
-        <h2 className="text-display max-w-4xl text-balance text-navy">This is not a networking group.</h2>
-        <p className="text-lead mt-8 max-w-3xl text-navy">
-          BusinessGPS is a long-term growth chapter for business people, ongoing with no end date.
-          Whether you own a business or work for someone else and want to build something of your own,
-          you grow into a leader week after week, not by pitching harder, but by building trust. Members
-          are present every week. No exceptions. Here, people are known, not sold to.
+      {/* 3.2 The hook — restored from the live site. */}
+      <Band
+        tone="white"
+        className="live-home-front"
+        backdrop={
+          <FeatheredPhoto
+            photo={photoSets.hook}
+            className="w-[86%] opacity-35 sm:opacity-60 lg:w-[60%] lg:opacity-100"
+            sizes="(max-width: 1024px) 80vw, 860px"
+          />
+        }
+      >
+        <p className="relative z-10 max-w-4xl text-balance text-4xl font-extrabold leading-[1.06] tracking-tight text-navy sm:text-5xl lg:text-6xl">
+          This is not a networking group.
         </p>
-        <p className="prose-body mt-5 text-slate">
+        <BrandArrow className="relative z-10 mt-8" />
+        <p className="prose-body relative z-10 mt-6 max-w-3xl text-lg text-navy/80">
           Of course we network. But if you&rsquo;re looking for just a networking group, this
           isn&rsquo;t it. It&rsquo;s a launch pad for growth.
         </p>
-        <ul className="mt-12 grid gap-5 md:grid-cols-2">
-          {audiences.map((a) => (
-            <li key={a.title}>
-              <Link
-                href="/what-it-is"
-                className="group flex h-full flex-col rounded-2xl border border-faint bg-white p-7 transition-colors hover:border-tealink/50 sm:p-8"
-              >
-                <h3 className="text-h4 text-navy">{a.title}</h3>
-                <p className="mt-3 flex-1 text-base text-slate">{a.body}</p>
-                <span className="mt-6 font-semibold text-blue underline-offset-4 group-hover:underline">
-                  What it is &rarr;
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Button href="/join" variant="red" className="relative z-10 mt-9">
+          Apply to be a member
+        </Button>
       </Band>
 
       {/* 3. Is BusinessGPS for you? */}
