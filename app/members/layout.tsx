@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
-import { retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
+import { ensureAllChapterMeetings, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { ReferralAlert } from "@/components/members/ReferralAlert";
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: { default: "Back Office", template: "
 
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
   await retireLaunchCoaches();
+  await ensureAllChapterMeetings();
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.

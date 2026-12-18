@@ -1,4 +1,6 @@
 import "server-only";
+import { chapters } from "@/data/chapters";
+import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, planSlot } from "./curriculum";
 import { sql, sqlRaw, MEMBER_COLUMNS, type Book, type Meeting, type Member, type MaterialRow, type Post, type Referral } from "./db";
 
 /** Today in Central time, as YYYY-MM-DD. Meetings are local-date events. */
@@ -481,4 +483,39 @@ export async function pastBooks(chapterId: string): Promise<Book[]> {
       return true;
     })
     .sort((a, b) => (bookMonthKey(b.month)! > bookMonthKey(a.month)! ? 1 : -1));
+}
+
+/**
+ * Every chapter meets every week: make sure a meeting row exists for each of the
+ * chapter's meeting days for the next ~13 months. Existing rows (including ones a
+ * chapter cancelled or renamed) are never touched. Runs at most once a day per chapter.
+ */
+const ensured = new Map<string, string>();
+export async function ensureRecurringMeetings(chapterId: string): Promise<void> {
+  const today = todayCentral();
+  if (ensured.get(chapterId) === today) return;
+  const weekday = chapterWeekday(chapterId);
+  if (weekday === null) return;
+  const dates: string[] = [], titles: string[] = [], focuses: (string | null)[] = [], weeks: number[] = [];
+  let date = nextHeldDate(today, weekday, new Set());
+  for (let i = 0; i < 57; i++) {
+    const slot = planSlot(date, weekday);
+    const topic = curriculumTopic(slot.month, slot.week);
+    dates.push(date);
+    titles.push(topic.title);
+    focuses.push(topic.detail || null);
+    weeks.push(slot.week);
+    date = meetingDateInWeek(date, weekday, 1);
+  }
+  await sql`
+    INSERT INTO meetings (chapter_id, meets_on, title, focus, week)
+    SELECT ${chapterId}, d, t, f, w
+    FROM unnest(${dates}::date[], ${titles}::text[], ${focuses}::text[], ${weeks}::int[]) AS x(d, t, f, w)
+    ON CONFLICT (chapter_id, meets_on) DO NOTHING`;
+  ensured.set(chapterId, today);
+}
+
+/** Run ensureRecurringMeetings for every chapter on the site. */
+export async function ensureAllChapterMeetings(): Promise<void> {
+  await Promise.all(chapters.map((c) => ensureRecurringMeetings(c.id).catch(() => {})));
 }

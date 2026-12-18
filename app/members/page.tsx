@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, ensureRecurringMeetings, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -15,6 +15,7 @@ export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
+  await ensureRecurringMeetings(me.chapter_id);
   const today = todayCentral();
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
   const thisDate = meetingDateInWeek(today, weekday, 0);
