@@ -6,7 +6,7 @@ import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
 import { canSeeMaterial, type Meeting } from "@/lib/members/db";
 import { ReadingPicker } from "@/components/members/ReadingPicker";
-import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, weekOfMonth } from "@/lib/members/curriculum";
+import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, planSlot } from "@/lib/members/curriculum";
 
 const dayKey = (d: string | Date) => (typeof d === "string" ? d : d.toISOString()).slice(0, 10);
 const plusDays = (k: string, n: number) => { const d = new Date(`${k}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -39,8 +39,8 @@ export default async function MembersHome() {
   const cancelled = new Set(rows.filter((r) => r.cancelled).map((r) => dayKey(r.meets_on)));
   const weekFor = (date: string) => {
     const row = rows.find((r) => dayKey(r.meets_on) === date);
-    const week = row?.week ?? weekOfMonth(date, weekday, cancelled);
-    return { date, row, off: cancelled.has(date), topic: curriculumTopic(date, week) };
+    const slot = planSlot(date, weekday);
+    return { date, row, off: cancelled.has(date), topic: curriculumTopic(slot.month, row?.week ?? slot.week) };
   };
   const weeks = [{ label: "This week", ...weekFor(thisDate) }, { label: "Next week", ...weekFor(nextDate) }];
   const backOn = weeks[1].off ? weekFor(nextHeldDate(nextDate, weekday, cancelled)) : null;

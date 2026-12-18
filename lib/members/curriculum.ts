@@ -31,20 +31,33 @@ export function meetingDateInWeek(today: string, weekday: number, weeksAhead = 0
   return toKey(out);
 }
 
-/** Week of the month: count of this weekday's non-cancelled meetings in the month, up to and including `date`. */
-export function weekOfMonth(date: string, weekday: number, cancelled: Set<string>): number {
+function anchor(year: number, weekday: number): Date {
+  const d = new Date(Date.UTC(year, 0, 1));
+  d.setUTCDate(1 + ((weekday - d.getUTCDay() + 7) % 7));
+  return d;
+}
+
+/**
+ * Where a meeting date falls in the 4-4-5 plan. The year starts at the chapter's first
+ * meeting day in January; each quarter is 13 meeting slots (4, 4, 5), and skipped
+ * holidays still use their slot. So a late-November date can be December week 1,
+ * and December always has five slots (weeks 4 and 5 are up to the chapter).
+ */
+export function planSlot(date: string, weekday: number): { month: string; week: number } {
   const d = fromKey(date);
-  let n = 0;
-  for (let day = 1; day <= d.getUTCDate(); day++) {
-    const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), day));
-    if (x.getUTCDay() === weekday && !cancelled.has(toKey(x))) n++;
-  }
-  return n;
+  let y = d.getUTCFullYear();
+  if (d < anchor(y, weekday)) y--;
+  const idx = Math.round((d.getTime() - anchor(y, weekday).getTime()) / (7 * 864e5));
+  const q = Math.min(3, Math.floor(idx / 13));
+  const r = idx - q * 13;
+  const m = r < 4 ? 0 : r < 8 ? 1 : 2;
+  const week = Math.min(5, r < 4 ? r + 1 : r < 8 ? r - 3 : r - 7);
+  return { month: `${y}-${String(q * 3 + m + 1).padStart(2, "0")}`, week };
 }
 
 /** The curriculum topic (title + one-line detail) for a meeting date and week number. */
-export function curriculumTopic(date: string, week: number): { title: string; detail: string } {
-  const p = PLAN[date.slice(0, 7)];
+export function curriculumTopic(month: string, week: number): { title: string; detail: string } {
+  const p = PLAN[month];
   switch (week) {
     case 1: return p ? { title: `Focus10 · ${p.focus10}`, detail: p.focus } : { title: "Focus10", detail: "" };
     case 2: return { title: "Principle", detail: p?.principle ?? "" };
