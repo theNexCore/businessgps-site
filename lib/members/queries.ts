@@ -519,3 +519,33 @@ export async function ensureRecurringMeetings(chapterId: string): Promise<void> 
 export async function ensureAllChapterMeetings(): Promise<void> {
   await Promise.all(chapters.map((c) => ensureRecurringMeetings(c.id).catch(() => {})));
 }
+
+export type GlanceRow = {
+  id: number; name: string; chapter_id: string; payment_status: string;
+  last_paid: string | null; last_amount: number | null; total_cents: number;
+  recurring: boolean; paid_through: string | null; lapsed: boolean;
+};
+
+/**
+ * One row per active member with where their membership stands. "Paid through" is the later of
+ * the saved date and one month after their last payment; "lapsed" means that date has passed
+ * while they're not comped.
+ */
+export async function membersAtAGlance(chapterId: string | null): Promise<GlanceRow[]> {
+  const rows = await sql<Omit<GlanceRow, "lapsed">>`
+    SELECT m.id, m.name, m.chapter_id, m.payment_status,
+           lp.paid_on::text AS last_paid, lp.amount_cents AS last_amount,
+           COALESCE(t.total, 0)::int AS total_cents,
+           (m.square_subscription_id IS NOT NULL) AS recurring,
+           GREATEST(m.paid_through, (lp.paid_on + interval '1 month' - interval '1 day')::date)::text AS paid_through
+    FROM members m
+    LEFT JOIN LATERAL (SELECT paid_on, amount_cents FROM payments p WHERE p.member_id = m.id ORDER BY paid_on DESC LIMIT 1) lp ON true
+    LEFT JOIN LATERAL (SELECT sum(amount_cents) AS total FROM payments p WHERE p.member_id = m.id) t ON true
+    WHERE m.status = 'active'
+      AND (${chapterId}::text IS NULL OR EXISTS (SELECT 1 FROM member_chapters mc WHERE mc.member_id = m.id AND mc.chapter_id = ${chapterId}))
+    ORDER BY m.name`;
+  const today = todayCentral();
+  return rows
+    .map((r) => ({ ...r, lapsed: r.payment_status !== "comped" && (r.payment_status === "past due" || (!!r.paid_through && r.paid_through < today) || (!r.paid_through && r.payment_status !== "current")) }))
+    .sort((a, b) => Number(b.lapsed) - Number(a.lapsed) || (a.paid_through ?? "").localeCompare(b.paid_through ?? ""));
+}

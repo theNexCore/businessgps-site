@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, posts, upcomingMeetings } from "@/lib/members/queries";
+import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, posts, upcomingMeetings } from "@/lib/members/queries";
+import { MembersGlance } from "@/components/members/MembersGlance";
 import { chapters } from "@/data/chapters";
 import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
 import { pendingEvents } from "@/lib/members/queries";
@@ -47,6 +48,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     ? await Promise.all([membershipsFor(active.map((p) => p.id)), paymentTotals(active.map((p) => p.id))])
     : [[], []];
   const paidBy = new Map(totals.map((t) => [t.member_id, t]));
+  const glance = admin ? await membersAtAGlance(showAll ? null : filter) : [];
   const filterName = showAll ? "All chapters" : chapters.find((c) => c.id === filter)?.name ?? filter;
   const chapterName = (id: string) => chapters.find((c) => c.id === id)?.name ?? id;
   const small = `${inputClass} mt-0 py-2 text-sm`;
@@ -62,6 +64,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           Preview as member →
         </Link>
       </div>
+      {admin && glance.length > 0 && <MembersGlance rows={glance} chapterName={chapterName} />}
       {pending.length > 0 && (
         <Card eyebrow="Waiting on you" title={`Approve new accounts (${pending.length})`}>
           <ul className="divide-y divide-faint">
