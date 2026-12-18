@@ -67,13 +67,13 @@ export default async function MembersHome() {
           {weeks.map((w) => {
             const wf = filesFor(w.row);
             return (
-              <Card key={w.label} eyebrow={w.label} title={w.off ? "No meeting" : w.topic}>
+              <Card key={w.label} eyebrow={w.label} title={w.off ? "No meeting" : w.topic.title}>
                 <p className="text-lg font-bold text-blue">{fmtDate(w.date, { weekday: "long", month: "long", day: "numeric" })}</p>
                 {w.off ? (
                   <p className="mt-1 text-navy/70">{w.row?.title.replace(/^No meeting\s*·\s*/, "")}</p>
                 ) : (
                   <>
-                    {w.row?.title && w.row.title !== w.topic && <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-navy/60">{w.row.title}</p>}
+                    {w.topic.detail && <p className="mt-1 text-sm font-semibold text-navy/70">{w.topic.detail}</p>}
                     {w.row?.summary && <p className="mt-3 text-navy/80">{w.row.summary}</p>}
                     {w.row?.prep && (
                       <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
@@ -93,7 +93,7 @@ export default async function MembersHome() {
                   </>
                 )}
                 {w.label === "Next week" && backOn && (
-                  <p className="mt-4 text-sm font-bold text-navy">Back {fmtDate(backOn.date, { weekday: "long", month: "long", day: "numeric" })} · {backOn.topic}</p>
+                  <p className="mt-4 text-sm font-bold text-navy">Back {fmtDate(backOn.date, { weekday: "long", month: "long", day: "numeric" })} · {backOn.topic.title}</p>
                 )}
               </Card>
             );

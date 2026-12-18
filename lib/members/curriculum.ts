@@ -1,16 +1,13 @@
 import { chapters } from "@/data/chapters";
 
-/** Focus10 topic for each month (fiscal year Nov–Oct). Index = JS month (0 = Jan). */
-const FOCUS10 = [
-  "Tracking", "Purpose", "Well-Being", "Check-In", "Presence", "Processes",
-  "Consistency", "Voice", "You", "Assess, Evolve, Grow", "Protection", "Associations",
-];
+import months from "@/data/curriculum.json";
 
-/** LINK letter for each month: L Nov/Mar/Jul, I Dec/Apr/Aug, N Jan/May/Sep, K Feb/Jun/Oct. */
-const LINK = [
-  "Nurture", "Kindle", "Listen", "Invest", "Nurture", "Kindle",
-  "Listen", "Invest", "Nurture", "Kindle", "Listen", "Invest",
-];
+/**
+ * Month-by-month curriculum, copied from the Google Sheet
+ * "*** BusinessGPS — 3-Year Curriculum Week by Week" (2027–2029 Annual Overview tabs).
+ */
+type MonthPlan = { focus10: string; focus: string; principle: string; link: string; linkSubject: string };
+const PLAN = months as Record<string, MonthPlan>;
 
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
@@ -45,15 +42,15 @@ export function weekOfMonth(date: string, weekday: number, cancelled: Set<string
   return n;
 }
 
-/** The curriculum topic for a meeting date and week number. */
-export function curriculumTopic(date: string, week: number): string {
-  const m = fromKey(date).getUTCMonth();
+/** The curriculum topic (title + one-line detail) for a meeting date and week number. */
+export function curriculumTopic(date: string, week: number): { title: string; detail: string } {
+  const p = PLAN[date.slice(0, 7)];
   switch (week) {
-    case 1: return `Focus10 · ${FOCUS10[m]}`;
-    case 2: return "Book & Principle";
-    case 3: return "Spotlights";
-    case 4: return `LINK · ${LINK[m]}`;
-    default: return "Speed Networking";
+    case 1: return p ? { title: `Focus10 · ${p.focus10}`, detail: p.focus } : { title: "Focus10", detail: "" };
+    case 2: return { title: "Principle", detail: p?.principle ?? "" };
+    case 3: return { title: "Spotlights", detail: "" };
+    case 4: return p ? { title: `LINK · ${p.link}`, detail: p.linkSubject } : { title: "LINK", detail: "" };
+    default: return { title: "Speed Networking", detail: "" };
   }
 }
 
