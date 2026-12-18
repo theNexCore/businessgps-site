@@ -1,17 +1,26 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, nextMeeting, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
-import { canSeeMaterial } from "@/lib/members/db";
+import { canSeeMaterial, type Meeting } from "@/lib/members/db";
+import { ReadingPicker } from "@/components/members/ReadingPicker";
+import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, weekOfMonth } from "@/lib/members/curriculum";
+
+const dayKey = (d: string | Date) => (typeof d === "string" ? d : d.toISOString()).slice(0, 10);
+const plusDays = (k: string, n: number) => { const d = new Date(`${k}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export const metadata = { title: "Home" };
 
 export default async function MembersHome() {
   const me = await requireMember();
-  const [meeting, upcoming, att, stats, feed, recentWins, book, files, upcomingBook, spots] = await Promise.all([
-    nextMeeting(me.chapter_id),
+  const today = todayCentral();
+  const weekday = chapterWeekday(me.chapter_id) ?? 4;
+  const thisDate = meetingDateInWeek(today, weekday, 0);
+  const nextDate = meetingDateInWeek(today, weekday, 1);
+  const [rows, upcoming, att, stats, feed, recentWins, book, files, upcomingBook, spots, archive] = await Promise.all([
+    meetingsBetween(me.chapter_id, `${thisDate.slice(0, 7)}-01`, plusDays(thisDate, 90)),
     upcomingMeetings(me.chapter_id, 10),
     attendance(me),
     referralStats(me.id),
@@ -21,12 +30,21 @@ export default async function MembersHome() {
     materialsList(me.chapter_id),
     nextBook(me.chapter_id),
     spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
+    pastBooks(me.chapter_id),
   ]);
   const [discussed, discussedNext] = await Promise.all([
     book ? bookDiscussion(me.chapter_id, book.discuss_on) : null,
     upcomingBook ? bookDiscussion(me.chapter_id, upcomingBook.discuss_on) : null,
   ]);
-  const weekFiles = meeting ? files.filter((f) => f.meeting_id === meeting.id && (me.role === "admin" || (canSeeMaterial(f.audience, me) && materialsReleased(f.meets_on)))) : [];
+  const cancelled = new Set(rows.filter((r) => r.cancelled).map((r) => dayKey(r.meets_on)));
+  const weekFor = (date: string) => {
+    const row = rows.find((r) => dayKey(r.meets_on) === date);
+    const week = row?.week ?? weekOfMonth(date, weekday, cancelled);
+    return { date, row, off: cancelled.has(date), topic: curriculumTopic(date, week) };
+  };
+  const weeks = [{ label: "This week", ...weekFor(thisDate) }, { label: "Next week", ...weekFor(nextDate) }];
+  const backOn = weeks[1].off ? weekFor(nextHeldDate(nextDate, weekday, cancelled)) : null;
+  const filesFor = (m?: Meeting) => m ? files.filter((f) => f.meeting_id === m.id && (me.role === "admin" || (canSeeMaterial(f.audience, me) && materialsReleased(f.meets_on)))) : [];
 
   const needsMembership = me.payment_status === "not set up" || me.payment_status === "past due" || me.payment_status === "cancelled";
 
@@ -45,35 +63,48 @@ export default async function MembersHome() {
         </Link>
       )}
       <div className="space-y-6 lg:col-span-2">
-        <Card eyebrow="This week" title={meeting ? meeting.title : "No meeting scheduled"}>
-          {meeting ? (
-            <>
-              <p className="text-lg font-bold text-blue">{fmtDate(meeting.meets_on, { weekday: "long", month: "long", day: "numeric" })}</p>
-              {meeting.focus && <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-navy/60">{meeting.focus}</p>}
-              {meeting.summary && <p className="mt-3 text-navy/80">{meeting.summary}</p>}
-              {meeting.prep && (
-                <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">Your work before the meeting</p>
-                  <p className="mt-2 whitespace-pre-line text-navy">{meeting.prep}</p>
-                </div>
-              )}
-              {weekFiles.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {weekFiles.map((f) => (
-                    <a key={f.id} href={`/members/files/${f.id}`} className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">
-                      {f.title}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-navy/60">Your Chapter Lead hasn’t posted the next meeting yet.</p>
-          )}
-        </Card>
+        <section className="grid gap-6 sm:grid-cols-2">
+          {weeks.map((w) => {
+            const wf = filesFor(w.row);
+            return (
+              <Card key={w.label} eyebrow={w.label} title={w.off ? "No meeting" : w.topic}>
+                <p className="text-lg font-bold text-blue">{fmtDate(w.date, { weekday: "long", month: "long", day: "numeric" })}</p>
+                {w.off ? (
+                  <p className="mt-1 text-navy/70">{w.row?.title.replace(/^No meeting\s*·\s*/, "")}</p>
+                ) : (
+                  <>
+                    {w.row?.title && w.row.title !== w.topic && <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-navy/60">{w.row.title}</p>}
+                    {w.row?.summary && <p className="mt-3 text-navy/80">{w.row.summary}</p>}
+                    {w.row?.prep && (
+                      <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">Your work before the meeting</p>
+                        <p className="mt-2 whitespace-pre-line text-navy">{w.row.prep}</p>
+                      </div>
+                    )}
+                    {wf.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {wf.map((f) => (
+                          <a key={f.id} href={`/members/files/${f.id}`} className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">
+                            {f.title}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+                {w.label === "Next week" && backOn && (
+                  <p className="mt-4 text-sm font-bold text-navy">Back {fmtDate(backOn.date, { weekday: "long", month: "long", day: "numeric" })} · {backOn.topic}</p>
+                )}
+              </Card>
+            );
+          })}
+        </section>
 
-        {book && <BookCard book={book} discussed={discussed} />}
-        {upcomingBook && <BookCard book={upcomingBook} next discussed={discussedNext} />}
+        <ReadingPicker panels={[
+          { key: "this", label: "This month", node: book ? <BookCard bare book={book} discussed={discussed} /> : <p className="text-navy/60">This month’s book hasn’t been posted yet.</p> },
+          { key: "next", label: "Next month", node: upcomingBook ? <BookCard bare book={upcomingBook} next discussed={discussedNext} /> : <p className="text-navy/60">{Number(today.slice(8, 10)) < 20 ? "Next month’s book goes up on the 20th." : "Next month’s book hasn’t been posted yet."}</p> },
+          ...archive.filter((b) => b.id !== book?.id).map((b) => ({ key: `past-${b.id}`, label: `Archive · ${b.month}`, node: <BookCard bare book={b} /> })),
+        ]} />
 
         <Card eyebrow="Chapter news" title="Announcements, events and giveback">
           <PostList items={feed} />

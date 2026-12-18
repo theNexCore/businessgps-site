@@ -2,15 +2,15 @@ import type { Book } from "@/lib/members/db";
 import { Card } from "./fields";
 import { BookAudio } from "./BookAudio";
 
-export function BookCard({ book, next = false, discussed }: { book: Book; next?: boolean; discussed?: string | null }) {
+export function BookCard({ book, next = false, discussed, bare = false }: { book: Book; next?: boolean; discussed?: string | null; bare?: boolean }) {
   const links = [
     { href: book.kindle_url, label: "Kindle" },
     { href: book.paperback_url, label: "Order the book" },
     { href: book.audible_url, label: "Audible" },
   ].filter((l): l is { href: string; label: string } => !!l.href);
 
-  return (
-    <Card eyebrow={`${next ? "Next" : "This"} month’s book · ${book.month}`} title={book.title}>
+  const body = (
+    <>
       {book.author && <p className="-mt-3 font-semibold text-navy/70">by {book.author}</p>}
       {discussed && <p className="mt-2 font-bold text-blue">We discuss it {discussed}</p>}
       {book.why && <p className="mt-2 text-navy/80">{book.why}</p>}
@@ -31,6 +31,17 @@ export function BookCard({ book, next = false, discussed }: { book: Book; next?:
           </a>
         ))}
       </div>
-    </Card>
+    </>
   );
+
+  if (bare) {
+    return (
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue">{book.month}</p>
+        <h3 className="mt-1 mb-4 text-xl font-bold tracking-tight text-navy">{book.title}</h3>
+        {body}
+      </div>
+    );
+  }
+  return <Card eyebrow={`${next ? "Next" : "This"} month’s book · ${book.month}`} title={book.title}>{body}</Card>;
 }

@@ -451,3 +451,34 @@ export async function archiveBooks(chapterId: string): Promise<Array<Book & { ma
     materials: materials.filter((m) => m.month === b.month),
   }));
 }
+
+/** Every meeting row (cancelled included) between two dates. */
+export function meetingsBetween(chapterId: string, from: string, to: string) {
+  return sql<Meeting>`
+    SELECT * FROM meetings WHERE chapter_id = ${chapterId}
+      AND meets_on >= ${from}::date AND meets_on <= ${to}::date
+    ORDER BY meets_on`;
+}
+
+/** Books from months before this one, newest first (one per month, chapter pick first). */
+export async function pastBooks(chapterId: string): Promise<Book[]> {
+  const rows = await sql<Book>`
+    SELECT b.*,
+      m.duration_seconds AS audio_male_duration,
+      f.duration_seconds AS audio_female_duration
+    FROM books b
+    LEFT JOIN materials m ON m.id = b.audio_material_id
+    LEFT JOIN materials f ON f.id = b.audio_alt_material_id
+    WHERE b.chapter_id = ${chapterId} OR b.chapter_id IS NULL
+    ORDER BY (b.chapter_id IS NULL), b.created_at DESC`;
+  const thisMonth = todayCentral().slice(0, 7);
+  const seen = new Set<string>();
+  return rows
+    .filter((b) => {
+      const k = bookMonthKey(b.month);
+      if (!k || k >= thisMonth || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .sort((a, b) => (bookMonthKey(b.month)! > bookMonthKey(a.month)! ? 1 : -1));
+}
