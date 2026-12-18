@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
-import { ensureAllChapterMeetings, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
+import { ensureAllChapterMeetings, markLapsedMembers, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { ReferralAlert } from "@/components/members/ReferralAlert";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
+import { PayPopup } from "@/components/members/PayPopup";
 
 export const metadata: Metadata = { title: { default: "Back Office", template: "%s · Back Office — BusinessGPS" }, robots: { index: false } };
 
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
   await retireLaunchCoaches();
   await ensureAllChapterMeetings();
+  await markLapsedMembers();
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
@@ -25,6 +27,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
     : 0;
   return (
     <div className="bg-wash pb-20">
+      {(me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-4">

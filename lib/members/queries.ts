@@ -549,3 +549,20 @@ export async function membersAtAGlance(chapterId: string | null): Promise<Glance
     .map((r) => ({ ...r, lapsed: r.payment_status !== "comped" && (r.payment_status === "past due" || (!!r.paid_through && r.paid_through < today) || (!r.paid_through && r.payment_status !== "current")) }))
     .sort((a, b) => Number(b.lapsed) - Number(a.lapsed) || (a.paid_through ?? "").localeCompare(b.paid_through ?? ""));
 }
+
+/**
+ * Members marked current with no monthly autopay whose paid month has run out become past due.
+ * (Members on a Square subscription are kept current by the Square webhook.) Once a day.
+ */
+let lapsedChecked = "";
+export async function markLapsedMembers(): Promise<void> {
+  const today = todayCentral();
+  if (lapsedChecked === today) return;
+  await sql`
+    UPDATE members m SET payment_status = 'past due'
+    WHERE m.status = 'active' AND m.payment_status = 'current' AND m.square_subscription_id IS NULL
+      AND GREATEST(m.paid_through,
+            (SELECT (max(p.paid_on) + interval '1 month' - interval '1 day')::date FROM payments p WHERE p.member_id = m.id)
+          ) < ${today}::date`;
+  lapsedChecked = today;
+}
