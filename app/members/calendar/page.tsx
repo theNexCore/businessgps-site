@@ -72,15 +72,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       .map((m) => ({ date: String(m.meets_on).slice(0, 10), week: m.week ?? 1, cancelled: m.cancelled })));
   }
 
-  // Group chapter meetings by month label
-  const meetingsByMonth = new Map<string, typeof chapterMeetings>();
-  for (const m of chapterMeetings) {
-    const d = new Date(m.meets_on + "T12:00:00Z");
-    const label = d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-    const list = meetingsByMonth.get(label) ?? [];
-    list.push(m);
-    meetingsByMonth.set(label, list);
-  }
+  const events = chapterMeetings.filter((m) => !m.cancelled && m.event_type && m.event_type !== "Regular Meeting");
 
   return (
     <div className="pb-16">
@@ -142,37 +134,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
       <p className="mt-8 text-xs text-navy/40">Optional weeks each year: November week 4 and December weeks 4 and 5. Each chapter decides whether to meet, using the provided curriculum.</p>
 
-      {/* My Chapter Calendar */}
-      <div className="mt-12">
-        <h2 className="mb-1 text-lg font-extrabold text-navy">My chapter calendar · {year}</h2>
-        <p className="mb-6 text-sm text-navy/60">Your chapter&rsquo;s actual meeting dates, pulled live from the schedule.</p>
-
-        {chapterMeetings.length === 0 ? (
-          <div className="rounded-2xl border border-faint bg-white p-6 text-navy/60">
-            No meetings on the schedule yet for {year}.
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[...meetingsByMonth.entries()].map(([monthLabel, mtgs]) => (
-              <div key={monthLabel} className="rounded-2xl border border-faint bg-white p-5 shadow-sm">
-                <h3 className="mb-3 text-base font-extrabold text-navy">{monthLabel}</h3>
-                <ul className="space-y-3">
-                  {mtgs.map((m) => (
-                    <li key={m.id} className={`rounded-xl border px-3 py-2 ${m.event_type === "Special Event" || m.event_type === "Social Event" || m.event_type === "Member Event" ? "border-gold/30 bg-gold/5" : "border-faint bg-wash/40"}`}>
-                      <p className="text-xs font-bold text-navy">{fmtFull(m.meets_on)}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-navy/80">{m.title}</p>
-                      {m.event_type && m.event_type !== "Regular Meeting" && (
-                        <p className="mt-0.5 text-xs font-bold text-gold-dark">{m.event_type}</p>
-                      )}
-                      {m.location && <p className="mt-0.5 text-xs text-navy/50">{m.location}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      {/* Chapter events (the weekly meetings are already in the pattern above) */}
+      {events.length > 0 && (
+        <div className="mt-12">
+          <h2 className="mb-1 text-lg font-extrabold text-navy">Chapter events · {year}</h2>
+          <p className="mb-6 text-sm text-navy/60">Special, social and member events on your chapter&rsquo;s calendar.</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((m) => (
+              <li key={m.id} className="rounded-xl border border-gold/30 bg-gold/5 px-3 py-2">
+                <p className="text-xs font-bold text-navy">{fmtFull(String(m.meets_on).slice(0, 10))}</p>
+                <p className="mt-0.5 text-xs font-semibold text-navy/80">{m.title}</p>
+                {m.event_type && <p className="mt-0.5 text-xs font-bold text-gold-dark">{m.event_type}</p>}
+                {m.location && <p className="mt-0.5 text-xs text-navy/50">{m.location}</p>}
+              </li>
             ))}
-          </div>
-        )}
-      </div>
+          </ul>
+        </div>
+      )}
 
       <div className="mt-10 rounded-2xl border border-faint bg-white p-6">
         <p className="font-extrabold text-navy">Have an event your chapter should know about?</p>
