@@ -2,260 +2,334 @@
  "2026-12": {
   "focus10": "Associations",
   "focus": "",
-  "principle": "",
+  "principle": "The Sum of the Five",
   "link": "Invest",
-  "linkSubject": ""
+  "linkSubject": "",
+  "book": "7 Strategies for Wealth & Happiness",
+  "author": "Jim Rohn"
  },
  "2027-01": {
   "focus10": "Purpose",
   "focus": "Ikigai",
   "principle": "Give more in value than you take in payment.",
   "link": "Nurture",
-  "linkSubject": "Ways to nurture professional relationships"
+  "linkSubject": "Ways to nurture professional relationships",
+  "book": "The Go-Giver",
+  "author": "Bob Burg & John David Mann"
  },
  "2027-02": {
   "focus10": "Assess",
   "focus": "Johari Window",
   "principle": "Knowing when to walk away is a skill, not a failure.",
   "link": "Kindle",
-  "linkSubject": "Ways to inspire and support others professionally and personally"
+  "linkSubject": "Ways to inspire and support others professionally and personally",
+  "book": "Quit",
+  "author": "Annie Duke"
  },
  "2027-03": {
   "focus10": "Tracking",
   "focus": "The Hawthorne Effect",
   "principle": "Decide what matters most, then measure it every week.",
   "link": "Listen",
-  "linkSubject": "Active listening — what it is and why most people aren't doing it"
+  "linkSubject": "Active listening — what it is and why most people aren't doing it",
+  "book": "Measure What Matters",
+  "author": "John Doerr"
  },
  "2027-04": {
   "focus10": "Well-being",
   "focus": "Blue Zones",
   "principle": "Happiness is built by what you do each day, not by what happens to you.",
   "link": "Invest",
-  "linkSubject": "Investing your time and ideas in someone right there in the moment"
+  "linkSubject": "Investing your time and ideas in someone right there in the moment",
+  "book": "The How of Happiness",
+  "author": "Sonja Lyubomirsky"
  },
  "2027-05": {
   "focus10": "Consistency",
   "focus": "Kaizen",
   "principle": "Small, smart choices made consistently add up to big results.",
   "link": "Nurture",
-  "linkSubject": "How to stay consistently present in someone's professional life"
+  "linkSubject": "How to stay consistently present in someone's professional life",
+  "book": "The Compound Effect",
+  "author": "Darren Hardy"
  },
  "2027-06": {
   "focus10": "Evolve",
   "focus": "Growth Mindset",
   "principle": "Be willing to rethink what you're sure you know.",
   "link": "Kindle",
-  "linkSubject": "Re-connecting with someone you've lost touch with"
+  "linkSubject": "Re-connecting with someone you've lost touch with",
+  "book": "Think Again",
+  "author": "Adam Grant"
  },
  "2027-07": {
   "focus10": "Processes",
   "focus": "Plan-Do-Check-Act (PDCA)",
   "principle": "Find the bottleneck, because it sets the pace for everything else.",
   "link": "Listen",
-  "linkSubject": "Listening for what's underneath — what people mean vs. what they say"
+  "linkSubject": "Listening for what's underneath — what people mean vs. what they say",
+  "book": "The Goal",
+  "author": "Eliyahu Goldratt"
  },
  "2027-08": {
   "focus10": "Presence",
   "focus": "Mindfulness (Jon Kabat-Zinn)",
   "principle": "Be fully where you are, because that's where your life happens.",
   "link": "Invest",
-  "linkSubject": "The science of full presence"
+  "linkSubject": "The science of full presence",
+  "book": "Wherever You Go, There You Are",
+  "author": "Jon Kabat-Zinn"
  },
  "2027-09": {
   "focus10": "Voice",
   "focus": "Aristotle's Rhetoric (Ethos, Pathos, Logos)",
   "principle": "Live by your own values, even when not everyone approves.",
   "link": "Nurture",
-  "linkSubject": "Small consistent actions compound into deep professional loyalty"
+  "linkSubject": "Small consistent actions compound into deep professional loyalty",
+  "book": "The Courage to Be Disliked",
+  "author": "Ichiro Kishimi & Fumitake Koga"
  },
  "2027-10": {
   "focus10": "Grow",
   "focus": "Maslow's Hierarchy of Needs",
   "principle": "Passion and persistence over the long haul beat raw talent.",
   "link": "Kindle",
-  "linkSubject": "Gratitude as a Kindle tool"
+  "linkSubject": "Gratitude as a Kindle tool",
+  "book": "Grit",
+  "author": "Angela Duckworth"
  },
  "2027-11": {
   "focus10": "Protection",
   "focus": "Prospect Theory (Kahneman & Tversky)",
   "principle": "Slow down on the big decisions, because your first instinct isn't always right.",
   "link": "Listen",
-  "linkSubject": "Listening under pressure — staying present when you disagree"
+  "linkSubject": "Listening under pressure — staying present when you disagree",
+  "book": "Thinking, Fast and Slow",
+  "author": "Daniel Kahneman"
  },
  "2027-12": {
   "focus10": "Associations",
   "focus": "Dunbar's Number",
   "principle": "Build relationships before you need them.",
   "link": "Invest",
-  "linkSubject": "Closing the year with intention — investing in people before January resets"
+  "linkSubject": "Closing the year with intention — investing in people before January resets",
+  "book": "Never Eat Alone",
+  "author": "Keith Ferrazzi"
  },
  "2028-01": {
   "focus10": "Purpose",
   "focus": "Logotherapy (Viktor Frankl)",
   "principle": "People don't buy what you do; they buy why you do it.",
   "link": "Nurture",
-  "linkSubject": "Consistency vs. intensity — why showing up regularly beats showing up big"
+  "linkSubject": "Consistency vs. intensity — why showing up regularly beats showing up big",
+  "book": "Start with Why",
+  "author": "Simon Sinek"
  },
  "2028-02": {
   "focus10": "Assess",
   "focus": "Dunning-Kruger Effect",
   "principle": "Take full responsibility for your results.",
   "link": "Kindle",
-  "linkSubject": "Second and third-degree Kindle — how re-connecting sparks a network effect"
+  "linkSubject": "Second and third-degree Kindle — how re-connecting sparks a network effect",
+  "book": "The Success Principles",
+  "author": "Jack Canfield"
  },
  "2028-03": {
   "focus10": "Tracking",
   "focus": "Goodhart's Law",
   "principle": "Focus on the few actions that drive the goal, and track them weekly.",
   "link": "Listen",
-  "linkSubject": "Mirroring and matching — the neuroscience of how reflecting someone builds rapport"
+  "linkSubject": "Mirroring and matching — the neuroscience of how reflecting someone builds rapport",
+  "book": "The 4 Disciplines of Execution",
+  "author": "Chris McChesney & Sean Covey"
  },
  "2028-04": {
   "focus10": "Well-being",
   "focus": "PERMA Model (Martin Seligman)",
   "principle": "Live the life you want now, so you won't regret it later.",
   "link": "Invest",
-  "linkSubject": "Investing early — why how you show up in the first few conversations matters"
+  "linkSubject": "Investing early — why how you show up in the first few conversations matters",
+  "book": "The Top Five Regrets of the Dying",
+  "author": "Bronnie Ware"
  },
  "2028-05": {
   "focus10": "Consistency",
   "focus": "The 21-Day Habit Myth (Debunked)",
   "principle": "Win the small task first, and the bigger ones follow.",
   "link": "Nurture",
-  "linkSubject": "Accountability as nurture — checking in on someone's goals shows you care"
+  "linkSubject": "Accountability as nurture — checking in on someone's goals shows you care",
+  "book": "Make Your Bed",
+  "author": "Admiral William H. McRaven"
  },
  "2028-06": {
   "focus10": "Evolve",
   "focus": "Kolb's Experiential Learning Cycle",
   "principle": "Change is coming, so move with it instead of waiting for it.",
   "link": "Kindle",
-  "linkSubject": "Timing your re-connection — when people are most receptive and why"
+  "linkSubject": "Timing your re-connection — when people are most receptive and why",
+  "book": "Who Moved My Cheese?",
+  "author": "Spencer Johnson"
  },
  "2028-07": {
   "focus10": "Processes",
   "focus": "Theory of Constraints (Eliyahu Goldratt)",
   "principle": "Do the hardest, most important task first.",
   "link": "Listen",
-  "linkSubject": "Listening for the ask underneath the ask — what people really need"
+  "linkSubject": "Listening for the ask underneath the ask — what people really need",
+  "book": "Eat That Frog!",
+  "author": "Brian Tracy"
  },
  "2028-08": {
   "focus10": "Presence",
   "focus": "Flow State (Mihaly Csikszentmihalyi)",
   "principle": "The present moment is the only place you can act.",
   "link": "Invest",
-  "linkSubject": "Investing in someone's confidence — a well-placed word of belief can change their trajectory"
+  "linkSubject": "Investing in someone's confidence — a well-placed word of belief can change their trajectory",
+  "book": "The Power of Now",
+  "author": "Eckhart Tolle"
  },
  "2028-09": {
   "focus10": "Voice",
   "focus": "Active Listening (Carl Rogers)",
   "principle": "Everyone is selling something, so believe in what you sell.",
   "link": "Nurture",
-  "linkSubject": "Sustainable nurture — supporting others without over-extending yourself"
+  "linkSubject": "Sustainable nurture — supporting others without over-extending yourself",
+  "book": "Sell or Be Sold",
+  "author": "Grant Cardone"
  },
  "2028-10": {
   "focus10": "Grow",
   "focus": "Vygotsky's Zone of Proximal Development",
   "principle": "Success grows from opportunity, timing and thousands of hours of practice.",
   "link": "Kindle",
-  "linkSubject": "Low-tech Kindle — why analog follow-up outperforms digital"
+  "linkSubject": "Low-tech Kindle — why analog follow-up outperforms digital",
+  "book": "Outliers",
+  "author": "Malcolm Gladwell"
  },
  "2028-11": {
   "focus10": "Protection",
   "focus": "Taleb's Barbell Strategy",
   "principle": "Listen first, because people say yes when they feel understood.",
   "link": "Listen",
-  "linkSubject": "Listening across difference — staying curious when someone's experience differs from yours"
+  "linkSubject": "Listening across difference — staying curious when someone's experience differs from yours",
+  "book": "Never Split the Difference",
+  "author": "Chris Voss"
  },
  "2028-12": {
   "focus10": "Associations",
   "focus": "Metcalfe's Law",
   "principle": "Every relationship is built one interaction at a time.",
   "link": "Invest",
-  "linkSubject": "Year-end investment audit — who invested in you, and who did you invest in?"
+  "linkSubject": "Year-end investment audit — who invested in you, and who did you invest in?",
+  "book": "Winning with People",
+  "author": "John C. Maxwell"
  },
  "2029-01": {
   "focus10": "Purpose",
   "focus": "Stoic Telos (Living by Your Highest Aim)",
   "principle": "Focus on what you control and let go of the rest.",
   "link": "Nurture",
-  "linkSubject": "The science of belonging — people stay in a network because of how it makes them feel"
+  "linkSubject": "The science of belonging — people stay in a network because of how it makes them feel",
+  "book": "Meditations (Gregory Hays translation)",
+  "author": "Marcus Aurelius"
  },
  "2029-02": {
   "focus10": "Assess",
   "focus": "The Spotlight Effect",
   "principle": "You are not your thoughts; you are what you do.",
   "link": "Kindle",
-  "linkSubject": "Kindle as legacy — consistent follow-up over years creates your strongest advocates"
+  "linkSubject": "Kindle as legacy — consistent follow-up over years creates your strongest advocates",
+  "book": "Unfu*k Yourself",
+  "author": "Gary John Bishop"
  },
  "2029-03": {
   "focus10": "Tracking",
   "focus": "The Balanced Scorecard",
   "principle": "A simple checklist beats memory under pressure.",
   "link": "Listen",
-  "linkSubject": "Silence as a listening tool — why pausing before you respond makes people feel heard"
+  "linkSubject": "Silence as a listening tool — why pausing before you respond makes people feel heard",
+  "book": "The Checklist Manifesto",
+  "author": "Atul Gawande"
  },
  "2029-04": {
   "focus10": "Well-being",
   "focus": "Harvard Study of Adult Development",
   "principle": "Rest isn't a luxury; it's what your best work runs on.",
   "link": "Invest",
-  "linkSubject": "Investing in someone's vision — asking about the big picture deepens a relationship"
+  "linkSubject": "Investing in someone's vision — asking about the big picture deepens a relationship",
+  "book": "Why We Sleep",
+  "author": "Matthew Walker"
  },
  "2029-05": {
   "focus10": "Consistency",
   "focus": "Seinfeld's Don't Break the Chain",
   "principle": "Get one percent better every day, and let it compound.",
   "link": "Nurture",
-  "linkSubject": "The ripple effect — nurturing one person well influences how they treat everyone around them"
+  "linkSubject": "The ripple effect — nurturing one person well influences how they treat everyone around them",
+  "book": "Atomic Habits",
+  "author": "James Clear"
  },
  "2029-06": {
   "focus10": "Evolve",
   "focus": "The Lindy Effect",
   "principle": "The habits that got you this far may be what's holding you back.",
   "link": "Kindle",
-  "linkSubject": "Building a Kindle system — making re-connection a habit, not a reaction"
+  "linkSubject": "Building a Kindle system — making re-connection a habit, not a reaction",
+  "book": "What Got You Here Won't Get You There",
+  "author": "Marshall Goldsmith"
  },
  "2029-07": {
   "focus10": "Processes",
   "focus": "Toyota Production System (TPS)",
   "principle": "Work on your business, not just in it.",
   "link": "Listen",
-  "linkSubject": "Listening to build trust — why people share more with those who listen well"
+  "linkSubject": "Listening to build trust — why people share more with those who listen well",
+  "book": "The E-Myth Revisited",
+  "author": "Michael E. Gerber"
  },
  "2029-08": {
   "focus10": "Presence",
   "focus": "Stoic Prosoche (Practice of Attention)",
   "principle": "Protect your focused time, because that's where your best work gets done.",
   "link": "Invest",
-  "linkSubject": "The gift of a question — asking the right question is one of the highest forms of investment"
+  "linkSubject": "The gift of a question — asking the right question is one of the highest forms of investment",
+  "book": "Deep Work",
+  "author": "Cal Newport"
  },
  "2029-09": {
   "focus10": "Voice",
   "focus": "The Pyramid Principle (Barbara Minto)",
   "principle": "Every no brings you one step closer to the next yes.",
   "link": "Nurture",
-  "linkSubject": "Nurturing through transitions — staying connected when someone's business or life is changing"
+  "linkSubject": "Nurturing through transitions — staying connected when someone's business or life is changing",
+  "book": "Go for No!",
+  "author": "Andrea Waltz & Richard Fenton"
  },
  "2029-10": {
   "focus10": "Grow",
   "focus": "Deliberate Practice (Anders Ericsson)",
   "principle": "Begin with the end in mind.",
   "link": "Kindle",
-  "linkSubject": "The comeback Kindle — reconnecting with someone you've lost touch with"
+  "linkSubject": "The comeback Kindle — reconnecting with someone you've lost touch with",
+  "book": "The 7 Habits of Highly Effective People",
+  "author": "Stephen R. Covey"
  },
  "2029-11": {
   "focus10": "Protection",
   "focus": "The Pre-Mortem (Gary Klein)",
   "principle": "Build so setbacks make you stronger, not just so you survive them.",
   "link": "Listen",
-  "linkSubject": "Listening as leadership — why the most influential people in a room often talk least"
+  "linkSubject": "Listening as leadership — why the most influential people in a room often talk least",
+  "book": "Antifragile",
+  "author": "Nassim Nicholas Taleb"
  },
  "2029-12": {
   "focus10": "Associations",
   "focus": "Strength of Weak Ties (Mark Granovetter)",
   "principle": "People do business with people they know, like and trust.",
   "link": "Invest",
-  "linkSubject": "Three-year investment review — who are the three people you've invested in most?"
+  "linkSubject": "Three-year investment review — who are the three people you've invested in most?",
+  "book": "Endless Referrals",
+  "author": "Bob Burg"
  }
 }

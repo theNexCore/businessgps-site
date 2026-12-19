@@ -6,7 +6,7 @@ import months from "@/data/curriculum.json";
  * Month-by-month curriculum, copied from the Google Sheet
  * "*** BusinessGPS — 3-Year Curriculum Week by Week" (2027–2029 Annual Overview tabs).
  */
-type MonthPlan = { focus10: string; focus: string; principle: string; link: string; linkSubject: string };
+export type MonthPlan = { focus10: string; focus: string; principle: string; link: string; linkSubject: string; book?: string; author?: string };
 const PLAN = months as Record<string, MonthPlan>;
 
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -73,4 +73,22 @@ export function nextHeldDate(from: string, weekday: number, cancelled: Set<strin
   d.setUTCDate(d.getUTCDate() + ((weekday - d.getUTCDay() + 7) % 7));
   while (cancelled.has(toKey(d))) d.setUTCDate(d.getUTCDate() + 7);
   return toKey(d);
+}
+
+/** The plan for one month ("2027-01"), if the sheet has it. */
+export function monthPlan(month: string): MonthPlan | null {
+  return PLAN[month] ?? null;
+}
+
+/** Every meeting slot in a plan year for a chapter's weekday: date, plan month and week. */
+export function slotsForYear(year: number, weekday: number): { date: string; month: string; week: number }[] {
+  const out: { date: string; month: string; week: number }[] = [];
+  const d = anchor(year, weekday);
+  const end = anchor(year + 1, weekday);
+  while (d < end) {
+    const date = toKey(d);
+    out.push({ date, ...planSlot(date, weekday) });
+    d.setUTCDate(d.getUTCDate() + 7);
+  }
+  return out;
 }

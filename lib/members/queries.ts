@@ -380,11 +380,12 @@ export type ChapterMeeting = {
   event_type: string | null;
   location: string | null;
   cancelled: boolean;
+  week: number | null;
 };
 
 export function chapterMeetingsInYear(chapterId: string, year: number) {
   return sql<ChapterMeeting>`
-    SELECT id, meets_on, title, event_type, location, cancelled FROM meetings
+    SELECT id, meets_on, title, event_type, location, cancelled, week FROM meetings
     WHERE chapter_id = ${chapterId}
       AND meets_on >= ${`${year}-01-01`}::date
       AND meets_on <= ${`${year}-12-31`}::date
