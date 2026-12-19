@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
 import { chapterMeetingsInYear, todayCentral } from "@/lib/members/queries";
-import { chapterWeekday, monthPlan, slotsForYear } from "@/lib/members/curriculum";
+import { chapterWeekday, isOptionalWeek, monthPlan, slotsForYear } from "@/lib/members/curriculum";
 
 export const metadata: Metadata = { title: "Calendar & Training" };
 
@@ -121,7 +121,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </div>
             <ul className="space-y-2">
               {slots.map(({ date, week: w, cancelled }) => {
-                const optional = month.endsWith("-12") && w >= 4;
+                const optional = isOptionalWeek(month, w);
                 return (
                   <li key={date} className={`flex items-start gap-3 rounded-xl border px-3 py-2 ${cancelled || optional ? "opacity-50" : ""} ${THEME[w]?.color ?? ""}`}>
                     <span className="mt-0.5 text-xs font-bold opacity-60">W{w}</span>
@@ -140,7 +140,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <p className="mt-8 text-xs text-navy/40">Holiday weeks (Thanksgiving, Christmas, New Year&rsquo;s) are optional — chapters may meet with provided curriculum.</p>
+      <p className="mt-8 text-xs text-navy/40">Four optional weeks each year: July week 1, November week 4, and December weeks 4 and 5. Each chapter decides whether to meet, using the provided curriculum.</p>
 
       {/* My Chapter Calendar */}
       <div className="mt-12">
