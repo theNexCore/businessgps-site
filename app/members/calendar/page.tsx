@@ -140,7 +140,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <p className="mt-8 text-xs text-navy/40">Four optional weeks each year: July week 1, November week 4, and December weeks 4 and 5. Each chapter decides whether to meet, using the provided curriculum.</p>
+      <p className="mt-8 text-xs text-navy/40">Optional weeks each year: November week 4 and December weeks 4 and 5. Each chapter decides whether to meet, using the provided curriculum.</p>
 
       {/* My Chapter Calendar */}
       <div className="mt-12">

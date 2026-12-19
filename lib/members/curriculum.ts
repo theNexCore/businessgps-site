@@ -93,8 +93,8 @@ export function slotsForYear(year: number, weekday: number): { date: string; mon
   return out;
 }
 
-/** The four optional (holiday) weeks each year: July wk 1, November wk 4, December wks 4 and 5. Each chapter decides. */
+/** Optional (holiday) weeks each year: November wk 4 and December wks 4 and 5. Each chapter decides. */
 export function isOptionalWeek(month: string, week: number): boolean {
   const m = month.slice(5, 7);
-  return (m === "07" && week === 1) || (m === "11" && week === 4) || (m === "12" && week >= 4);
+  return (m === "11" && week === 4) || (m === "12" && week >= 4);
 }
