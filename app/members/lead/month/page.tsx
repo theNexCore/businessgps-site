@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
-import { deleteMaterial, markSlotNA, saveBook, saveBookSummary, saveMeeting, uploadMaterial, unmarkSlotNA, uploadSlot } from "@/lib/members/leader-actions";
+import { deleteMaterial, markSlotNA, saveBook, saveBookSummary, saveMeeting, uploadMaterial, unmarkSlotNA } from "@/lib/members/leader-actions";
 import { BookAudio } from "@/components/members/BookAudio";
 import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
 import { BigUpload } from "@/components/members/BigUpload";
+import { SlotUpload } from "@/components/members/SlotUpload";
 import { AudiencePicker } from "@/components/members/AudiencePicker";
 import { Card, Field, TextArea, fmtDate } from "@/components/members/fields";
 import type { MaterialRow } from "@/lib/members/db";
@@ -80,11 +81,7 @@ function SlotRow({ label, hint, file, fields }: { label: string; hint: string; f
         </ActionForm>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <ActionForm action={uploadSlot} className="flex flex-wrap items-center gap-2">
-            {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-            <input name="file" type="file" accept=".pdf,.docx,.pptx" required className="min-w-0 flex-1 text-sm" />
-            <Submit variant={file ? "outline" : "navy"} className="px-4 py-2">{file ? "Replace" : "Upload"}</Submit>
-          </ActionForm>
+          <SlotUpload fields={fields} filled={!!file} />
           <ActionForm action={markSlotNA} className="contents">
             {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <Submit variant="outline" className="px-3 py-2 text-xs">N/A</Submit>

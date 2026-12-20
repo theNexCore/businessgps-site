@@ -757,3 +757,41 @@ export async function registerPopupVideo(input: { url: string; filename: string;
   done();
   return { ok: `Posted. It pops up at every login from ${input.starts} through ${input.ends}, then moves to Archived videos.` };
 }
+
+
+const SLOT_MAX = 20 * 1024 * 1024;
+
+/**
+ * Same as uploadSlot, for a file already uploaded straight to Blob storage from the browser
+ * (so files up to 20 MB get past Vercel's 4.5 MB request limit).
+ */
+export async function registerSlotBlob(input: { url: string; filename: string; slot: string; month: string; week?: number | null; book?: number | null }): Promise<{ ok?: string; error?: string }> {
+  const me = await requireAdmin();
+  const slot = input.slot as Slot;
+  const cfg = SLOTS[slot];
+  if (!cfg) return { error: "Unknown upload." };
+  if (!/^\d{4}-\d{2}$/.test(input.month)) return { error: "Missing month." };
+  const { head, del } = await import("@vercel/blob");
+  let info: { size: number; contentType: string };
+  try { info = await head(input.url); } catch { return { error: "That upload didn’t finish. Try again." }; }
+  if (info.size > SLOT_MAX) { await del(input.url).catch(() => {}); return { error: "That file is over 20 MB." }; }
+  const month = monthLabel(input.month);
+  const week = input.week || null;
+  const standing = slot === "spotlight-teaser";
+  if (slot !== "book-summary" && slot !== "packet" && !standing && !(week && week >= 1 && week <= 5)) return { error: "Missing week." };
+  const title = standing ? cfg.label : week ? `${cfg.label} · ${month.split(" ")[0]}, week ${week}` : `${cfg.label} · ${month}`;
+  const monthOrNull = standing ? null : month;
+  // Replacing: remove the old row (and its stored file).
+  const old = await sql<{ blob_url: string | null }>`
+    DELETE FROM materials WHERE slot = ${slot} AND month IS NOT DISTINCT FROM ${monthOrNull} AND week IS NOT DISTINCT FROM ${week} AND chapter_id IS NULL
+    RETURNING blob_url`;
+  for (const o of old) if (o.blob_url) await del(o.blob_url).catch(() => {});
+  const [row] = await sql<{ id: number }>`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, week, size_bytes, content, blob_url, uploaded_by, slot)
+    VALUES (${title}, ${input.filename}, ${info.contentType}, ${[...cfg.audience]}, NULL, ${monthOrNull}, ${week}, ${info.size}, NULL, ${input.url}, ${me.id}, ${slot})
+    RETURNING id`;
+  if (slot === "book-summary" && input.book)
+    await sql`UPDATE books SET summary_material_id = ${row.id} WHERE id = ${input.book} AND chapter_id IS NULL`;
+  done();
+  return { ok: `${cfg.label} uploaded for every chapter.` };
+}

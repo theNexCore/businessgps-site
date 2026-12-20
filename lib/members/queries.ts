@@ -674,3 +674,19 @@ export function archivedVideos() {
     SELECT id, title, material_id, starts_on::text, ends_on::text FROM popup_videos
     WHERE ends_on < ${todayCentral()}::date ORDER BY ends_on DESC`;
 }
+
+/**
+ * Weekly meeting docs are deleted from storage 120 days after the end of the month they were for.
+ * Standing docs, books, summaries and audio are kept.
+ */
+export async function purgeOldWeeklyDocs(): Promise<number> {
+  const rows = await sql<{ id: number; blob_url: string | null }>`
+    DELETE FROM materials
+    WHERE slot IN ('cover', 'facilitator', 'welcome', 'intro', 'teachable', 'centerpiece', 'clock', 'close', 'handout')
+      AND month IS NOT NULL
+      AND (to_date(month, 'FMMonth YYYY') + interval '1 month' + interval '120 days') < now()
+    RETURNING id, blob_url`;
+  const { del } = await import("@vercel/blob");
+  for (const r of rows) if (r.blob_url) await del(r.blob_url).catch(() => {});
+  return rows.length;
+}

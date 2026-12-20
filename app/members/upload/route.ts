@@ -12,7 +12,7 @@ export async function POST(req: Request) {
         const me = await currentMember();
         if (!me || me.status !== "active" || !isLeader(me)) throw new Error("Leaders only.");
         return {
-          allowedContentTypes: ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "application/pdf", "video/mp4", "video/quicktime", "video/webm"],
+          allowedContentTypes: ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "video/mp4", "video/quicktime", "video/webm"],
           maximumSizeInBytes: 1024 * 1024 * 1024,
           addRandomSuffix: true,
         };
