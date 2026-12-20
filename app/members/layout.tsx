@@ -10,6 +10,8 @@ import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
 import { PayPopup } from "@/components/members/PayPopup";
 import { importPendingDocs } from "@/lib/members/import-docs";
+import { after } from "next/server";
+import { generateBookAudio, pendingBookAudio } from "@/lib/members/book-audio";
 import { SpotlightPopup } from "@/components/members/SpotlightPopup";
 import { VideoPopup } from "@/components/members/VideoPopup";
 import { ApprovalsPopup } from "@/components/members/ApprovalsPopup";
@@ -18,6 +20,9 @@ import { RoleDuties } from "@/components/members/RoleDuties";
 import { SPOTLIGHT_FORMATS } from "@/lib/members/seats";
 import { fmtDate } from "@/components/members/fields";
 
+// Book audio is recorded in the background after a page load; give it room.
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: { default: "Back Office", template: "%s · Back Office — BusinessGPS" }, robots: { index: false } };
 
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
@@ -25,6 +30,9 @@ export default async function MembersLayout({ children }: { children: React.Reac
   await ensureAllChapterMeetings();
   await markLapsedMembers();
   await importPendingDocs().catch(() => {});
+  // Any book with a saved script but no audio starts recording on the next page load.
+  const waitingAudio = await pendingBookAudio().catch(() => [] as number[]);
+  if (waitingAudio.length) after(() => generateBookAudio(waitingAudio[0]));
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   const spotlight = await mySpotlight(me.id);
