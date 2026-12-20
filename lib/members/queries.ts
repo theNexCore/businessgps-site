@@ -584,3 +584,14 @@ export async function markLapsedMembers(): Promise<void> {
           ) < ${today}::date`;
   lapsedChecked = today;
 }
+
+/** This member's spotlight if it's within the next two weeks. */
+export async function mySpotlight(memberId: number): Promise<{ meets_on: string; format: string | null } | null> {
+  const rows = await sql<{ meets_on: string; format: string | null }>`
+    SELECT mt.meets_on::text AS meets_on, s.format
+    FROM spotlights s JOIN meetings mt ON mt.id = s.meeting_id
+    WHERE s.member_id = ${memberId} AND NOT mt.cancelled
+      AND mt.meets_on BETWEEN ${todayCentral()}::date AND ${todayCentral()}::date + 14 -- shows once it's two weeks out
+    ORDER BY mt.meets_on LIMIT 1`;
+  return rows[0] ?? null;
+}

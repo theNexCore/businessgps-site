@@ -29,3 +29,19 @@ export async function submitEvent(_: { ok?: string; error?: string } | undefined
   revalidatePath("/members/lead");
   return { ok: "Event submitted! Chapter leadership will review it." };
 }
+
+/** A member picks the format for their own upcoming spotlight. */
+export async function chooseSpotlightFormat(form: FormData): Promise<void> {
+  const me = await requireMember();
+  const format = clean(form.get("format"));
+  const { SPOTLIGHT_FORMATS } = await import("./seats");
+  if (!(SPOTLIGHT_FORMATS as readonly string[]).includes(format)) return;
+  await sql`
+    UPDATE spotlights s SET format = ${format}
+    FROM meetings mt
+    WHERE s.meeting_id = mt.id AND s.member_id = ${me.id}
+      AND mt.meets_on >= (now() AT TIME ZONE 'America/Chicago')::date AND NOT mt.cancelled
+      AND mt.meets_on = (SELECT min(m2.meets_on) FROM spotlights s2 JOIN meetings m2 ON m2.id = s2.meeting_id
+                         WHERE s2.member_id = ${me.id} AND m2.meets_on >= (now() AT TIME ZONE 'America/Chicago')::date AND NOT m2.cancelled)`;
+  revalidatePath("/members", "layout");
+}

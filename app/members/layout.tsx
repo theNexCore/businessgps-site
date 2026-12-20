@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
-import { ensureAllChapterMeetings, markLapsedMembers, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
+import { ensureAllChapterMeetings, markLapsedMembers, mySpotlight, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { ReferralAlert } from "@/components/members/ReferralAlert";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
 import { PayPopup } from "@/components/members/PayPopup";
+import { SpotlightPopup } from "@/components/members/SpotlightPopup";
+import { SPOTLIGHT_FORMATS } from "@/lib/members/seats";
+import { fmtDate } from "@/components/members/fields";
 
 export const metadata: Metadata = { title: { default: "Back Office", template: "%s · Back Office — BusinessGPS" }, robots: { index: false } };
 
@@ -18,6 +21,8 @@ export default async function MembersLayout({ children }: { children: React.Reac
   await markLapsedMembers();
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
+  const spotlight = await mySpotlight(me.id);
+  const owes = me.payment_status === "past due" || me.payment_status === "not set up";
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
   const today = isLeader(me) ? await todaysMeeting(me.chapter_id) : null;
   const pending = isLeader(me)
@@ -27,7 +32,8 @@ export default async function MembersLayout({ children }: { children: React.Reac
     : 0;
   return (
     <div className="bg-wash pb-20">
-      {(me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
+      {owes && (me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
+      {!owes && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
