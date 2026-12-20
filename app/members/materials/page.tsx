@@ -35,7 +35,7 @@ export default async function MaterialsPage() {
   const me = await requireMember();
   const today = todayCentral();
   const all = await materialsList(me.chapter_id);
-  // Members get two things here: the Spotlight format and prep materials and each month's Month at a glance.
+  // Members get two things here: the Spotlight materials and each month's Month at a glance.
   // Next month's appears on the 20th, same as everything else for next month.
   const thisMonth = today.slice(0, 7);
   const lastVisible = Number(today.slice(8, 10)) >= 20 ? addMonths(thisMonth, 1) : thisMonth;
@@ -62,7 +62,7 @@ export default async function MaterialsPage() {
       <Card eyebrow="Leadership" title="Chapter leadership roles">
         {roles.length ? <List items={roles} /> : <p className="text-navy/70">Coming soon.</p>}
       </Card>
-      <Card eyebrow="Spotlight" title="Spotlight format and prep materials">
+      <Card eyebrow="Spotlight" title="Spotlight materials">
         {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
       </Card>
       <Card eyebrow="General" title="General docs">
