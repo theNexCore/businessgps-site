@@ -51,13 +51,26 @@ export async function setMemberStatus(form: FormData) {
   const id = Number(clean(form.get("id")));
   const status = clean(form.get("status"));
   if (!["active", "inactive", "pending", "denied"].includes(status)) return;
+  // Only admins can deactivate. A leader's click becomes a request that an admin approves.
+  if (status === "inactive" && me.role !== "admin") {
+    const rows = await sql<{ name: string }>`
+      UPDATE members SET deactivate_requested_by = ${me.id}, deactivate_requested_at = now()
+      WHERE id = ${id} AND status = 'active'
+        AND EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id})
+      RETURNING name`;
+    if (rows[0]) await routeNotice({ source: "deactivation-request", _subject: `Deactivation request: ${rows[0].name} (asked by ${me.name})`,
+      member: rows[0].name, requested_by: me.name, review: "https://www.ourbizgps.com/members/lead" }).catch(() => undefined);
+    done();
+    return;
+  }
   const denied = status === "denied";
   const before = (await sql<{ status: string; name: string; email: string }>`SELECT status, name, email FROM members WHERE id = ${id}`)[0];
   const rows = await sql<{ id: number }>`
     UPDATE members SET status = ${status},
       denied_reason = CASE WHEN ${denied} THEN ${orNull(clean(form.get("reason")))} ELSE NULL END,
       denied_by = CASE WHEN ${denied} THEN ${me.id}::int ELSE NULL END,
-      denied_at = CASE WHEN ${denied} THEN now() ELSE NULL END
+      denied_at = CASE WHEN ${denied} THEN now() ELSE NULL END,
+      deactivate_requested_by = NULL, deactivate_requested_at = NULL
     WHERE id = ${id}
       AND (${me.role === "admin"} OR EXISTS (SELECT 1 FROM member_chapters WHERE member_id = ${id} AND chapter_id = ${me.chapter_id}))
     RETURNING id`;
@@ -593,5 +606,14 @@ export async function rejectEvent(form: FormData) {
   const id = Number(clean(form.get("id")));
   if (!id) return;
   await sql`DELETE FROM meetings WHERE id = ${id} AND status = 'pending'`;
+  done();
+}
+
+
+/** Admin turns down a leader's deactivation request; the member stays active. */
+export async function rejectDeactivation(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  await sql`UPDATE members SET deactivate_requested_by = NULL, deactivate_requested_at = NULL WHERE id = ${id}`;
   done();
 }

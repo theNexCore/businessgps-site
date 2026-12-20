@@ -595,3 +595,12 @@ export async function mySpotlight(memberId: number): Promise<{ meets_on: string;
     ORDER BY mt.meets_on LIMIT 1`;
   return rows[0] ?? null;
 }
+
+/** Members a leader has asked to deactivate, waiting on an admin. */
+export function deactivationRequests() {
+  return sql<{ id: number; name: string; chapter_id: string; requested_by: string | null; requested_at: string }>`
+    SELECT m.id, m.name, m.chapter_id, r.name AS requested_by, m.deactivate_requested_at::text AS requested_at
+    FROM members m LEFT JOIN members r ON r.id = m.deactivate_requested_by
+    WHERE m.deactivate_requested_at IS NOT NULL AND m.status = 'active'
+    ORDER BY m.deactivate_requested_at`;
+}

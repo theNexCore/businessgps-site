@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, posts, upcomingMeetings } from "@/lib/members/queries";
+import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, posts, upcomingMeetings } from "@/lib/members/queries";
 import { MembersGlance } from "@/components/members/MembersGlance";
 import { chapters } from "@/data/chapters";
-import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
+import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, rejectDeactivation, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
 import { pendingEvents } from "@/lib/members/queries";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -49,6 +49,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     : [[], []];
   const paidBy = new Map(totals.map((t) => [t.member_id, t]));
   const glance = admin ? await membersAtAGlance(showAll ? null : filter) : [];
+  const deactivations = admin ? await deactivationRequests() : [];
   const filterName = showAll ? "All chapters" : chapters.find((c) => c.id === filter)?.name ?? filter;
   const chapterName = (id: string) => chapters.find((c) => c.id === id)?.name ?? id;
   const small = `${inputClass} mt-0 py-2 text-sm`;
@@ -64,6 +65,23 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           Preview as member →
         </Link>
       </div>
+      {deactivations.length > 0 && (
+        <Card eyebrow="Waiting on you" title={`Deactivation requests (${deactivations.length})`}>
+          <ul className="divide-y divide-faint">
+            {deactivations.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <p><span className="font-bold">{d.name}</span> <span className="text-navy/60">· {chapterName(d.chapter_id)} · asked by {d.requested_by ?? "a leader"}</span></p>
+                <div className="flex gap-2">
+                  <form action={setMemberStatus}><input type="hidden" name="id" value={d.id} /><input type="hidden" name="status" value="inactive" />
+                    <button className="rounded-full bg-redink px-4 py-2 text-sm font-bold text-white">Approve: deactivate</button></form>
+                  <form action={rejectDeactivation}><input type="hidden" name="id" value={d.id} />
+                    <button className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">Keep active</button></form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {admin && glance.length > 0 && <MembersGlance rows={glance} chapterName={chapterName} />}
       {pending.length > 0 && (
         <Card eyebrow="Waiting on you" title={`Approve new accounts (${pending.length})`}>
@@ -233,7 +251,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                             <div className="flex items-center gap-4">
                               {p.id !== me.id && (
                                 <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
-                                  <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
+                                  <button className="text-xs font-bold text-redink hover:underline">{admin ? "Deactivate" : "Ask to deactivate"}</button></form>
                               )}
                             </div>
                           </div>
@@ -348,7 +366,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                     </p>}
                     {p.id !== me.id && (
                       <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
-                        <button className="text-xs font-bold text-redink hover:underline">Deactivate</button></form>
+                        <button className="text-xs font-bold text-redink hover:underline">{admin ? "Deactivate" : "Ask to deactivate"}</button></form>
                     )}
                   </div>
                 </div>
