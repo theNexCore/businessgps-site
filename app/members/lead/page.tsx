@@ -20,16 +20,18 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const { chapter: requested, status: statusFilter, spot: spotRequested } = await searchParams;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
+  // The chapter's meetings, posts, files and referrals follow the chapter picked at the top.
+  const viewChapter = showAll ? me.chapter_id : filter;
   const [people, att, meetings, feed, files, book, refs, weekRows, pendingEvts] = await Promise.all([
     showAll ? allMembers(true) : chapterMembers(filter, true),
     showAll ? Promise.resolve([]) : chapterAttendance(filter),
-    upcomingMeetings(me.chapter_id, 10, null),
-    posts(me.chapter_id, 30),
-    materialsList(me.chapter_id),
-    currentBook(me.chapter_id),
-    chapterReferrals(me.chapter_id),
-    recentMeetings(me.chapter_id, 20),
-    pendingEvents(me.chapter_id),
+    upcomingMeetings(viewChapter, 10, null),
+    posts(viewChapter, 30),
+    materialsList(viewChapter),
+    currentBook(viewChapter),
+    chapterReferrals(viewChapter),
+    recentMeetings(viewChapter, 20),
+    pendingEvents(viewChapter),
   ]);
   const [states, denied] = admin ? await Promise.all([chapterStates(), deniedMembers()]) : [[], []];
   // Spotlights have their own chapter picker; it starts on the chapter picked at the top.
@@ -544,6 +546,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         <Card eyebrow="Calendar" title="Add or edit a meeting">
           <p className="mb-4 text-sm text-navy/65">Same date overwrites that meeting. “Work before the meeting” shows on every member’s home page.</p>
           <ActionForm action={saveMeeting} className="space-y-4" resetOnSuccess>
+            <input type="hidden" name="chapter" value={viewChapter} />
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Date" name="meets_on" type="date" required />
               <Field label="Focus" name="focus" placeholder="Focus10 · Associations" />
