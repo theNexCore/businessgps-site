@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireLeader } from "@/lib/members/dal";
 import { sqlRaw, MEMBER_COLUMNS, PAYMENT_LABELS, type Member } from "@/lib/members/db";
-import { attendanceHistory, membershipsFor, paymentsFor, referralStats } from "@/lib/members/queries";
+import { attendanceHistory, memberDocs, membershipsFor, paymentsFor, referralStats } from "@/lib/members/queries";
+import { SignedDocUpload } from "@/components/members/SignedDocUpload";
 import { chapters } from "@/data/chapters";
 import { Card, fmtDate, money } from "@/components/members/fields";
 
@@ -33,6 +34,10 @@ export default async function MemberDetail({ params, searchParams }: { params: P
   const total = pays.reduce((s, x) => s + x.amount_cents, 0);
   const chapterName = (c: string) => chapters.find((x) => x.id === c)?.name ?? c;
   const statusColor = p.payment_status === "past due" ? "text-redink" : p.payment_status === "current" ? "text-tealink" : "text-navy";
+
+  const docs = admin ? await memberDocs([id]) : [];
+  const docOn = (kind: string) => { const d = docs.find((x) => x.kind === kind); return d ? fmtDate(d.uploaded_at.slice(0, 10), { month: "short", day: "numeric", year: "numeric" }) : null; };
+  const isLeadership = memberships.some((x) => x.seat) || p.role !== "member";
 
   return (
     <div className="space-y-6">
@@ -65,6 +70,16 @@ export default async function MemberDetail({ params, searchParams }: { params: P
           </div>
         )}
       </Card>
+
+      {admin && (
+        <Card eyebrow="Signed agreements" title="Expectation sheets">
+          <p className="text-sm text-navy/60">On your phone, tap the button to take a picture of the signed sheet.</p>
+          <ul className="mt-2 divide-y divide-faint">
+            <SignedDocUpload memberId={id} kind="member-expectations" label="Member expectations (signed)" onFile={docOn("member-expectations")} />
+            {isLeadership && <SignedDocUpload memberId={id} kind="leadership-expectations" label="Leadership expectations (signed)" onFile={docOn("leadership-expectations")} />}
+          </ul>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card eyebrow={chapterName(chapter)} title="Attendance">

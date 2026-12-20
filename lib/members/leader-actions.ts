@@ -647,3 +647,24 @@ export async function decideChapterAdd(form: FormData) {
   await sql`DELETE FROM chapter_add_requests WHERE member_id = ${id} AND chapter_id = ${chapter}`;
   done();
 }
+
+const DOC_KINDS = ["member-expectations", "leadership-expectations"] as const;
+
+/** Admin uploads a member's signed expectations sheet (photo or PDF). Replaces any earlier one. */
+export async function uploadMemberDoc(form: FormData): Promise<{ ok?: string; error?: string }> {
+  const me = await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const kind = clean(form.get("kind"));
+  if (!id || !(DOC_KINDS as readonly string[]).includes(kind)) return { error: "Unknown document." };
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file or take a photo." };
+  if (file.size > MAX_UPLOAD) return { error: "That file is over 4 MB." };
+  const buf = Buffer.from(await file.arrayBuffer());
+  await sql`
+    INSERT INTO member_docs (member_id, kind, filename, content_type, size_bytes, content, uploaded_by)
+    VALUES (${id}, ${kind}, ${file.name || `${kind}.jpg`}, ${file.type || "application/octet-stream"}, ${buf.length}, ${buf}, ${me.id})
+    ON CONFLICT (member_id, kind) DO UPDATE SET filename = EXCLUDED.filename, content_type = EXCLUDED.content_type,
+      size_bytes = EXCLUDED.size_bytes, content = EXCLUDED.content, uploaded_by = EXCLUDED.uploaded_by, uploaded_at = now()`;
+  done();
+  return { ok: "Saved." };
+}

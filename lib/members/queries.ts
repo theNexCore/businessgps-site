@@ -542,6 +542,7 @@ export type GlanceRow = {
   id: number; name: string; chapter_id: string; payment_status: string;
   last_paid: string | null; last_amount: number | null; total_cents: number;
   recurring: boolean; paid_through: string | null; lapsed: boolean;
+  leadership: boolean; member_signed: boolean; leader_signed: boolean;
 };
 
 /**
@@ -555,7 +556,10 @@ export async function membersAtAGlance(chapterId: string | null): Promise<Glance
            lp.paid_on::text AS last_paid, lp.amount_cents AS last_amount,
            COALESCE(t.total, 0)::int AS total_cents,
            (m.square_subscription_id IS NOT NULL) AS recurring,
-           GREATEST(m.paid_through, (lp.paid_on + interval '1 month' - interval '1 day')::date)::text AS paid_through
+           GREATEST(m.paid_through, (lp.paid_on + interval '1 month' - interval '1 day')::date)::text AS paid_through,
+           (m.role <> 'member' OR EXISTS (SELECT 1 FROM member_chapters x WHERE x.member_id = m.id AND x.seat IS NOT NULL)) AS leadership,
+           EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'member-expectations') AS member_signed,
+           EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'leadership-expectations') AS leader_signed
     FROM members m
     LEFT JOIN LATERAL (SELECT paid_on, amount_cents FROM payments p WHERE p.member_id = m.id ORDER BY paid_on DESC LIMIT 1) lp ON true
     LEFT JOIN LATERAL (SELECT sum(amount_cents) AS total FROM payments p WHERE p.member_id = m.id) t ON true
@@ -620,4 +624,10 @@ export async function adminApprovalsWaiting(): Promise<number> {
           + (SELECT count(*) FROM chapter_add_requests)
           + (SELECT count(*) FROM members WHERE deactivate_requested_at IS NOT NULL AND status = 'active'))::int AS n`;
   return r[0]?.n ?? 0;
+}
+
+/** Which signed expectation sheets are on file, per member. */
+export function memberDocs(ids: number[]) {
+  return sql<{ member_id: number; kind: string; uploaded_at: string }>`
+    SELECT member_id, kind, uploaded_at::text FROM member_docs WHERE member_id = ANY(${ids})`;
 }

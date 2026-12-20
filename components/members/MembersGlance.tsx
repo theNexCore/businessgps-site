@@ -7,7 +7,7 @@ export function MembersGlance({ rows, chapterName }: { rows: GlanceRow[]; chapte
   return (
     <Card eyebrow="Members at a glance" title={`${rows.length} active · ${lapsed} need${lapsed === 1 ? "s" : ""} attention`}>
       <div className="-mx-2 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="text-xs font-bold uppercase tracking-wider text-navy/55">
               <th className="px-2 py-2">Member</th>
@@ -16,6 +16,7 @@ export function MembersGlance({ rows, chapterName }: { rows: GlanceRow[]; chapte
               <th className="px-2 py-2">Last paid</th>
               <th className="px-2 py-2">Paid through</th>
               <th className="px-2 py-2">Monthly autopay</th>
+              <th className="px-2 py-2">Signed sheets</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-faint">
@@ -29,6 +30,10 @@ export function MembersGlance({ rows, chapterName }: { rows: GlanceRow[]; chapte
                 <td className="px-2 py-2">{r.last_paid ? `${money(r.last_amount ?? 0)} · ${fmtDate(r.last_paid)}` : "—"}</td>
                 <td className={`px-2 py-2 ${r.lapsed ? "font-bold text-redink" : ""}`}>{r.paid_through ? fmtDate(r.paid_through) : "—"}</td>
                 <td className="px-2 py-2">{r.recurring ? "Yes" : <span className="font-bold text-redink">No</span>}</td>
+                <td className="px-2 py-2">
+                  <span className={r.member_signed ? "text-tealink" : "font-bold text-redink"}>Member {r.member_signed ? "✓" : "✗"}</span>
+                  {r.leadership && <span className={`ml-2 ${r.leader_signed ? "text-tealink" : "font-bold text-redink"}`}>Leader {r.leader_signed ? "✓" : "✗"}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
