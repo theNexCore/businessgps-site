@@ -42,6 +42,7 @@ export default async function MaterialsPage() {
     .filter((m) => m.slot === "packet" && m.filename !== "__na__" && m.month && (bookMonthKey(m.month) ?? "9999") <= lastVisible)
     .sort((a, b) => (bookMonthKey(b.month!) ?? "").localeCompare(bookMonthKey(a.month!) ?? ""));
 
+
   return (
     <div className="space-y-6">
       <Card eyebrow="Spotlight" title="Spotlight teaser">

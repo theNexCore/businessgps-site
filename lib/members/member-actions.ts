@@ -45,3 +45,11 @@ export async function chooseSpotlightFormat(form: FormData): Promise<void> {
                          WHERE s2.member_id = ${me.id} AND m2.meets_on >= (now() AT TIME ZONE 'America/Chicago')::date AND NOT m2.cancelled)`;
   revalidatePath("/members", "layout");
 }
+
+/** A seat holder confirms they've read their role. */
+export async function acknowledgeSeat(form: FormData): Promise<void> {
+  const me = await requireMember();
+  const seat = clean(form.get("seat"));
+  await sql`UPDATE member_chapters SET seat_acknowledged = ${seat} WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id} AND seat = ${seat}`;
+  revalidatePath("/members", "layout");
+}

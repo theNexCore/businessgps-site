@@ -11,6 +11,8 @@ import { chapters } from "@/data/chapters";
 import { PayPopup } from "@/components/members/PayPopup";
 import { SpotlightPopup } from "@/components/members/SpotlightPopup";
 import { ApprovalsPopup } from "@/components/members/ApprovalsPopup";
+import { SeatPopup } from "@/components/members/SeatPopup";
+import { RoleDuties } from "@/components/members/RoleDuties";
 import { SPOTLIGHT_FORMATS } from "@/lib/members/seats";
 import { fmtDate } from "@/components/members/fields";
 
@@ -24,6 +26,10 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   const spotlight = await mySpotlight(me.id);
   const approvals = me.role === "admin" ? await adminApprovalsWaiting() : 0;
+  // A new seat pops up until they acknowledge it.
+  const seatToAck = me.seat
+    ? ((await sql<{ ack: string | null }>`SELECT seat_acknowledged AS ack FROM member_chapters WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id}`)[0]?.ack === me.seat ? null : me.seat)
+    : null;
   const owes = me.payment_status === "past due" || me.payment_status === "not set up";
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
   const today = isLeader(me) ? await todaysMeeting(me.chapter_id) : null;
@@ -36,7 +42,8 @@ export default async function MembersLayout({ children }: { children: React.Reac
     <div className="bg-wash pb-20">
       {owes && (me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
       {approvals > 0 && <ApprovalsPopup count={approvals} />}
-      {!owes && !approvals && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} />}
+      {!owes && !approvals && seatToAck && <SeatPopup seat={seatToAck}><RoleDuties seat={seatToAck} /></SeatPopup>}
+      {!owes && !approvals && !seatToAck && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-4">

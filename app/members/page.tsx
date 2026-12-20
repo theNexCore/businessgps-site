@@ -4,6 +4,9 @@ import { bookDiscussion, materialsReleased, materialsList, attendance, currentBo
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
+import { RoleDuties } from "@/components/members/RoleDuties";
+import { SEAT_DETAILS } from "@/lib/members/seats";
+import { chapters as allChapters } from "@/data/chapters";
 import { canSeeMaterial, type Meeting } from "@/lib/members/db";
 import { ReadingPicker } from "@/components/members/ReadingPicker";
 import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, planSlot } from "@/lib/members/curriculum";
@@ -52,6 +55,16 @@ export default async function MembersHome() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      {me.seat && SEAT_DETAILS[me.seat] && (
+        <details className="group rounded-[var(--radius-panel)] bg-redink px-6 py-4 text-white lg:col-span-3">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+            <span className="text-lg font-bold">I am the {me.seat} for {allChapters.find((c) => c.id === me.chapter_id)?.name ?? "this chapter"}</span>
+            <span className="text-sm font-bold underline group-open:hidden">My duties as a leader ▾</span>
+            <span className="hidden text-sm font-bold underline group-open:inline">Hide ▴</span>
+          </summary>
+          <div className="mt-4"><RoleDuties seat={me.seat} light /></div>
+        </details>
+      )}
       {stats.fresh > 0 && (
         <Link href="/members/referrals?tab=got" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-tealink px-6 py-4 text-white lg:col-span-3">
           <span className="font-bold">You have {stats.fresh} new referral{stats.fresh > 1 ? "s" : ""} waiting</span>
