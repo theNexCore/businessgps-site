@@ -163,6 +163,8 @@ export type MaterialRow = {
 
 export function canSeeMaterial(audience: string[], m: { seat: string | null; seats?: string[]; role: Role }): boolean {
   const seats = m.seats ?? (m.seat ? [m.seat] : []);
+  // The Chapter Launch Coach sees every chapter document.
+  if (seats.includes("Chapter Launch Coach")) return true;
   const leader = m.role !== "member" || seats.length > 0;
   return audience.some((a) => a === "all" || (a === "leaders" && leader) || seats.includes(a));
 }
