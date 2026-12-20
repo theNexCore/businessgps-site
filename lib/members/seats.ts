@@ -23,7 +23,7 @@ export const LAUNCH_COACH_MONTHS = 6;
 
 export const seatNames = SEATS.map((s) => s.name) as string[];
 
-export const SPOTLIGHT_FORMATS = ["The Presentation", "What I’m Working On", "The Struggle", "The Interview"] as const;
+export const SPOTLIGHT_FORMATS = ["The Presentation", "What I’m Working On", "What I’m Struggling With", "The Interview", "I’ve Got an Idea, and I’d Like to Bounce It Off of You", "Speaker’s Choice"] as const;
 
 /** A guest who reaches this many visits is flagged for a membership conversation. */
 export const GUEST_VISIT_LIMIT = 3;
