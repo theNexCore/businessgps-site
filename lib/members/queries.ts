@@ -659,3 +659,18 @@ export async function spotlightDocId(): Promise<number | null> {
   const r = await sql<{ id: number }>`SELECT id FROM materials WHERE slot = 'spotlight-teaser' AND chapter_id IS NULL AND filename <> '__na__' ORDER BY uploaded_at DESC LIMIT 1`;
   return r[0]?.id ?? null;
 }
+
+/** The pop-up video running today, if any. */
+export async function activePopupVideo(): Promise<{ id: number; title: string; material_id: number } | null> {
+  const r = await sql<{ id: number; title: string; material_id: number }>`
+    SELECT id, title, material_id FROM popup_videos
+    WHERE ${todayCentral()}::date BETWEEN starts_on AND ends_on ORDER BY starts_on DESC, id DESC LIMIT 1`;
+  return r[0] ?? null;
+}
+
+/** Pop-up videos whose run has ended, newest first. */
+export function archivedVideos() {
+  return sql<{ id: number; title: string; material_id: number; starts_on: string; ends_on: string }>`
+    SELECT id, title, material_id, starts_on::text, ends_on::text FROM popup_videos
+    WHERE ends_on < ${todayCentral()}::date ORDER BY ends_on DESC`;
+}

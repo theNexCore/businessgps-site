@@ -1,8 +1,9 @@
 import { requireMember } from "@/lib/members/dal";
 import { SEATS } from "@/lib/members/seats";
 import { ResourceUpload } from "@/components/members/ResourceUpload";
+import { VideoUpload } from "@/components/members/VideoUpload";
 import { type MaterialRow } from "@/lib/members/db";
-import { addMonths, bookMonthKey, materialsList, todayCentral } from "@/lib/members/queries";
+import { addMonths, archivedVideos, bookMonthKey, materialsList, todayCentral } from "@/lib/members/queries";
 import Link from "next/link";
 import { Card } from "@/components/members/fields";
 
@@ -34,7 +35,7 @@ function List({ items }: { items: MaterialRow[] }) {
 export default async function MaterialsPage() {
   const me = await requireMember();
   const today = todayCentral();
-  const all = await materialsList(me.chapter_id);
+  const [all, videos] = await Promise.all([materialsList(me.chapter_id), archivedVideos()]);
   // Members get two things here: the Spotlight materials and each month's Month at a glance.
   // Next month's appears on the 20th, same as everything else for next month.
   const thisMonth = today.slice(0, 7);
@@ -54,6 +55,12 @@ export default async function MaterialsPage() {
       {me.role === "admin" && (
         <Card eyebrow="Admins" title="Upload a standing doc">
           <ResourceUpload seats={SEATS.map((x) => x.name)} />
+        </Card>
+      )}
+      {me.role === "admin" && (
+        <Card eyebrow="Admins" title="Post a pop-up video">
+          <p className="mb-3 text-sm text-navy/65">Pops up every time members log in between the two dates. They can close it each time. After the end date it moves to Archived videos below.</p>
+          <VideoUpload />
         </Card>
       )}
       <Card eyebrow="Expectations" title="What we expect of each other">
@@ -102,6 +109,19 @@ export default async function MaterialsPage() {
       <Card eyebrow="Every month" title="Month at a glance">
         {months.length ? <List items={months} /> : <p className="text-navy/60">This month’s isn’t posted yet.</p>}
       </Card>
+      {videos.length > 0 && (
+        <Card eyebrow="Videos" title="Archived videos">
+          <ul className="space-y-6">
+            {videos.map((v) => (
+              <li key={v.id}>
+                <p className="font-bold text-navy">{v.title}</p>
+                <p className="text-sm text-navy/55">Shown {v.starts_on} to {v.ends_on}</p>
+                <video src={`/members/files/${v.material_id}`} controls preload="none" playsInline className="mt-2 w-full max-w-2xl rounded-2xl bg-black" />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

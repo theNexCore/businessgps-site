@@ -12,8 +12,8 @@ export async function POST(req: Request) {
         const me = await currentMember();
         if (!me || me.status !== "active" || !isLeader(me)) throw new Error("Leaders only.");
         return {
-          allowedContentTypes: ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "application/pdf"],
-          maximumSizeInBytes: 200 * 1024 * 1024,
+          allowedContentTypes: ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "application/pdf", "video/mp4", "video/quicktime", "video/webm"],
+          maximumSizeInBytes: 1024 * 1024 * 1024,
           addRandomSuffix: true,
         };
       },

@@ -739,3 +739,21 @@ export async function eSign(form: FormData): Promise<{ ok?: string; error?: stri
   done();
   return { ok: "Signed. Thank you." };
 }
+
+
+/** Admin posts a pop-up video (already uploaded to Blob) that shows at every login between two dates. */
+export async function registerPopupVideo(input: { url: string; filename: string; title: string; starts: string; ends: string }): Promise<{ ok?: string; error?: string }> {
+  const me = await requireAdmin();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.starts) || !/^\d{4}-\d{2}-\d{2}$/.test(input.ends) || input.ends < input.starts) return { error: "Pick a start date and an end date after it." };
+  const { head } = await import("@vercel/blob");
+  let info: { size: number; contentType: string };
+  try { info = await head(input.url); } catch { return { error: "That upload didn’t finish. Try again." }; }
+  const title = input.title.trim() || input.filename.replace(/\.[^.]+$/, "");
+  const [row] = await sql<{ id: number }>`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, size_bytes, content, blob_url, uploaded_by, slot)
+    VALUES (${title}, ${input.filename}, ${info.contentType}, ${["all"]}, NULL, NULL, ${info.size}, NULL, ${input.url}, ${me.id}, 'video')
+    RETURNING id`;
+  await sql`INSERT INTO popup_videos (title, material_id, starts_on, ends_on) VALUES (${title}, ${row.id}, ${input.starts}, ${input.ends})`;
+  done();
+  return { ok: `Posted. It pops up at every login from ${input.starts} through ${input.ends}, then moves to Archived videos.` };
+}
