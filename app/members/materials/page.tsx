@@ -1,6 +1,7 @@
 import { requireMember } from "@/lib/members/dal";
 import { type MaterialRow } from "@/lib/members/db";
 import { addMonths, bookMonthKey, materialsList, todayCentral } from "@/lib/members/queries";
+import Link from "next/link";
 import { Card } from "@/components/members/fields";
 
 export const metadata = { title: "Materials" };
@@ -46,6 +47,37 @@ export default async function MaterialsPage() {
       <Card eyebrow="Spotlight" title="Spotlight teaser">
         {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
       </Card>
+      <Card eyebrow="How to" title="Sending and using referrals">
+        <div className="space-y-5 text-navy/85">
+          <p>Referrals are how this room pays off. Every one you give or get goes through the back office, so the person on the other end hears about it right away and the whole chapter can see what we&rsquo;re doing for each other.</p>
+          <div>
+            <p className="font-bold text-navy">Give a referral</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Go to <Link href="/members/referrals" className="font-bold text-blue hover:underline">Referrals &amp; Wins</Link> and stay on <b>Give a referral</b>.</li>
+              <li>Not sure who to send it to? Use the directory at the top. Find the industry, and the member who does that work.</li>
+              <li>In <b>I have a referral for&hellip;</b>, pick the member.</li>
+              <li>Add who the referral is, how to reach them, and what they need. Be specific: &ldquo;Needs a new roof estimate this month&rdquo; beats &ldquo;Needs a roofer.&rdquo;</li>
+              <li>Tap <b>Send referral</b>. They get an email right away, and it shows up in their back office. They can reply to that email to reach you.</li>
+            </ol>
+          </div>
+          <div>
+            <p className="font-bold text-navy">When you get one</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Reach out within a day. A referral cools off fast, and someone vouched for you.</li>
+              <li>Open <b>Got a referral</b> and update its status as it moves: <b>Contacted</b>, then <b>Won</b> or <b>Not a fit</b>.</li>
+              <li>If it closes, add the dollar amount. That&rsquo;s how the chapter&rsquo;s numbers add up.</li>
+              <li>Got one in person or by phone? Log it yourself under <b>I received a referral from&hellip;</b> so the person who sent it gets credit.</li>
+              <li>Thank them out loud at the next meeting.</li>
+            </ol>
+          </div>
+          <div>
+            <p className="font-bold text-navy">Need one?</p>
+            <p className="mt-1">Under <b>Need a referral</b>, tell the network what you&rsquo;re looking for. Every member sees it. And when it closes, post it under <b>Wins</b>.</p>
+          </div>
+          <p className="text-sm text-navy/60">A good referral is someone who already needs the work and is expecting the call. A name and a number alone is just a lead.</p>
+        </div>
+      </Card>
+
       <Card eyebrow="Every month" title="Month at a glance">
         {months.length ? <List items={months} /> : <p className="text-navy/60">This month’s isn’t posted yet.</p>}
       </Card>
