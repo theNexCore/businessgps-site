@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { requireAdmin } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
 import { deleteMaterial, markSlotNA, saveBook, saveBookSummary, saveMeeting, uploadMaterial, unmarkSlotNA } from "@/lib/members/leader-actions";
@@ -107,6 +108,11 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
     materialsList(me.chapter_id),
     spotlightsBetween(me.chapter_id, `${key}-01`, `${addMonths(key, 1)}-01`),
   ]);
+  // A book whose audio is waiting (e.g. after adding credits) starts recording when this page opens.
+  if (book?.audio_status === "queued" && book.summary_text) {
+    const { generateBookAudio } = await import("@/lib/members/book-audio");
+    after(() => generateBookAudio(book.id));
+  }
   const held = meetings.filter((x) => !x.cancelled);
   const ids = new Set(meetings.map((x) => x.id));
   const weekFiles = (id: number) => files.filter((f) => f.meeting_id === id);
