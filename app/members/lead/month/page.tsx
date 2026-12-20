@@ -139,7 +139,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Check ok={!!book}>{book ? <>Book of the month: <b>{book.title}</b></> : "Book of the month"}</Check>
           <Check ok={!!book?.summary_material_id}>Book summary attached to the book</Check>
           <Check ok={!!book?.audio_material_id && !!book?.audio_alt_material_id}>Book summary audio (both voices)</Check>
-          <Check ok={!!slotFile("packet")}>Member packet for the month</Check>
+          <Check ok={!!slotFile("packet")}>Month at a glance</Check>
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
           {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
             const missing = WEEK_DOCS.filter((d) => !slotFile(d.slot, w)).length;
@@ -155,6 +155,17 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
 
+        {/* Standing reference docs (not tied to a month) */}
+        <details className="group mb-1" open>
+          <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
+            <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+            Reference docs (every month)
+          </summary>
+          <ul className="mt-1 divide-y divide-faint pl-2">
+            <SlotRow label="Spotlight teaser" hint="For every member. Stays under Materials until you replace it." file={files.find((f) => f.slot === "spotlight-teaser" && f.filename !== "__na__")} fields={{ slot: "spotlight-teaser", month: key }} />
+          </ul>
+        </details>
+
         {/* Monthly section */}
         <details className="group mb-1" open>
           <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
@@ -164,7 +175,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <ul className="mt-1 divide-y divide-faint pl-2">
             <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
               fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
-            <SlotRow label="Member packet (PDF)" hint="The month at a glance, sent to every member." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+            <SlotRow label="Month at a glance (PDF)" hint="For every member. Shows under Materials." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
           </ul>
         </details>
 

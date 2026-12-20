@@ -1,7 +1,7 @@
-import { isLeader, requireMember } from "@/lib/members/dal";
-import { canSeeMaterial, type MaterialRow } from "@/lib/members/db";
-import { materialsList, materialsReleased, todayCentral } from "@/lib/members/queries";
-import { Card, fmtDate } from "@/components/members/fields";
+import { requireMember } from "@/lib/members/dal";
+import { type MaterialRow } from "@/lib/members/db";
+import { addMonths, bookMonthKey, materialsList, todayCentral } from "@/lib/members/queries";
+import { Card } from "@/components/members/fields";
 
 export const metadata = { title: "Materials" };
 
@@ -30,57 +30,25 @@ function List({ items }: { items: MaterialRow[] }) {
 
 export default async function MaterialsPage() {
   const me = await requireMember();
-  const leader = isLeader(me);
   const today = todayCentral();
-  const admin = me.role === "admin";
-  const all = (await materialsList(me.chapter_id)).filter(
-    (m) => (admin || canSeeMaterial(m.audience, me)) && (admin || materialsReleased(m.meets_on, today)),
-  );
-
-  // Week by week: one card per meeting that has files, this week first, then upcoming, then past.
-  const weeks = new Map<number, { meets_on: string; title: string; items: MaterialRow[] }>();
-  for (const m of all.filter((x) => x.meeting_id && x.meets_on)) {
-    const w = weeks.get(m.meeting_id!) ?? { meets_on: m.meets_on!, title: m.meeting_title ?? "", items: [] };
-    w.items.push(m);
-    weeks.set(m.meeting_id!, w);
-  }
-  const ordered = [...weeks.values()];
-  const upcoming = ordered.filter((w) => w.meets_on >= today).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
-  const past = ordered.filter((w) => w.meets_on < today).sort((a, b) => b.meets_on.localeCompare(a.meets_on));
-
-  const general = all.filter((m) => !m.meeting_id);
-  const forAll = general.filter((m) => m.audience.includes("all"));
-  const forMe = general.filter((m) => !m.audience.includes("all"));
+  const all = await materialsList(me.chapter_id);
+  // Members get two things here: the Spotlight teaser and each month's Month at a glance.
+  // Next month's appears on the 20th, same as everything else for next month.
+  const thisMonth = today.slice(0, 7);
+  const lastVisible = Number(today.slice(8, 10)) >= 20 ? addMonths(thisMonth, 1) : thisMonth;
+  const teaser = all.find((m) => m.slot === "spotlight-teaser" && m.filename !== "__na__");
+  const months = all
+    .filter((m) => m.slot === "packet" && m.filename !== "__na__" && m.month && (bookMonthKey(m.month) ?? "9999") <= lastVisible)
+    .sort((a, b) => (bookMonthKey(b.month!) ?? "").localeCompare(bookMonthKey(a.month!) ?? ""));
 
   return (
     <div className="space-y-6">
-      {upcoming.map((w, i) => (
-        <Card key={w.meets_on} eyebrow={i === 0 ? `This week · ${fmtDate(w.meets_on)}` : fmtDate(w.meets_on)} title={w.title}>
-          <List items={w.items} />
-        </Card>
-      ))}
-
-      <Card eyebrow="Everyone" title="Member materials">
-        {forAll.length ? <List items={forAll} /> : <p className="text-navy/60">Nothing here yet.</p>}
+      <Card eyebrow="Spotlight" title="Spotlight teaser">
+        {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
       </Card>
-      {(leader || forMe.length > 0) && (
-        <Card eyebrow={me.seat ?? "Leadership"} title={me.seat ? `For your seat: ${me.seat}` : "For leadership"}>
-          {forMe.length ? <List items={forMe} /> : <p className="text-navy/60">Nothing for your seat yet.</p>}
-        </Card>
-      )}
-
-      {past.length > 0 && (
-        <Card eyebrow="Archive" title="Past weeks">
-          <div className="space-y-5">
-            {past.map((w) => (
-              <div key={w.meets_on}>
-                <p className="text-sm font-bold text-blue">{fmtDate(w.meets_on)} · {w.title}</p>
-                <List items={w.items} />
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
+      <Card eyebrow="Every month" title="Month at a glance">
+        {months.length ? <List items={months} /> : <p className="text-navy/60">This month’s isn’t posted yet.</p>}
+      </Card>
     </div>
   );
 }
