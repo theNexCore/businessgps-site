@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, roleDocId, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, roleDocId, spotlightDocId, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -18,6 +18,7 @@ export const metadata = { title: "Home" };
 export default async function MembersHome() {
   const me = await requireMember();
   await ensureRecurringMeetings(me.chapter_id);
+  const spotDoc = await spotlightDocId();
   const allSeats = [...new Set(me.chapters.flatMap((c) => c.seats ?? (c.seat ? [c.seat] : [])))];
   const roleDocs = Object.fromEntries(await Promise.all(allSeats.map(async (st) => [st, await roleDocId(st)] as const)));
   const today = todayCentral();
@@ -98,6 +99,9 @@ export default async function MembersHome() {
                 ) : (
                   <>
                     {w.topic.detail && <p className="mt-1 text-sm font-semibold text-navy/70">{w.topic.detail}</p>}
+                    {w.topic.title === "Spotlights" && spotDoc && (
+                      <a href={`/members/files/${spotDoc}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-bold text-blue hover:underline">How to prep for your Spotlight →</a>
+                    )}
                     {w.row?.summary && <p className="mt-3 text-navy/80">{w.row.summary}</p>}
                     {w.row?.prep && (
                       <div className="mt-5 rounded-2xl border-l-4 border-redink bg-red/5 p-5">
@@ -182,7 +186,7 @@ export default async function MembersHome() {
         </Card>
 
         {spots.length > 0 && (
-          <Card eyebrow="Spotlights" title="Coming up">
+          <Card eyebrow="Spotlights" title="Coming up" action={spotDoc ? <a href={`/members/files/${spotDoc}`} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-blue hover:underline">How to prep</a> : undefined}>
             <ul className="divide-y divide-faint">
               {spots.map((s) => (
                 <li key={`${s.meeting_id}-${s.member_id}`} className="py-3">

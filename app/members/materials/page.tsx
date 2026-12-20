@@ -52,7 +52,7 @@ export default async function MaterialsPage() {
   return (
     <div className="space-y-6">
       {me.role === "admin" && (
-        <Card eyebrow="Admins" title="Add a resource">
+        <Card eyebrow="Admins" title="Upload a standing doc">
           <ResourceUpload seats={SEATS.map((x) => x.name)} />
         </Card>
       )}

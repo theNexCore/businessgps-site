@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { chooseSpotlightFormat } from "@/lib/members/member-actions";
 
-export function SpotlightPopup({ when, format, formats }: { when: string; format: string | null; formats: readonly string[] }) {
+export function SpotlightPopup({ when, format, formats, prepDoc }: { when: string; format: string | null; formats: readonly string[]; prepDoc?: number | null }) {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
@@ -11,6 +11,7 @@ export function SpotlightPopup({ when, format, formats }: { when: string; format
       <div className="w-full max-w-md rounded-[var(--radius-panel)] bg-white p-8 text-center shadow-2xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">You’re in the spotlight</p>
         <h2 id="spot-title" className="mt-2 text-2xl font-extrabold tracking-tight text-navy">Your spotlight is {when}</h2>
+        {prepDoc && <a href={`/members/files/${prepDoc}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-bold text-blue hover:underline">How to prep for your Spotlight →</a>}
         <p className="mt-3 text-navy/75">You’ll have 13 minutes. {format ? "Your format:" : "Pick how you’d like to do it:"}</p>
         <form action={async (f) => { await chooseSpotlightFormat(f); setOpen(false); }} className="mt-4 space-y-2 text-left">
           {formats.map((x) => (

@@ -63,6 +63,9 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           <span><span className="font-bold">Plan a month</span> <span className="text-white/75">· book, weekly files and meetings, with a checklist of what’s missing</span></span>
           <span className="font-bold">Open →</span>
         </Link>}
+        {admin && <Link href="/members/materials" className="flex items-center gap-2 rounded-[var(--radius-panel)] border-2 border-faint px-6 py-4 font-bold text-navy hover:border-navy">
+          Upload standing docs →
+        </Link>}
         <Link href="/members" className="flex items-center gap-2 rounded-[var(--radius-panel)] border-2 border-faint px-6 py-4 font-bold text-navy hover:border-navy">
           Preview as member →
         </Link>

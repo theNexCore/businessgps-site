@@ -653,3 +653,9 @@ export function expectationDocs() {
     SELECT DISTINCT ON (slot) id, slot, note FROM materials WHERE slot IN ('ref-member', 'ref-leadership') AND chapter_id IS NULL
     ORDER BY slot, uploaded_at DESC`;
 }
+
+/** The current "How to Prep for Your Spotlight" doc, if posted. */
+export async function spotlightDocId(): Promise<number | null> {
+  const r = await sql<{ id: number }>`SELECT id FROM materials WHERE slot = 'spotlight-teaser' AND chapter_id IS NULL AND filename <> '__na__' ORDER BY uploaded_at DESC LIMIT 1`;
+  return r[0]?.id ?? null;
+}
