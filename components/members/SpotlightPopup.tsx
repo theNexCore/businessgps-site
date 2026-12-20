@@ -11,7 +11,7 @@ export function SpotlightPopup({ when, format, formats }: { when: string; format
       <div className="w-full max-w-md rounded-[var(--radius-panel)] bg-white p-8 text-center shadow-2xl">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-redink">You’re in the spotlight</p>
         <h2 id="spot-title" className="mt-2 text-2xl font-extrabold tracking-tight text-navy">Your spotlight is {when}</h2>
-        <p className="mt-3 text-navy/75">You’ll have about 8 to 10 minutes. {format ? "Your format:" : "Pick how you’d like to do it:"}</p>
+        <p className="mt-3 text-navy/75">You’ll have 13 minutes. {format ? "Your format:" : "Pick how you’d like to do it:"}</p>
         <form action={async (f) => { await chooseSpotlightFormat(f); setOpen(false); }} className="mt-4 space-y-2 text-left">
           {formats.map((x) => (
             <label key={x} className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-faint px-4 py-3 font-bold text-navy has-[:checked]:border-navy">

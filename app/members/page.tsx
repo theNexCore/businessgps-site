@@ -5,7 +5,6 @@ import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
 import { RoleDuties } from "@/components/members/RoleDuties";
-import { SEAT_DETAILS } from "@/lib/members/seats";
 import { chapters as allChapters } from "@/data/chapters";
 import { canSeeMaterial, type Meeting } from "@/lib/members/db";
 import { ReadingPicker } from "@/components/members/ReadingPicker";
@@ -55,14 +54,18 @@ export default async function MembersHome() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      {me.seat && SEAT_DETAILS[me.seat] && (
+      {me.chapters.some((c) => c.seat) && (
         <details className="group rounded-[var(--radius-panel)] bg-redink px-6 py-4 text-white lg:col-span-3">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
-            <span className="text-lg font-bold">I am the {me.seat} for {allChapters.find((c) => c.id === me.chapter_id)?.name ?? "this chapter"}</span>
+            <span className="space-y-1">
+              {me.chapters.filter((c) => c.seat).map((c) => (
+                <span key={c.chapter_id} className="block text-lg font-bold">You are the {c.seat} for {allChapters.find((x) => x.id === c.chapter_id)?.name ?? c.chapter_id}</span>
+              ))}
+            </span>
             <span className="text-sm font-bold underline group-open:hidden">My duties as a leader ▾</span>
             <span className="hidden text-sm font-bold underline group-open:inline">Hide ▴</span>
           </summary>
-          <div className="mt-4"><RoleDuties seat={me.seat} light /></div>
+          <div className="mt-4"><RoleDuties seat={me.seat ?? ""} light /></div>
         </details>
       )}
       {stats.fresh > 0 && (

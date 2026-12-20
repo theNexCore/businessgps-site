@@ -45,6 +45,9 @@ export default async function MaterialsPage() {
 
   return (
     <div className="space-y-6">
+      <Card eyebrow="Leadership" title="What is BusinessGPS chapter leadership?">
+        <p className="text-navy/70">Coming soon.</p>
+      </Card>
       <Card eyebrow="Spotlight" title="Spotlight teaser">
         {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
       </Card>
