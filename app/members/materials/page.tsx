@@ -65,6 +65,9 @@ export default async function MaterialsPage() {
       <Card eyebrow="Spotlight" title="Spotlight format and prep materials">
         {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
       </Card>
+      <Card eyebrow="General" title="General docs">
+        {general.length ? <List items={general} /> : <p className="text-navy/60">Flyers and anything else we share will show up here.</p>}
+      </Card>
       <Card eyebrow="How to" title="Sending and using referrals">
         <div className="space-y-5 text-navy/85">
           <p>Referrals are how this room pays off. Every one you give or get goes through the back office, so the person on the other end hears about it right away and the whole chapter can see what we&rsquo;re doing for each other.</p>
@@ -99,11 +102,6 @@ export default async function MaterialsPage() {
       <Card eyebrow="Every month" title="Month at a glance">
         {months.length ? <List items={months} /> : <p className="text-navy/60">This month’s isn’t posted yet.</p>}
       </Card>
-      {general.length > 0 && (
-        <Card eyebrow="More" title="More resources">
-          <List items={general} />
-        </Card>
-      )}
     </div>
   );
 }

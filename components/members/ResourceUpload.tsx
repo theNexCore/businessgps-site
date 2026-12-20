@@ -15,7 +15,7 @@ export function ResourceUpload({ seats }: { seats: string[] }) {
     >
       <label className="text-sm font-bold text-navy">Section
         <select name="section" value={section} onChange={(e) => setSection(e.target.value)} className="mt-1 w-full rounded-xl border-2 border-faint px-3 py-2">
-          <option value="ref-general">More resources</option>
+          <option value="ref-general">General docs (flyers and more)</option>
           <option value="spotlight-teaser">Spotlight format and prep materials</option>
           <option value="ref-member">Expectations · Member Expectations</option>
           <option value="ref-leadership">Expectations · General Leadership Expectations</option>

@@ -63,6 +63,8 @@ export type Member = {
   photo_url: string | null;
   chapter_id: string;
   seat: string | null;
+  /** Every seat held in the active chapter (seat first). */
+  seats?: string[];
   role: Role;
   status: Status;
   must_change_password: boolean;
@@ -71,7 +73,7 @@ export type Member = {
   /** Active chapter's join date (from member_chapters). */
   joined_on: string;
   /** Every chapter this member belongs to, with their seat there. */
-  chapters: { chapter_id: string; seat: string | null }[];
+  chapters: { chapter_id: string; seat: string | null; seats?: string[] }[];
 };
 
 /**
@@ -79,7 +81,7 @@ export type Member = {
  * chapter_id, seat and joined_on come from the membership, not the member row.
  */
 export const MEMBER_COLUMNS =
-  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, m.photo_url, mc.chapter_id, mc.seat, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, mc.joined_on";
+  "m.id, m.email, m.name, m.business, m.industry, m.phone, m.website, m.bio, m.ideal_referral, m.photo_url, mc.chapter_id, mc.seat, (CASE WHEN mc.seat IS NULL THEN mc.extra_seats ELSE array_prepend(mc.seat, mc.extra_seats) END) AS seats, m.role, m.status, m.must_change_password, m.payment_status, m.paid_through, mc.joined_on";
 
 export type Meeting = {
   id: number;
@@ -159,7 +161,8 @@ export type MaterialRow = {
   uploaded_at: Date;
 };
 
-export function canSeeMaterial(audience: string[], m: { seat: string | null; role: Role }): boolean {
-  const leader = m.role !== "member" || !!m.seat;
-  return audience.some((a) => a === "all" || (a === "leaders" && leader) || a === m.seat);
+export function canSeeMaterial(audience: string[], m: { seat: string | null; seats?: string[]; role: Role }): boolean {
+  const seats = m.seats ?? (m.seat ? [m.seat] : []);
+  const leader = m.role !== "member" || seats.length > 0;
+  return audience.some((a) => a === "all" || (a === "leaders" && leader) || seats.includes(a));
 }

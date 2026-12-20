@@ -116,14 +116,17 @@ export async function setMemberStatus(form: FormData) {
 export async function setSeat(form: FormData) {
   const me = await requireLeader();
   const id = Number(clean(form.get("id")));
-  const seat = clean(form.get("seat"));
-  if (seat && !seatNames.includes(seat)) return;
-  // Seats belong to a chapter. Admins can set a seat in any chapter; leaders only in the one they're viewing.
+  // One or more seats; the first is their main seat.
+  const seats = [...new Set(form.getAll("seat").map((v) => String(v).trim()).filter((v) => seatNames.includes(v)))];
+  // Seats belong to a chapter. Admins can set seats in any chapter; leaders only in the one they're viewing.
   const requested = clean(form.get("chapter"));
   const chapter = me.role === "admin" && requested ? requested : me.chapter_id;
-  // One person per seat per chapter, so clear whoever held it first.
-  if (seat) await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${chapter} AND seat = ${seat} AND member_id <> ${id}`;
-  await sql`UPDATE member_chapters SET seat = ${orNull(seat)} WHERE member_id = ${id} AND chapter_id = ${chapter}`;
+  // One person per seat per chapter, so clear whoever held each seat first.
+  for (const seat of seats) {
+    await sql`UPDATE member_chapters SET seat = NULL WHERE chapter_id = ${chapter} AND seat = ${seat} AND member_id <> ${id}`;
+    await sql`UPDATE member_chapters SET extra_seats = array_remove(extra_seats, ${seat}) WHERE chapter_id = ${chapter} AND member_id <> ${id}`;
+  }
+  await sql`UPDATE member_chapters SET seat = ${seats[0] ?? null}, extra_seats = ${seats.slice(1)}::text[] WHERE member_id = ${id} AND chapter_id = ${chapter}`;
   done();
 }
 

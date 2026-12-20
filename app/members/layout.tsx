@@ -29,8 +29,11 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const spotlight = await mySpotlight(me.id);
   const approvals = me.role === "admin" ? await adminApprovalsWaiting() : 0;
   // A new seat pops up until they acknowledge it.
-  const seatToAck = me.seat
-    ? ((await sql<{ ack: string | null }>`SELECT seat_acknowledged AS ack FROM member_chapters WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id}`)[0]?.ack === me.seat ? null : me.seat)
+  // New seats pop up until acknowledged (stored as "Seat A + Seat B").
+  const mySeats = me.seats ?? (me.seat ? [me.seat] : []);
+  const seatKey = mySeats.join(" + ");
+  const seatToAck = seatKey
+    ? ((await sql<{ ack: string | null }>`SELECT seat_acknowledged AS ack FROM member_chapters WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id}`)[0]?.ack === seatKey ? null : seatKey)
     : null;
   const owes = me.payment_status === "past due" || me.payment_status === "not set up";
   // On meeting day, every leader (any seat holder) gets a check-in prompt on every page.
@@ -44,14 +47,14 @@ export default async function MembersLayout({ children }: { children: React.Reac
     <div className="bg-wash pb-20">
       {owes && (me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
       {approvals > 0 && <ApprovalsPopup count={approvals} />}
-      {!owes && !approvals && seatToAck && <SeatPopup seat={seatToAck}><RoleDuties seat={seatToAck} docId={await roleDocId(seatToAck)} /></SeatPopup>}
+      {!owes && !approvals && seatToAck && <SeatPopup seat={seatToAck}><div className="space-y-6">{await Promise.all(mySeats.map(async (st) => <RoleDuties key={st} seat={st} docId={await roleDocId(st)} />))}</div></SeatPopup>}
       {!owes && !approvals && !seatToAck && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal">{chapter?.name ?? "BusinessGPS"}</p>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight">{me.name}{me.seat ? <span className="ml-2 text-base font-semibold text-white/70">· {me.seat}</span> : null}</p>
+              <p className="mt-1 text-2xl font-extrabold tracking-tight">{me.name}{mySeats.length ? <span className="ml-2 text-base font-semibold text-white/70">· {mySeats.join(" · ")}</span> : null}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {me.chapters.length > 1 && (

@@ -50,6 +50,6 @@ export async function chooseSpotlightFormat(form: FormData): Promise<void> {
 export async function acknowledgeSeat(form: FormData): Promise<void> {
   const me = await requireMember();
   const seat = clean(form.get("seat"));
-  await sql`UPDATE member_chapters SET seat_acknowledged = ${seat} WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id} AND seat = ${seat}`;
+  await sql`UPDATE member_chapters SET seat_acknowledged = ${seat} WHERE member_id = ${me.id} AND chapter_id = ${me.chapter_id}`;
   revalidatePath("/members", "layout");
 }

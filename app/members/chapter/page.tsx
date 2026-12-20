@@ -24,7 +24,7 @@ export default async function ChapterPage() {
   const allMeetings = [...meetingsThis, ...meetingsNext];
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const orgLeaders = people.filter((p) => p.role !== "member");
-  const bySeat = new Map(people.filter((p) => p.seat).map((p) => [p.seat as string, p]));
+  const bySeat = new Map(people.flatMap((p) => (p.seats ?? (p.seat ? [p.seat] : [])).map((st) => [st, p] as const)));
 
   return (
     <div className="space-y-6">
@@ -82,7 +82,7 @@ export default async function ChapterPage() {
                 )}
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-tight">{p.name}</p>
-                  {p.seat && <span className="inline-block rounded-full bg-navy px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{p.seat}</span>}
+                  {(p.seats ?? (p.seat ? [p.seat] : [])).map((st) => <span key={st} className="mr-1 inline-block rounded-full bg-navy px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{st}</span>)}
                 </div>
                 <span className="ml-auto text-xs font-bold text-blue whitespace-nowrap">
                   {spotBy.get(p.id)?.next_on ? `Spotlight ${fmtDate(spotBy.get(p.id)!.next_on!)}` : spotBy.get(p.id)?.last_on ? `Last ${fmtDate(spotBy.get(p.id)!.last_on!, { month: "short", year: "numeric" })}` : "No spotlight yet"}

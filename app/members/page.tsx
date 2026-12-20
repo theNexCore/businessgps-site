@@ -18,7 +18,8 @@ export const metadata = { title: "Home" };
 export default async function MembersHome() {
   const me = await requireMember();
   await ensureRecurringMeetings(me.chapter_id);
-  const roleDocs = Object.fromEntries(await Promise.all([...new Set(me.chapters.map((c) => c.seat).filter((x): x is string => !!x))].map(async (st) => [st, await roleDocId(st)] as const)));
+  const allSeats = [...new Set(me.chapters.flatMap((c) => c.seats ?? (c.seat ? [c.seat] : [])))];
+  const roleDocs = Object.fromEntries(await Promise.all(allSeats.map(async (st) => [st, await roleDocId(st)] as const)));
   const today = todayCentral();
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
   const thisDate = meetingDateInWeek(today, weekday, 0);
@@ -55,19 +56,19 @@ export default async function MembersHome() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      {me.chapters.some((c) => c.seat) && (
+      {allSeats.length > 0 && (
         <details className="group rounded-[var(--radius-panel)] bg-redink px-6 py-4 text-white lg:col-span-3">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
             <span className="space-y-1">
-              {me.chapters.filter((c) => c.seat).map((c) => (
-                <span key={c.chapter_id} className="block text-lg font-bold">You are the {c.seat} for {allChapters.find((x) => x.id === c.chapter_id)?.name ?? c.chapter_id}</span>
+              {me.chapters.filter((c) => (c.seats ?? []).length || c.seat).map((c) => (
+                <span key={c.chapter_id} className="block text-lg font-bold">You are the {(c.seats?.length ? c.seats : [c.seat!]).join(" and the ")} for {allChapters.find((x) => x.id === c.chapter_id)?.name ?? c.chapter_id}</span>
               ))}
             </span>
             <span className="text-sm font-bold underline group-open:hidden">My duties as a leader ▾</span>
             <span className="hidden text-sm font-bold underline group-open:inline">Hide ▴</span>
           </summary>
           <div className="mt-4 space-y-6">
-            {[...new Set(me.chapters.map((c) => c.seat).filter((x): x is string => !!x))].map((seat) => (
+            {allSeats.map((seat) => (
               <RoleDuties key={seat} seat={seat} light docId={roleDocs[seat] ?? null} />
             ))}
           </div>

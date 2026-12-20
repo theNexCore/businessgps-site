@@ -397,13 +397,16 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   {!showAll && <form action={setSeat} className="flex items-end gap-2">
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="chapter" value={filter} />
-                    <label className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
-                      Seat in this chapter
-                      <select key={`seat-${p.id}-${p.seat ?? ""}`} name="seat" defaultValue={p.seat ?? ""} className={`${small} mt-1 w-full normal-case tracking-normal`}>
-                        <option value="">No seat</option>
-                        {SEAT_NAMES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </label>
+                    <details className="min-w-0 flex-1 text-xs font-bold uppercase tracking-wider text-navy/55">
+                      <summary className="cursor-pointer">Seats in this chapter: <span className="normal-case tracking-normal text-navy">{(p.seats ?? (p.seat ? [p.seat] : [])).join(", ") || "none"}</span></summary>
+                      <div key={`seats-${p.id}-${(p.seats ?? []).join("|")}`} className="mt-2 grid gap-1 normal-case tracking-normal">
+                        {SEAT_NAMES.map((s) => (
+                          <label key={s} className="flex items-center gap-2 text-sm font-semibold text-navy">
+                            <input type="checkbox" name="seat" value={s} defaultChecked={(p.seats ?? [p.seat]).includes(s)} /> {s}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
                     <button className="shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-blue">Set</button>
                   </form>}
 

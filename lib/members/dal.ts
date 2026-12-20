@@ -20,12 +20,13 @@ export const currentMember = cache(async (): Promise<Member | null> => {
     FROM members WHERE id = ${session.id} AND status = 'active'`;
   const base = rows[0];
   if (!base) return null;
-  const memberships = await sql<{ chapter_id: string; seat: string | null; joined_on: string }>`
-    SELECT chapter_id, seat, joined_on FROM member_chapters WHERE member_id = ${base.id} ORDER BY joined_on`;
+  const memberships = (await sql<{ chapter_id: string; seat: string | null; extra_seats: string[]; joined_on: string }>`
+    SELECT chapter_id, seat, extra_seats, joined_on FROM member_chapters WHERE member_id = ${base.id} ORDER BY joined_on`)
+    .map((x) => ({ ...x, seats: [x.seat, ...(x.extra_seats ?? [])].filter((s): s is string => !!s) }));
   // Admins can view every chapter, whether or not they belong to it.
   const viewable =
     base.role === "admin"
-      ? chapters.map((c) => memberships.find((x) => x.chapter_id === c.id) ?? { chapter_id: c.id, seat: null, joined_on: today() })
+      ? chapters.map((c) => memberships.find((x) => x.chapter_id === c.id) ?? { chapter_id: c.id, seat: null, extra_seats: [], seats: [], joined_on: today() })
       : memberships;
   // The chapter being viewed: the one picked in the switcher, else the home chapter.
   const picked = (await cookies()).get(CHAPTER_COOKIE)?.value;
@@ -37,8 +38,9 @@ export const currentMember = cache(async (): Promise<Member | null> => {
     ...base,
     chapter_id: active?.chapter_id ?? base.chapter_id,
     seat: active?.seat ?? null,
+    seats: active?.seats ?? [],
     joined_on: active?.joined_on ?? new Date().toISOString().slice(0, 10),
-    chapters: viewable.map(({ chapter_id, seat }) => ({ chapter_id, seat })),
+    chapters: viewable.map(({ chapter_id, seat, seats }) => ({ chapter_id, seat, seats })),
   };
 });
 
@@ -51,7 +53,7 @@ export async function requireMember(): Promise<Member> {
 }
 
 /** Leadership tools: admins, anyone flagged leader, or anyone holding a seat in the chapter they are viewing. */
-export const isLeader = (m: Member) => m.role !== "member" || !!m.seat;
+export const isLeader = (m: Member) => m.role !== "member" || !!m.seat || !!m.seats?.length;
 
 export async function requireLeader(): Promise<Member> {
   const m = await requireMember();
