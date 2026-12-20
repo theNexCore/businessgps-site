@@ -21,7 +21,7 @@ import { SPOTLIGHT_FORMATS } from "@/lib/members/seats";
 import { fmtDate } from "@/components/members/fields";
 
 // Book audio is recorded in the background after a page load; give it room.
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 export const metadata: Metadata = { title: { default: "Back Office", template: "%s · Back Office — BusinessGPS" }, robots: { index: false } };
 

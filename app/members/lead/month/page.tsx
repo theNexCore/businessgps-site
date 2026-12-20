@@ -15,7 +15,7 @@ import type { MaterialRow } from "@/lib/members/db";
 
 export const metadata = { title: "Plan a month" };
 // Saving the summary makes the audio right after the response; give it room.
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function audienceLabel(audience: string[]): string {
   if (audience.includes("all")) return "every member";

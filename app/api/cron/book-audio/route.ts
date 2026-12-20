@@ -1,7 +1,7 @@
 import { generateBookAudio, pendingBookAudio } from "@/lib/members/book-audio";
 import { purgeOldWeeklyDocs } from "@/lib/members/queries";
 
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 /** Daily backup: makes audio for any book whose summary text is saved but not voiced yet. */
 export async function GET(req: Request) {
