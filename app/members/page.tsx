@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, roleDocId, spotlightDocId, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, bookForMonth, addMonths, LAUNCH_PHASE, ensureRecurringMeetings, roleDocId, spotlightDocId, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -8,7 +8,7 @@ import { RoleDuties } from "@/components/members/RoleDuties";
 import { chapters as allChapters } from "@/data/chapters";
 import { canSeeMaterial, type Meeting } from "@/lib/members/db";
 import { ReadingPicker } from "@/components/members/ReadingPicker";
-import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, planSlot } from "@/lib/members/curriculum";
+import { chapterWeekday, curriculumTopic, meetingDateInWeek, nextHeldDate, planSlot, readingMonth, meetingEnd } from "@/lib/members/curriculum";
 
 const dayKey = (d: string | Date) => (typeof d === "string" ? d : d.toISOString()).slice(0, 10);
 const plusDays = (k: string, n: number) => { const d = new Date(`${k}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -25,6 +25,9 @@ export default async function MembersHome() {
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
   const thisDate = meetingDateInWeek(today, weekday, 0);
   const nextDate = meetingDateInWeek(today, weekday, 1);
+  // Recommended Reading moves to the next book the day after this chapter's Week 3 meeting.
+  const nowTime = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  const readKey = readingMonth(today, weekday, meetingEnd(me.chapter_id), nowTime);
   const [rows, upcoming, att, stats, feed, recentWins, book, files, upcomingBook, spots, archive] = await Promise.all([
     meetingsBetween(me.chapter_id, `${thisDate.slice(0, 7)}-01`, plusDays(thisDate, 90)),
     upcomingMeetings(me.chapter_id, 10),
@@ -32,11 +35,11 @@ export default async function MembersHome() {
     referralStats(me.id),
     posts(me.chapter_id, 6),
     wins(me.chapter_id, 5),
-    currentBook(me.chapter_id),
+    bookForMonth(me.chapter_id, readKey),
     materialsList(me.chapter_id),
-    nextBook(me.chapter_id),
+    bookForMonth(me.chapter_id, addMonths(readKey, 1)),
     spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
-    pastBooks(me.chapter_id),
+    pastBooks(me.chapter_id, readKey),
   ]);
   const [discussed, discussedNext] = await Promise.all([
     book ? bookDiscussion(me.chapter_id, book.discuss_on) : null,
@@ -130,7 +133,7 @@ export default async function MembersHome() {
 
         <ReadingPicker panels={[
           { key: "this", label: "This month", node: book ? <BookCard bare book={book} discussed={discussed} /> : <p className="text-navy/60">This month’s book hasn’t been posted yet.</p> },
-          { key: "next", label: "Next month", node: upcomingBook ? <BookCard bare book={upcomingBook} next discussed={discussedNext} /> : <p className="text-navy/60">{Number(today.slice(8, 10)) < 20 ? "Next month’s book goes up on the 20th." : "Next month’s book hasn’t been posted yet."}</p> },
+          { key: "next", label: "Next month", node: upcomingBook ? <BookCard bare book={upcomingBook} next discussed={discussedNext} /> : <p className="text-navy/60">Next month’s book hasn’t been posted yet.</p> },
           ...(() => {
             const past = archive.filter((b) => b.id !== book?.id);
             return past.length

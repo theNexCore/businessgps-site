@@ -98,3 +98,31 @@ export function isOptionalWeek(month: string, week: number): boolean {
   const m = month.slice(5, 7);
   return (m === "11" && week === 4) || (m === "12" && week >= 4);
 }
+
+/**
+ * Which month's book is "this month" for Recommended Reading. It follows the 4-4-5 plan month,
+ * and switches to the next month's book the day after the chapter's Week 3 meeting.
+ */
+export function readingMonth(today: string, weekday: number, meetingOverAt?: string, nowTime?: string): string {
+  const thisWeek = meetingDateInWeek(today, weekday, 0);
+  const month = planSlot(thisWeek < today ? meetingDateInWeek(today, weekday, 1) : thisWeek, weekday).month;
+  const week3 = slotsForYear(Number(month.slice(0, 4)), weekday).find((x) => x.month === month && x.week === 3)
+    ?? slotsForYear(Number(month.slice(0, 4)) - 1, weekday).find((x) => x.month === month && x.week === 3);
+  // Switches as soon as the Week 3 meeting ends (start + 70 minutes), or the next day if the time isn't known.
+  const over = week3 && (today > week3.date || (today === week3.date && !!meetingOverAt && !!nowTime && nowTime >= meetingOverAt));
+  if (over) {
+    const [y, m] = month.split("-").map(Number);
+    return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+  }
+  return month;
+}
+
+/** "9:30 AM" → the time the 70-minute meeting ends, as "HH:MM" (24h). */
+export function meetingEnd(chapterId: string): string | undefined {
+  const t = chapters.find((c) => c.id === chapterId)?.time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!t) return undefined;
+  let h = Number(t[1]) % 12 + (t[3].toUpperCase() === "PM" ? 12 : 0);
+  let m = Number(t[2]) + 70;
+  h += Math.floor(m / 60); m %= 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}

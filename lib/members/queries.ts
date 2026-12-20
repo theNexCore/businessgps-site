@@ -473,7 +473,7 @@ export function meetingsBetween(chapterId: string, from: string, to: string) {
 }
 
 /** Books from months before this one, newest first (one per month, chapter pick first). */
-export async function pastBooks(chapterId: string): Promise<Book[]> {
+export async function pastBooks(chapterId: string, before?: string): Promise<Book[]> {
   const rows = await sql<Book>`
     SELECT b.*,
       m.duration_seconds AS audio_male_duration,
@@ -483,7 +483,7 @@ export async function pastBooks(chapterId: string): Promise<Book[]> {
     LEFT JOIN materials f ON f.id = b.audio_alt_material_id
     WHERE b.chapter_id = ${chapterId} OR b.chapter_id IS NULL
     ORDER BY (b.chapter_id IS NULL), b.created_at DESC`;
-  const thisMonth = todayCentral().slice(0, 7);
+  const thisMonth = before ?? todayCentral().slice(0, 7);
   const seen = new Set<string>();
   return rows
     .filter((b) => {
