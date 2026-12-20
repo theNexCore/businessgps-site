@@ -18,7 +18,7 @@ export const metadata = { title: "Home" };
 export default async function MembersHome() {
   const me = await requireMember();
   await ensureRecurringMeetings(me.chapter_id);
-  const roleDoc = await roleDocId(me.seat);
+  const roleDocs = Object.fromEntries(await Promise.all([...new Set(me.chapters.map((c) => c.seat).filter((x): x is string => !!x))].map(async (st) => [st, await roleDocId(st)] as const)));
   const today = todayCentral();
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
   const thisDate = meetingDateInWeek(today, weekday, 0);
@@ -66,7 +66,11 @@ export default async function MembersHome() {
             <span className="text-sm font-bold underline group-open:hidden">My duties as a leader ▾</span>
             <span className="hidden text-sm font-bold underline group-open:inline">Hide ▴</span>
           </summary>
-          <div className="mt-4"><RoleDuties seat={me.seat ?? ""} light docId={roleDoc} /></div>
+          <div className="mt-4 space-y-6">
+            {[...new Set(me.chapters.map((c) => c.seat).filter((x): x is string => !!x))].map((seat) => (
+              <RoleDuties key={seat} seat={seat} light docId={roleDocs[seat] ?? null} />
+            ))}
+          </div>
         </details>
       )}
       {stats.fresh > 0 && (

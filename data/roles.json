@@ -1,0 +1,98 @@
+{
+ "Chapter Lead": {
+  "intro": "Hi, my name is ___ and I’m the Chapter Lead. My job is to make sure the point of today’s chapter lands. I help to lead the chapter meetings and assist all other leaders with all chapter needs.",
+  "duties": [
+   "I will work directly with BusinessGPS leadership and the Chapter Launch Coach to make sure all eight leadership roles are filled.",
+   "I will get the Leadership Expectations sheet signed by each member of chapter leadership and uploaded, working with the Chapter Launch Coach to make sure they are completed.",
+   "If I am ever unable to fulfill my obligations, I understand the Chapter Launch Coach steps in to stabilize the chapter.",
+   "When any other leadership position is unfilled, I will handle that position myself or delegate it to another member at my sole discretion, with the support and counsel of the Chapter Launch Coach.",
+   "I will receive all printed materials for the entire month in advance in the chapter binder plus the portable physical file for all forms and documents, and I will ensure they are brought to every weekly meeting.",
+   "I will ensure attendance is logged and monitored.",
+   "I will handle any financial disputes or notifications of members unable to pay.",
+   "I will ensure the Welcome Crew Lead is checking in all guests and members.",
+   "I will ensure the Event Organizer logs outside and additional events in the back office under the Calendar and Training tab.",
+   "I will be active on the chapter’s Facebook group.",
+   "I will work alongside the Chapter Launch Coach to assist all other chapter leaders in perfecting their craft and being effective members of the BusinessGPS community — specifically the Chapter Coach.",
+   "I will actively invite guests to BusinessGPS — a built-in core responsibility I share with the Chapter Coach, the Growth Keeper, and the Welcome Crew Lead.",
+   "I will lead the Part 1 Welcome, including presenting lanyards to new members alongside the Onboarding Facilitator and the Welcome Crew Lead.",
+   "I will lead Part 2 Introductions: guests first, and I will call it out when someone says what they do instead of who they are.",
+   "I will lead the Part 4 Centerpiece in Weeks 1, 2, and 4, the Week 3 Spotlights, and Week 5 Speed Networking.",
+   "I will lead the Part 5 Close."
+  ]
+ },
+ "Chapter Coach": {
+  "intro": "Hi, my name is ___ and I’m the Chapter Coach. I help share some of the research behind the principles that we work on together, and I’m here to answer any questions that you may have so that we can grow together.",
+  "duties": [
+   "I will serve as the supporting leader to the Chapter Lead, and as the designated fill-in whenever the Chapter Lead is unable to attend a chapter meeting.",
+   "I will handle the Coach’s Teachable Point each week, prepared to teach it without the page in front of me.",
+   "I will lead with factual, science-based content first, followed by whole-room inquisitive conversation — never a lecture.",
+   "I will fill in the “Before the meeting” prep notes, asking ahead of time anyone who fits the exercise to participate.",
+   "I will ask “Who read the book?” only on Week 2 Book Club, and never on non-Book-Club weeks.",
+   "I will be an active participant in weekly meetings, more than all other members.",
+   "I will own Spotlights: assigning them, ensuring they happen, and coaching members on what the Spotlight looks like.",
+   "I will make sure Spotlights are assigned out for the entire upcoming quarter in advance at the quarterly leadership meeting, and I will never ask for volunteers.",
+   "I will actively invite guests to BusinessGPS — a built-in core responsibility I share with the Chapter Lead, the Growth Keeper, and the Welcome Crew Lead."
+  ]
+ },
+ "Growth Keeper": {
+  "intro": "Hi, my name is ___ and I’m the Growth Keeper. What that means is we track all the data. No fake or forced referrals here, but we do keep track of everything because we want to help increase the value that we bring each and every week. Not only to the chapter, but to each of our members.",
+  "duties": [
+   "I will ensure all referrals are tracked and leads are supported. No fake or forced referrals.",
+   "I will ensure members understand how to use the back office to send referrals, receive referrals, and collaborate together.",
+   "I will work closely with the Onboarding Facilitator to ensure all new members are onboarded properly.",
+   "I will oversee attendance to ensure the Welcome Crew Lead is checking members in.",
+   "I will post chapter wins in the BusinessGPS Facebook group or other social media.",
+   "I will fill in to take photos whenever the Welcome Crew Lead cannot be there.",
+   "I will actively invite guests to BusinessGPS — a built-in core responsibility I share with the Chapter Lead, the Chapter Coach, and the Welcome Crew Lead."
+  ]
+ },
+ "Community Coordinator": {
+  "intro": "Hi, my name is ___ and I’m the Community Coordinator. I help coordinate our relationship with the community and all of our give back efforts.",
+  "duties": [
+   "I will work with the Chapter Launch Coach and the Chapter Lead to facilitate the chapter’s community and give-back efforts for the quarter or year and shape how those efforts look.",
+   "I will work with the Event Organizer to support external events and activities, keeping the chapter’s community give-back efforts in mind.",
+   "I will help share community and give-back announcements and wins during the Part 5 Close."
+  ]
+ },
+ "Onboarding Facilitator": {
+  "intro": "Hi, my name is ___ and I’m the Onboarding Facilitator. If you decide to become a member of BusinessGPS and you’re approved, I’ll help make sure you get caught up to speed and you have everything you need to hit the ground running with BusinessGPS.",
+  "duties": [
+   "I will get new members up to speed on the Focus10 (what it is and how it works), L.I.N.K., how to use the back office, and the flow of the weekly meeting, so every new member understands how BusinessGPS runs.",
+   "I will set the tone for chapter culture and expectations from day one — attending every week whenever possible and actively participating.",
+   "I will go over the Member Expectations sheet with all members and get it signed.",
+   "I will work closely with the Growth Keeper to ensure all new members are onboarded properly.",
+   "I will work with the Welcome Crew Lead and the Chapter Lead to transition and welcome new members.",
+   "I will present lanyards in meetings to new members alongside the Welcome Crew Lead and the Chapter Lead."
+  ]
+ },
+ "Welcome Crew Lead": {
+  "intro": "Hi, my name is ___ and I’m the Welcome Crew Lead. You’ve already met me most likely, but my job is to make sure all of our guests feel welcome and all of our members have what they need at each meeting, and I serve as the chapter photographer.",
+  "duties": [
+   "I will be the “social butterfly” of every meeting, leading the Welcome Crew, including its 2 supporting crew members.",
+   "I will arrive early to make sure everyone has name tags, lanyards are passed out, coffee is available (if there is coffee), and people know how to order if the meeting is in a restaurant.",
+   "I will check in all members and register all guests in the BusinessGPS back office.",
+   "I will serve as the chapter photographer, with the Growth Keeper as my backup whenever I am unable to attend.",
+   "I will work with the Onboarding Facilitator and the Chapter Lead to ensure new members are properly transitioned and welcomed.",
+   "I will present lanyards to new members alongside the Onboarding Facilitator and the Chapter Lead.",
+   "I will actively invite guests to BusinessGPS — a built-in core responsibility I share with the Chapter Lead, the Chapter Coach, and the Growth Keeper."
+  ]
+ },
+ "Event Organizer": {
+  "intro": "Hi, my name is ___ and I’m the Event Organizer. I handle all of our social activities that happen outside of the BusinessGPS chapter meetings. And any special events that we do, whether it’s with another chapter, our annual event, or just social events that we’re doing, or something like that.",
+  "duties": [
+   "I will work closely with the Community Coordinator, the Chapter Lead, and the Onboarding Facilitator to make sure the chapter gets together outside of BusinessGPS at least once a quarter to break bread, meet, socialize, and get to know each other outside the regular meeting environment.",
+   "I will help promote, schedule, announce, and share any other meetings or events outside the regular weekly meetings.",
+   "I will enter those events in the back office under the Calendar and Training tab to log a meeting, with the Chapter Lead ensuring it is done.",
+   "I will help promote the annual workshop each year and any other events that may be of interest to BusinessGPS members."
+  ]
+ },
+ "Keeper of the Clock": {
+  "intro": "Hi, my name is ___ and I’m the Keeper of the Clock. I make sure the meeting stays on track. We’re going to set a time for everything. When you hear the timer, that means stop.",
+  "duties": [
+   "I will keep the strictly 70-minute meeting on track at all times: :00–:05 Welcome; :05–:20 Introductions; :20–:30 Coach’s Teachable Point on Weeks 1, 2, and 4, or :20–:25 Coach’s Spotlight Overview on Week 3; :30–:65 Centerpiece on Weeks 1, 2, and 4, or :25–:65 Spotlight on Week 3; and :65–:70 Close, ending sharply at :70.",
+   "I will do the math on the fly to coordinate and adjust for any time lapses or gaps so the meeting stays on schedule and ends sharply on time.",
+   "I will run the timer and give clear time cues during the 30-second introductions, the Coach’s Teachable Point, the Centerpiece and Spotlights, and the Close.",
+   "At :70, I will say “We’re at time,” then “We are off the clock.”"
+  ]
+ }
+}

@@ -9,6 +9,7 @@ import { ReferralAlert } from "@/components/members/ReferralAlert";
 import { logout, switchChapter } from "@/lib/members/auth-actions";
 import { chapters } from "@/data/chapters";
 import { PayPopup } from "@/components/members/PayPopup";
+import { importPendingDocs } from "@/lib/members/import-docs";
 import { SpotlightPopup } from "@/components/members/SpotlightPopup";
 import { ApprovalsPopup } from "@/components/members/ApprovalsPopup";
 import { SeatPopup } from "@/components/members/SeatPopup";
@@ -22,6 +23,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
   await retireLaunchCoaches();
   await ensureAllChapterMeetings();
   await markLapsedMembers();
+  await importPendingDocs().catch(() => {});
   const me = await requireMember();
   const chapter = chapters.find((c) => c.id === me.chapter_id);
   const spotlight = await mySpotlight(me.id);
