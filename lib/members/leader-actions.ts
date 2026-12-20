@@ -157,6 +157,8 @@ export async function launchChapter(_: FormState, form: FormData): Promise<FormS
   await sql`
     INSERT INTO chapter_status (chapter_id, status, launched_on) VALUES (${chapter}, 'launched', CURRENT_DATE)
     ON CONFLICT (chapter_id) DO UPDATE SET status = 'launched', launched_on = CURRENT_DATE`;
+  // Its "Launch Phase" meetings switch to the curriculum from next month on.
+  await (await import("./queries")).ensureRecurringMeetings(chapter, true).catch(() => {});
   const waiting = await sql<{ id: number; name: string; square_customer_id: string; square_card_id: string }>`
     SELECT id, name, square_customer_id, square_card_id FROM members
     WHERE chapter_id = ${chapter} AND payment_status = 'waiting' AND square_card_id IS NOT NULL AND square_subscription_id IS NULL`;

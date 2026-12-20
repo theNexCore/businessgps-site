@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, ensureRecurringMeetings, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -41,7 +41,8 @@ export default async function MembersHome() {
   const weekFor = (date: string) => {
     const row = rows.find((r) => dayKey(r.meets_on) === date);
     const slot = planSlot(date, weekday);
-    return { date, row, off: cancelled.has(date), topic: curriculumTopic(slot.month, row?.week ?? slot.week) };
+    const topic = row?.title === LAUNCH_PHASE ? { title: LAUNCH_PHASE, detail: "" } : curriculumTopic(slot.month, row?.week ?? slot.week);
+    return { date, row, off: cancelled.has(date), topic };
   };
   const weeks = [{ label: "This week", ...weekFor(thisDate) }, { label: "Next week", ...weekFor(nextDate) }];
   const backOn = weeks[1].off ? weekFor(nextHeldDate(nextDate, weekday, cancelled)) : null;

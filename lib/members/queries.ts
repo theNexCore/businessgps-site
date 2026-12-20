@@ -498,29 +498,36 @@ export async function pastBooks(chapterId: string): Promise<Book[]> {
  * chapter's meeting days for the next ~13 months. Existing rows (including ones a
  * chapter cancelled or renamed) are never touched. Runs at most once a day per chapter.
  */
+export const LAUNCH_PHASE = "Launch Phase";
 const ensured = new Map<string, string>();
-export async function ensureRecurringMeetings(chapterId: string): Promise<void> {
+export async function ensureRecurringMeetings(chapterId: string, force = false): Promise<void> {
   const today = todayCentral();
-  if (ensured.get(chapterId) === today) return;
+  if (!force && ensured.get(chapterId) === today) return;
   const weekday = chapterWeekday(chapterId);
   if (weekday === null) return;
-  if (!(await chapterLaunched(chapterId))) return; // weekly curriculum meetings start at launch
+  // Before launch every meeting is "Launch Phase". After launch, the curriculum starts the month after the launch month.
+  const st = (await sql<{ status: string; launched_on: string | null }>`
+    SELECT status, launched_on::text FROM chapter_status WHERE chapter_id = ${chapterId}`)[0];
+  const startMonth = !st ? "0000-00" : st.status === "pre-launch" || !st.launched_on ? "9999-99" : addMonths(st.launched_on.slice(0, 7), 1);
   const dates: string[] = [], titles: string[] = [], focuses: (string | null)[] = [], weeks: number[] = [];
   let date = nextHeldDate(today, weekday, new Set());
   for (let i = 0; i < 57; i++) {
     const slot = planSlot(date, weekday);
-    const topic = curriculumTopic(slot.month, slot.week);
+    const launched = slot.month >= startMonth;
+    const topic = launched ? curriculumTopic(slot.month, slot.week) : { title: LAUNCH_PHASE, detail: "" };
     dates.push(date);
     titles.push(topic.title);
     focuses.push(topic.detail || null);
-    weeks.push(slot.week);
+    weeks.push(launched ? slot.week : 0);
     date = meetingDateInWeek(date, weekday, 1);
   }
   await sql`
     INSERT INTO meetings (chapter_id, meets_on, title, focus, week)
-    SELECT ${chapterId}, d, t, f, w
+    SELECT ${chapterId}, d, t, f, NULLIF(w, 0)
     FROM unnest(${dates}::date[], ${titles}::text[], ${focuses}::text[], ${weeks}::int[]) AS x(d, t, f, w)
-    ON CONFLICT (chapter_id, meets_on) DO NOTHING`;
+    ON CONFLICT (chapter_id, meets_on) DO UPDATE SET title = EXCLUDED.title, focus = EXCLUDED.focus, week = EXCLUDED.week
+      -- Once a chapter launches, its untouched "Launch Phase" meetings switch to the curriculum.
+      WHERE meetings.title = ${LAUNCH_PHASE} AND EXCLUDED.title <> ${LAUNCH_PHASE} AND NOT meetings.cancelled`;
   ensured.set(chapterId, today);
 }
 
