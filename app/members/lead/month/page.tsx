@@ -22,6 +22,18 @@ function audienceLabel(audience: string[]): string {
   return audience.filter((a) => a !== "leaders").join(", ");
 }
 
+// The weekly docs, in meeting order. "handout" (Additional docs, for everyone) is optional.
+const WEEK_DOCS = [
+  { slot: "cover", label: "Cover sheet · Week at a glance", who: "All leadership" },
+  { slot: "facilitator", label: "Facilitator's guide", who: "Chapter Lead · a summary of every doc for the week" },
+  { slot: "welcome", label: "Welcome", who: "All leadership" },
+  { slot: "intro", label: "Introduction", who: "Chapter Lead and Chapter Coach" },
+  { slot: "teachable", label: "Coach's teachable point", who: "Chapter Coach and Chapter Lead" },
+  { slot: "centerpiece", label: "Centerpiece", who: "Chapter Lead" },
+  { slot: "clock", label: "Keeper of the Clock guide", who: "Chapter Lead, Chapter Coach and Keeper of the Clock" },
+  { slot: "close", label: "Close", who: "All leadership" },
+] as const;
+
 function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <li className="flex gap-3 py-2">
@@ -104,8 +116,9 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
   const spotCount = spots.length;
   const slotFile = (slot: string, week?: number) =>
     files.find((f) => f.slot === slot && f.month === label && (week ? f.week === week : !f.week));
-  const weekCount = 5;
-  const chapterMeetingFor = (w: number) => held.find((x) => Math.ceil(Number(x.meets_on.slice(8, 10)) / 7) === w);
+  // 4-4-5: the last month of each quarter (Mar, Jun, Sep, Dec) has a fifth week.
+  const weekCount = Number(key.slice(5, 7)) % 3 === 0 ? 5 : 4;
+  const weekDone = (w: number) => WEEK_DOCS.every((d) => !!slotFile(d.slot, w));
 
   return (
     <div className="space-y-6">
@@ -128,10 +141,9 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Check ok={!!book?.audio_material_id && !!book?.audio_alt_material_id}>Book summary audio (both voices)</Check>
           <Check ok={!!slotFile("packet")}>Member packet for the month</Check>
           <Check ok={held.length > 0}>{held.length ? `${held.length} meeting${held.length > 1 ? "s" : ""} on the calendar` : "Meetings on the calendar"}</Check>
-          {held.map((x) => {
-            const w = Math.ceil(Number(x.meets_on.slice(8, 10)) / 7);
-            const missing = [x.prep ? null : "work before the meeting", (w === 1 || slotFile("handout", w)) ? null : "member handout", slotFile("facilitator", w) ? null : "facilitator guide"].filter(Boolean);
-            return <Check key={x.id} ok={!missing.length}>Week {w} · {fmtDate(x.meets_on)} · {x.title}: {missing.join(", ") || "ready"}</Check>;
+          {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
+            const missing = WEEK_DOCS.filter((d) => !slotFile(d.slot, w)).length;
+            return <Check key={w} ok={!missing}>Week {w}: {missing ? `${missing} of ${WEEK_DOCS.length} docs missing` : "all docs ready"}</Check>;
           })}
           <Check ok={spotCount >= 3}>Spotlights scheduled: {spotCount} of 3</Check>
         </ul>
@@ -157,26 +169,21 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
         </details>
 
         {/* Per-week sections */}
-        {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => {
-          const mt = chapterMeetingFor(w);
-          const when = mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · only in months with a fifth meeting" : "";
-          const weekReady = (w === 1 || !!slotFile("handout", w)) && !!slotFile("facilitator", w);
-          return (
-            <details key={w} className="group mb-1" open>
-              <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
-                <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
-                Week {w}{mt ? ` · ${fmtDate(mt.meets_on)}` : w === 5 ? " · 5th-week months only" : ""}
-                {weekReady && <span className="ml-auto text-xs font-bold text-tealink">✓ ready</span>}
-              </summary>
-              <ul className="mt-1 divide-y divide-faint pl-2">
-                {w === 1
-                  ? <li className="flex items-center gap-3 py-3 text-sm"><span className="rounded-full bg-tealink/15 px-2 py-0.5 text-xs font-bold text-tealink">N/A</span><span className="text-navy/60">Member handout — not applicable for spotlight week</span></li>
-                  : <SlotRow label="Member handout" hint={`For everyone${when}.`} file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />}
-                <SlotRow label="Facilitator guide" hint={`Leaders only${when}.`} file={slotFile("facilitator", w)} fields={{ slot: "facilitator", month: key, week: w }} />
-              </ul>
-            </details>
-          );
-        })}
+        {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => (
+          <details key={w} className="group mb-1" open>
+            <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
+              <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+              Week {w}
+              {weekDone(w) && <span className="ml-auto text-xs font-bold text-tealink">✓ ready</span>}
+            </summary>
+            <ul className="mt-1 divide-y divide-faint pl-2">
+              {WEEK_DOCS.map((d) => (
+                <SlotRow key={d.slot} label={d.label} hint={d.who} file={slotFile(d.slot, w)} fields={{ slot: d.slot, month: key, week: w }} />
+              ))}
+              <SlotRow label="Additional docs (if applicable)" hint="Everybody" file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />
+            </ul>
+          </details>
+        ))}
       </Card>
       )}
 

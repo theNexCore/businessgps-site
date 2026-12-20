@@ -487,8 +487,16 @@ export async function saveBookSummary(_: FormState, form: FormData): Promise<For
 const SLOTS = {
   "book-summary": { audience: ["all"], label: "Book summary" },
   packet: { audience: ["all"], label: "Member packet" },
-  handout: { audience: ["all"], label: "Member handout" },
-  facilitator: { audience: ["leaders"], label: "Facilitator guide" },
+  handout: { audience: ["all"], label: "Additional docs" }, // optional, for everybody
+  // Weekly leadership docs (each week of the month).
+  cover: { audience: ["leaders"], label: "Cover sheet · Week at a glance" },
+  facilitator: { audience: ["Chapter Lead"], label: "Facilitator's guide" },
+  welcome: { audience: ["leaders"], label: "Welcome" },
+  intro: { audience: ["Chapter Lead", "Chapter Coach"], label: "Introduction" },
+  teachable: { audience: ["Chapter Coach", "Chapter Lead"], label: "Coach's teachable point" },
+  centerpiece: { audience: ["Chapter Lead"], label: "Centerpiece" },
+  clock: { audience: ["Chapter Lead", "Chapter Coach", "Keeper of the Clock"], label: "Keeper of the Clock guide" },
+  close: { audience: ["leaders"], label: "Close" },
 } as const;
 type Slot = keyof typeof SLOTS;
 
@@ -508,7 +516,7 @@ export async function uploadSlot(_: FormState, form: FormData): Promise<FormStat
   if (!/^\d{4}-\d{2}$/.test(key)) return { error: "Missing month." };
   const month = monthLabel(key);
   const week = Number(clean(form.get("week"))) || null;
-  if ((slot === "handout" || slot === "facilitator") && !(week && week >= 1 && week <= 5)) return { error: "Missing week." };
+  if (slot !== "book-summary" && slot !== "packet" && !(week && week >= 1 && week <= 5)) return { error: "Missing week." };
   // Admins plan for every chapter at once (the same month everywhere); a chapter leader's upload is for their chapter.
   const scope = me.role === "admin" ? null : me.chapter_id;
   const bookId = Number(clean(form.get("book"))) || null;

@@ -130,7 +130,9 @@ export function materialsList(chapterId: string) {
     -- A file is tied to one meeting, or to "week N of a month", which lands on this chapter's meeting that week.
     LEFT JOIN meetings mt ON mt.id = m.meeting_id
       OR (m.meeting_id IS NULL AND m.week IS NOT NULL AND mt.chapter_id = ${chapterId} AND NOT mt.cancelled
-          AND to_char(mt.meets_on, 'FMMonth YYYY') = m.month AND ceil(extract(day FROM mt.meets_on) / 7) = m.week)
+          -- Week numbers follow the 4-4-5 plan: week 1 can fall a few days before the month, week 5 a few days after.
+          AND COALESCE(mt.week, ceil(extract(day FROM mt.meets_on) / 7)) = m.week
+          AND to_char(mt.meets_on + CASE WHEN mt.week = 1 THEN 6 WHEN mt.week = 5 THEN -6 ELSE 0 END, 'FMMonth YYYY') = m.month)
     WHERE (m.chapter_id = ${chapterId} OR (m.chapter_id IS NULL AND (
         -- Chapters that haven't launched get only the Recommended Reading (book summary + audio), not the shared curriculum.
         NOT EXISTS (SELECT 1 FROM chapter_status cs WHERE cs.chapter_id = ${chapterId} AND cs.status = 'pre-launch')
