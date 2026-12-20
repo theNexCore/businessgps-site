@@ -56,10 +56,10 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3">
-        <Link href="/members/lead/month" className="flex flex-1 flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-navy px-6 py-4 text-white">
+        {admin && <Link href="/members/lead/month" className="flex flex-1 flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] bg-navy px-6 py-4 text-white">
           <span><span className="font-bold">Plan a month</span> <span className="text-white/75">· book, weekly files and meetings, with a checklist of what’s missing</span></span>
           <span className="font-bold">Open →</span>
-        </Link>
+        </Link>}
         <Link href="/members" className="flex items-center gap-2 rounded-[var(--radius-panel)] border-2 border-faint px-6 py-4 font-bold text-navy hover:border-navy">
           Preview as member →
         </Link>
@@ -541,7 +541,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       </div>
 
       <Card eyebrow="Book of the month" title={book ? `Now showing: ${book.title}` : "No book this month"}
-        action={<Link href="/members/lead/month" className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white">Plan a month</Link>}>
+        action={admin ? <Link href="/members/lead/month" className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white">Plan a month</Link> : undefined}>
         <p className="text-sm text-navy/65">Books, weekly files and meetings are set month by month in Plan a month. Each book only shows during its own month.</p>
       </Card>
 

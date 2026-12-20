@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireLeader } from "@/lib/members/dal";
+import { requireAdmin } from "@/lib/members/dal";
 import { addMonths, bookForMonth, bookMonthKey, materialsList, meetingsInMonth, monthLabel, spotlightsBetween, todayCentral } from "@/lib/members/queries";
 import { deleteMaterial, markSlotNA, saveBook, saveBookSummary, saveMeeting, uploadMaterial, unmarkSlotNA, uploadSlot } from "@/lib/members/leader-actions";
 import { BookAudio } from "@/components/members/BookAudio";
@@ -96,7 +96,7 @@ function SlotRow({ label, hint, file, fields }: { label: string; hint: string; f
 }
 
 export default async function MonthPlanner({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const me = await requireLeader();
+  const me = await requireAdmin();
   const thisMonth = todayCentral().slice(0, 7);
   const tabs = [0, 1, 2].map((n) => addMonths(thisMonth, n));
   const { m } = await searchParams;

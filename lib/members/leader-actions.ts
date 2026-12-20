@@ -331,7 +331,7 @@ export async function deletePost(form: FormData) {
 const urlOrNull = (v: string) => (/^https?:\/\//i.test(v) ? v : null);
 
 export async function saveBook(_: FormState, form: FormData): Promise<FormState> {
-  const me = await requireLeader();
+  const me = await requireAdmin();
   const title = clean(form.get("title"));
   const key = clean(form.get("month"));
   if (!title || !/^\d{4}-\d{2}$/.test(key)) return { error: "A title and a month are required." };
@@ -505,7 +505,7 @@ type Slot = keyof typeof SLOTS;
  * book-summary also becomes the book's "Read our summary" file.
  */
 export async function uploadSlot(_: FormState, form: FormData): Promise<FormState> {
-  const me = await requireLeader();
+  const me = await requireAdmin();
   const slot = clean(form.get("slot")) as Slot;
   const cfg = SLOTS[slot];
   if (!cfg) return { error: "Unknown upload." };
@@ -541,7 +541,7 @@ export async function uploadSlot(_: FormState, form: FormData): Promise<FormStat
  * checklist turns green and the upload row shows an N/A badge.
  */
 export async function markSlotNA(_: FormState, form: FormData): Promise<FormState> {
-  const me = await requireLeader();
+  const me = await requireAdmin();
   const slot = clean(form.get("slot")) as Slot;
   const cfg = SLOTS[slot];
   if (!cfg) return { error: "Unknown slot." };
@@ -564,7 +564,7 @@ export async function markSlotNA(_: FormState, form: FormData): Promise<FormStat
  * Remove an N/A marker so a file can be uploaded instead.
  */
 export async function unmarkSlotNA(_: FormState, form: FormData): Promise<FormState> {
-  const me = await requireLeader();
+  const me = await requireAdmin();
   const slot = clean(form.get("slot")) as Slot;
   if (!SLOTS[slot]) return { error: "Unknown slot." };
   const key = clean(form.get("month"));
