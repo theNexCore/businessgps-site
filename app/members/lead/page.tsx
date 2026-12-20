@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, chapterAddRequests, posts, upcomingMeetings } from "@/lib/members/queries";
+import { upcomingSpotlightMeetings, deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, chapterAddRequests, posts, upcomingMeetings } from "@/lib/members/queries";
 import { MembersGlance } from "@/components/members/MembersGlance";
 import { chapters } from "@/data/chapters";
 import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, rejectDeactivation, decideChapterAdd, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
-import { pendingEvents } from "@/lib/members/queries";
+import { pendingEvents, LAUNCH_PHASE } from "@/lib/members/queries";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
@@ -13,11 +13,11 @@ import { Card, Field, Select, TextArea, fmtDate, inputClass, money } from "@/com
 
 export const metadata = { title: "Leadership" };
 
-export default async function LeadPage({ searchParams }: { searchParams: Promise<{ chapter?: string; status?: string }> }) {
+export default async function LeadPage({ searchParams }: { searchParams: Promise<{ chapter?: string; status?: string; spot?: string }> }) {
   const me = await requireLeader();
   const admin = me.role === "admin";
   // Admins can filter the member list by any chapter, or see everyone. Leaders see their chapter.
-  const { chapter: requested, status: statusFilter } = await searchParams;
+  const { chapter: requested, status: statusFilter, spot: spotRequested } = await searchParams;
   const filter = admin && (requested === "all" || chapters.some((c) => c.id === requested)) ? requested! : me.chapter_id;
   const showAll = filter === "all";
   const [people, att, meetings, feed, files, book, refs, weekRows, pendingEvts] = await Promise.all([
@@ -32,10 +32,15 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
     pendingEvents(me.chapter_id),
   ]);
   const [states, denied] = admin ? await Promise.all([chapterStates(), deniedMembers()]) : [[], []];
-  const [spots, lastSpots] = await Promise.all([
-    spotlightsBetween(me.chapter_id, todayCentral(), "2999-12-31"),
+  // Spotlights have their own chapter picker; it starts on the chapter picked at the top.
+  const spotChapter = admin && spotRequested && chapters.some((c) => c.id === spotRequested) ? spotRequested : showAll ? me.chapter_id : filter;
+  const [spots, lastSpots, spotMeetings, spotPeople] = await Promise.all([
+    spotlightsBetween(spotChapter, todayCentral(), "2999-12-31"),
     lastSpotlights(showAll ? me.chapter_id : filter),
+    upcomingSpotlightMeetings(spotChapter),
+    spotChapter !== filter ? chapterMembers(spotChapter, true) : Promise.resolve(null),
   ]);
+  const spotMembers = (spotPeople ?? people).filter((p) => p.status === "active").sort((a, b) => a.name.localeCompare(b.name));
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const weekOptions = weekRows.filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
   // Admins see every chapter's waiting sign-ups; leaders see their own chapter's.
@@ -482,19 +487,27 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         )}
       </Card>
 
-      <Card eyebrow="Spotlights" title="Schedule spotlights">
+      <div id="spotlights" className="scroll-mt-24" />
+      <Card eyebrow={`Spotlights · ${chapterName(spotChapter)}`} title="Schedule spotlights">
+        {admin && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-bold text-navy/70">Chapter:</span>
+            {chapters.filter((c) => c.name !== "TBD").map((c) => (
+              <Link key={c.id} scroll={false} href={`/members/lead?${new URLSearchParams({ ...(requested ? { chapter: requested } : {}), ...(statusFilter ? { status: statusFilter } : {}), spot: c.id })}#spotlights`}
+                className={`rounded-full px-3 py-1 font-bold ${c.id === spotChapter ? "bg-navy text-white" : "bg-faint text-navy hover:bg-navy/10"}`}>{c.name}</Link>
+            ))}
+          </div>
+        )}
         <ActionForm action={addSpotlight} className="grid gap-4 md:grid-cols-4" resetOnSuccess>
           <Select label="Meeting" name="meeting" defaultValue="" required>
             <option value="" disabled>Pick a meeting</option>
-            {weekOptions.filter((m) => m.meets_on >= todayCentral() && m.week === 3).map((m) => {
-                const d = new Date(m.meets_on + "T12:00:00");
-                const label = d.toLocaleString("en-US", { month: "long", year: "numeric" }) + ` · Week ${m.week}`;
-                return <option key={m.id} value={m.id}>{label}</option>;
-              })}
+            {spotMeetings.map((m) => (
+              <option key={m.id} value={m.id}>{fmtDate(m.meets_on)}{m.title === LAUNCH_PHASE ? " · Launch Phase" : ""}</option>
+            ))}
           </Select>
           <Select label="Member" name="member" defaultValue="" required>
             <option value="" disabled>Pick a member</option>
-            {active.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {spotMembers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </Select>
           <Select label="Format" name="format" defaultValue="">
             <option value="">Not chosen yet</option>

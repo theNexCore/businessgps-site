@@ -224,6 +224,15 @@ export function materialsReleased(meetsOn: string | null, today = todayCentral()
 }
 
 /** Spotlights for this chapter's meetings in a date range. */
+/** A chapter's upcoming Week 3 (Spotlight) meetings for the next year, for scheduling spotlights. */
+export function upcomingSpotlightMeetings(chapterId: string) {
+  return sql<{ id: number; meets_on: string; title: string | null }>`
+    SELECT id, meets_on, title FROM meetings
+    WHERE chapter_id = ${chapterId} AND week = 3 AND NOT coalesce(cancelled, false)
+      AND meets_on >= ${todayCentral()}::date AND meets_on < ${todayCentral()}::date + interval '13 months'
+    ORDER BY meets_on`;
+}
+
 export function spotlightsBetween(chapterId: string, from: string, to: string) {
   return sql<{ meeting_id: number; meets_on: string; member_id: number; name: string; business: string | null; format: string | null }>`
     SELECT s.meeting_id, mt.meets_on, s.member_id, m.name, m.business, s.format
