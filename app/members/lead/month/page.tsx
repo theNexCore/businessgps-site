@@ -164,7 +164,25 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <ul className="mt-1 divide-y divide-faint pl-2">
             <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
               fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
-            <SlotRow label="Month at a glance (PDF)" hint="For every member. Shows under Materials." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+            <SlotRow label="Month at a glance (PDF)" hint="For every member. Shows under Resources." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
+            {book && (
+              <li className="grid gap-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center">
+                <div className="flex gap-3">
+                  <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${book.summary_text ? "bg-tealink" : "bg-redink"}`}>{book.summary_text ? "✓" : "!"}</span>
+                  <div>
+                    <p className="font-bold text-navy">Audio script (read by Jesse and Ava)</p>
+                    <p className="text-sm text-navy/60">
+                      {book.audio_status === "ready" ? "Both recordings are ready." : book.audio_status === "making" || book.audio_status === "queued" ? "Making the recordings…" : book.audio_status === "failed" ? `That didn't work: ${book.audio_error}` : "The narrative script. Upload it and ElevenLabs records it in both voices automatically."}
+                    </p>
+                  </div>
+                </div>
+                <ActionForm action={saveBookSummary} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="book" value={book.id} />
+                  <input name="summary_doc" type="file" accept=".pdf,.docx,.txt,.md" required className="min-w-0 flex-1 text-sm" />
+                  <Submit variant={book.summary_text ? "outline" : "navy"} className="px-4 py-2">{book.summary_text ? "Replace" : "Upload"}</Submit>
+                </ActionForm>
+              </li>
+            )}
           </ul>
         </section>
 
