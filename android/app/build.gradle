@@ -2,11 +2,11 @@ plugins { id "com.android.application" }
 
 android {
     namespace "com.ourbizgps.app"
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "com.ourbizgps.app"
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
         versionName "1.0." + (System.getenv("VERSION_CODE") ?: "1")
         manifestPlaceholders = [hostName: "ourbizgps.com", defaultUrl: "https://ourbizgps.com/members"]
