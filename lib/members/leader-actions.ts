@@ -507,8 +507,12 @@ export async function saveBookSummary(_: FormState, form: FormData): Promise<For
     UPDATE books SET summary_text = ${text}, audio_status = 'queued', audio_error = NULL,
       audio_material_id = NULL, audio_alt_material_id = NULL
     WHERE id = ${id} AND (chapter_id = ${me.chapter_id} OR (chapter_id IS NULL AND ${me.role === "admin"}))
+      AND coalesce(audio_status, '') <> 'making' -- a second click while recording doesn't start a second recording
     RETURNING id`;
-  if (!rows.length) return { error: "Couldn’t find that book." };
+  if (!rows.length) {
+    const busy = await sql`SELECT 1 FROM books WHERE id = ${id} AND audio_status = 'making'`;
+    return { error: busy.length ? "The audio is already being made. Give it a few minutes, then refresh." : "Couldn’t find that book." };
+  }
   const { generateBookAudio } = await import("./book-audio");
   after(() => generateBookAudio(id));
   done();
