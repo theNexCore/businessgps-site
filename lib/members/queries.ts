@@ -131,7 +131,11 @@ export function materialsList(chapterId: string) {
     LEFT JOIN meetings mt ON mt.id = m.meeting_id
       OR (m.meeting_id IS NULL AND m.week IS NOT NULL AND mt.chapter_id = ${chapterId} AND NOT mt.cancelled
           AND to_char(mt.meets_on, 'FMMonth YYYY') = m.month AND ceil(extract(day FROM mt.meets_on) / 7) = m.week)
-    WHERE m.chapter_id = ${chapterId} OR m.chapter_id IS NULL ORDER BY m.uploaded_at DESC`;
+    WHERE (m.chapter_id = ${chapterId} OR (m.chapter_id IS NULL AND (
+        -- Chapters that haven't launched get only the Recommended Reading (book summary + audio), not the shared curriculum.
+        NOT EXISTS (SELECT 1 FROM chapter_status cs WHERE cs.chapter_id = ${chapterId} AND cs.status = 'pre-launch')
+        OR EXISTS (SELECT 1 FROM books bk WHERE m.id IN (bk.summary_material_id, bk.audio_material_id, bk.audio_alt_material_id)))))
+    ORDER BY m.uploaded_at DESC`;
 }
 
 /** "January 2027" → "2027-01"; anything unreadable → null. */
@@ -445,7 +449,10 @@ export async function archiveBooks(chapterId: string): Promise<Array<Book & { ma
       SELECT m.id, m.title, m.filename, m.audience, m.chapter_id, m.month, m.note, m.size_bytes,
              m.uploaded_at, m.slot, m.week, NULL::int AS meeting_id, NULL::text AS meets_on, NULL::text AS meeting_title
       FROM materials m
-      WHERE (m.chapter_id = ${chapterId} OR m.chapter_id IS NULL)
+      WHERE (m.chapter_id = ${chapterId} OR (m.chapter_id IS NULL AND (
+        -- Chapters that haven't launched get only the Recommended Reading (book summary + audio), not the shared curriculum.
+        NOT EXISTS (SELECT 1 FROM chapter_status cs WHERE cs.chapter_id = ${chapterId} AND cs.status = 'pre-launch')
+        OR EXISTS (SELECT 1 FROM books bk WHERE m.id IN (bk.summary_material_id, bk.audio_material_id, bk.audio_alt_material_id)))))
         AND m.meeting_id IS NULL AND m.month IS NOT NULL
       ORDER BY m.month DESC, m.uploaded_at DESC`,
   ]);
@@ -497,6 +504,7 @@ export async function ensureRecurringMeetings(chapterId: string): Promise<void> 
   if (ensured.get(chapterId) === today) return;
   const weekday = chapterWeekday(chapterId);
   if (weekday === null) return;
+  if (!(await chapterLaunched(chapterId))) return; // weekly curriculum meetings start at launch
   const dates: string[] = [], titles: string[] = [], focuses: (string | null)[] = [], weeks: number[] = [];
   let date = nextHeldDate(today, weekday, new Set());
   for (let i = 0; i < 57; i++) {

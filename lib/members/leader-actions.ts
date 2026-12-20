@@ -336,7 +336,8 @@ export async function saveBook(_: FormState, form: FormData): Promise<FormState>
   const month = monthLabel(key);
   const discussOn = clean(form.get("discuss_on"));
   const summary = Number(clean(form.get("summary"))) || null;
-  const scope = me.role === "admin" && clean(form.get("scope")) === "all" ? null : me.chapter_id;
+  // Admins set the book for every chapter at once (same as Plan a month's uploads).
+  const scope = me.role === "admin" ? null : me.chapter_id;
   // Each month holds one book. Changing a month that already has one takes a deliberate tick.
   const existing = (await sql<{ id: number; month: string; title: string }>`
     SELECT id, month, title FROM books WHERE chapter_id IS NOT DISTINCT FROM ${scope}`)

@@ -199,7 +199,6 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Field label="Audible link" name="audible_url" type="url" defaultValue={book?.audible_url ?? ""} />
           <div className="flex flex-wrap items-center gap-5 md:col-span-2">
             {book && <label className="flex items-center gap-2 text-sm font-bold text-redink"><input type="checkbox" name="replace" /> Replace it</label>}
-            {me.role === "admin" && <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="scope" value="all" /> All chapters</label>}
             <Submit variant="navy">{book ? "Save changes" : `Save ${label} book`}</Submit>
           </div>
         </ActionForm>
