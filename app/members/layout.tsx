@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
-import { adminApprovalsWaiting, ensureAllChapterMeetings, markLapsedMembers, mySpotlight, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
+import { adminApprovalsWaiting, roleDocId, ensureAllChapterMeetings, markLapsedMembers, mySpotlight, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { ReferralAlert } from "@/components/members/ReferralAlert";
@@ -42,7 +42,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
     <div className="bg-wash pb-20">
       {owes && (me.payment_status === "past due" || me.payment_status === "not set up") && <PayPopup status={me.payment_status} />}
       {approvals > 0 && <ApprovalsPopup count={approvals} />}
-      {!owes && !approvals && seatToAck && <SeatPopup seat={seatToAck}><RoleDuties seat={seatToAck} /></SeatPopup>}
+      {!owes && !approvals && seatToAck && <SeatPopup seat={seatToAck}><RoleDuties seat={seatToAck} docId={await roleDocId(seatToAck)} /></SeatPopup>}
       {!owes && !approvals && !seatToAck && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">

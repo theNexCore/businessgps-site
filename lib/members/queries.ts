@@ -558,8 +558,10 @@ export async function membersAtAGlance(chapterId: string | null): Promise<Glance
            (m.square_subscription_id IS NOT NULL) AS recurring,
            GREATEST(m.paid_through, (lp.paid_on + interval '1 month' - interval '1 day')::date)::text AS paid_through,
            (m.role <> 'member' OR EXISTS (SELECT 1 FROM member_chapters x WHERE x.member_id = m.id AND x.seat IS NOT NULL)) AS leadership,
-           EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'member-expectations') AS member_signed,
-           EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'leadership-expectations') AS leader_signed
+           (EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'member-expectations')
+             OR EXISTS (SELECT 1 FROM member_signatures g WHERE g.member_id = m.id AND g.kind = 'member-expectations')) AS member_signed,
+           (EXISTS (SELECT 1 FROM member_docs d WHERE d.member_id = m.id AND d.kind = 'leadership-expectations')
+             OR EXISTS (SELECT 1 FROM member_signatures g WHERE g.member_id = m.id AND g.kind = 'leadership-expectations')) AS leader_signed
     FROM members m
     LEFT JOIN LATERAL (SELECT paid_on, amount_cents FROM payments p WHERE p.member_id = m.id ORDER BY paid_on DESC LIMIT 1) lp ON true
     LEFT JOIN LATERAL (SELECT sum(amount_cents) AS total FROM payments p WHERE p.member_id = m.id) t ON true
@@ -630,4 +632,24 @@ export async function adminApprovalsWaiting(): Promise<number> {
 export function memberDocs(ids: number[]) {
   return sql<{ member_id: number; kind: string; uploaded_at: string }>`
     SELECT member_id, kind, uploaded_at::text FROM member_docs WHERE member_id = ANY(${ids})`;
+}
+
+/** The posted role description for a seat, if any. */
+export async function roleDocId(seat: string | null): Promise<number | null> {
+  if (!seat) return null;
+  const r = await sql<{ id: number }>`SELECT id FROM materials WHERE slot = 'ref-role' AND title = ${seat} AND chapter_id IS NULL ORDER BY uploaded_at DESC LIMIT 1`;
+  return r[0]?.id ?? null;
+}
+
+/** E-signatures on file for these members. */
+export function memberSignatures(ids: number[]) {
+  return sql<{ member_id: number; kind: string; typed_name: string; doc_version: string | null; signed_at: string }>`
+    SELECT member_id, kind, typed_name, doc_version, signed_at::text FROM member_signatures WHERE member_id = ANY(${ids})`;
+}
+
+/** The current expectations sheets (for reading before signing). */
+export function expectationDocs() {
+  return sql<{ id: number; slot: string; note: string | null }>`
+    SELECT DISTINCT ON (slot) id, slot, note FROM materials WHERE slot IN ('ref-member', 'ref-leadership') AND chapter_id IS NULL
+    ORDER BY slot, uploaded_at DESC`;
 }

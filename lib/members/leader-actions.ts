@@ -650,10 +650,12 @@ export async function decideChapterAdd(form: FormData) {
 
 const DOC_KINDS = ["member-expectations", "leadership-expectations"] as const;
 
-/** Admin uploads a member's signed expectations sheet (photo or PDF). Replaces any earlier one. */
+/** A member's signed expectations sheet (photo or PDF), uploaded by them or an admin. Replaces any earlier one. */
 export async function uploadMemberDoc(form: FormData): Promise<{ ok?: string; error?: string }> {
-  const me = await requireAdmin();
+  const { requireMember } = await import("./dal");
+  const me = await requireMember();
   const id = Number(clean(form.get("id")));
+  if (me.role !== "admin" && me.id !== id) return { error: "You can only upload your own." }; // members upload their own; admins anyone's
   const kind = clean(form.get("kind"));
   if (!id || !(DOC_KINDS as readonly string[]).includes(kind)) return { error: "Unknown document." };
   const file = form.get("file");
@@ -667,4 +669,57 @@ export async function uploadMemberDoc(form: FormData): Promise<{ ok?: string; er
       size_bytes = EXCLUDED.size_bytes, content = EXCLUDED.content, uploaded_by = EXCLUDED.uploaded_by, uploaded_at = now()`;
   done();
   return { ok: "Saved." };
+}
+
+/**
+ * A standing reference doc for Materials (expectations, role descriptions). The kind is worked out
+ * from the file name, e.g. "BusinessGPS - Role 3 - Growth Keeper.pdf". Replaces the earlier copy.
+ */
+export async function uploadReferenceDoc(form: FormData): Promise<{ ok?: string; error?: string }> {
+  const me = await requireAdmin();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "No file." };
+  if (file.size > MAX_UPLOAD) return { error: `${file.name} is over 4 MB.` };
+  const name = file.name.replace(/\.[^.]+$/, "");
+  const lower = name.toLowerCase();
+  const { seatNames } = await import("./seats");
+  let slot: string, title: string;
+  if (lower.includes("member expectations")) { slot = "ref-member"; title = "Member Expectations"; }
+  else if (lower.includes("leadership expectations")) { slot = "ref-leadership"; title = "General Leadership Expectations"; }
+  else {
+    const seat = seatNames.find((s) => lower.includes(s.toLowerCase()));
+    if (!seat || !/role\s*\d/.test(lower)) return { error: `Couldn’t tell what “${file.name}” is. Name it like “Role 3 - Growth Keeper”.` };
+    slot = "ref-role"; title = seat;
+  }
+  const buf = Buffer.from(await file.arrayBuffer());
+  // Each new upload is the next version, effective the day it's posted.
+  const prev = (await sql<{ note: string | null }>`SELECT note FROM materials WHERE slot = ${slot} AND title = ${title} AND chapter_id IS NULL`)[0]?.note;
+  const version = (Number(prev?.match(/Version (\d+)/)?.[1]) || 0) + 1;
+  const effective = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }).format(new Date());
+  const note = `Version ${version} · Effective ${effective}`;
+  await sql`DELETE FROM materials WHERE slot = ${slot} AND title = ${title} AND chapter_id IS NULL`;
+  await sql`
+    INSERT INTO materials (title, filename, content_type, audience, chapter_id, month, week, size_bytes, content, uploaded_by, slot, note)
+    VALUES (${title}, ${file.name}, ${file.type || "application/pdf"}, ${["all"]}, NULL, NULL, NULL, ${buf.length}, ${buf}, ${me.id}, ${slot}, ${note})`;
+  done();
+  return { ok: `${file.name} → ${slot === "ref-role" ? `role description: ${title}` : title} (${note})` };
+}
+
+
+/** A member e-signs an expectations sheet by typing their full name. */
+export async function eSign(form: FormData): Promise<{ ok?: string; error?: string }> {
+  const { requireMember } = await import("./dal");
+  const me = await requireMember();
+  const kind = clean(form.get("kind"));
+  if (!(DOC_KINDS as readonly string[]).includes(kind)) return { error: "Unknown document." };
+  const typed = clean(form.get("typed_name"));
+  if (typed.length < 3) return { error: "Type your full name to sign." };
+  if (form.get("agree") !== "on") return { error: "Check the box to confirm you’ve read it." };
+  const slot = kind === "member-expectations" ? "ref-member" : "ref-leadership";
+  const version = (await sql<{ note: string | null }>`SELECT note FROM materials WHERE slot = ${slot} AND chapter_id IS NULL ORDER BY uploaded_at DESC LIMIT 1`)[0]?.note ?? null;
+  await sql`
+    INSERT INTO member_signatures (member_id, kind, typed_name, doc_version) VALUES (${me.id}, ${kind}, ${typed}, ${version})
+    ON CONFLICT (member_id, kind) DO UPDATE SET typed_name = EXCLUDED.typed_name, doc_version = EXCLUDED.doc_version, signed_at = now()`;
+  done();
+  return { ok: "Signed. Thank you." };
 }

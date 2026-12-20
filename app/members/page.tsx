@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/members/dal";
-import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
+import { bookDiscussion, materialsReleased, materialsList, attendance, currentBook, nextBook, LAUNCH_PHASE, ensureRecurringMeetings, roleDocId, meetingsBetween, pastBooks, posts, referralStats, spotlightsBetween, todayCentral, upcomingMeetings, wins } from "@/lib/members/queries";
 import { Card, fmtDate, money } from "@/components/members/fields";
 import { PostList } from "@/components/members/PostList";
 import { BookCard } from "@/components/members/BookCard";
@@ -18,6 +18,7 @@ export const metadata = { title: "Home" };
 export default async function MembersHome() {
   const me = await requireMember();
   await ensureRecurringMeetings(me.chapter_id);
+  const roleDoc = await roleDocId(me.seat);
   const today = todayCentral();
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
   const thisDate = meetingDateInWeek(today, weekday, 0);
@@ -65,7 +66,7 @@ export default async function MembersHome() {
             <span className="text-sm font-bold underline group-open:hidden">My duties as a leader ▾</span>
             <span className="hidden text-sm font-bold underline group-open:inline">Hide ▴</span>
           </summary>
-          <div className="mt-4"><RoleDuties seat={me.seat ?? ""} light /></div>
+          <div className="mt-4"><RoleDuties seat={me.seat ?? ""} light docId={roleDoc} /></div>
         </details>
       )}
       {stats.fresh > 0 && (

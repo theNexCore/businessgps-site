@@ -7,6 +7,7 @@ import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
 import { BigUpload } from "@/components/members/BigUpload";
+import { ReferenceDocsUpload } from "@/components/members/ReferenceDocsUpload";
 import { AudiencePicker } from "@/components/members/AudiencePicker";
 import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fields";
 import type { MaterialRow } from "@/lib/members/db";
@@ -163,6 +164,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           </summary>
           <ul className="mt-1 divide-y divide-faint pl-2">
             <SlotRow label="Spotlight teaser" hint="For every member. Stays under Materials until you replace it." file={files.find((f) => f.slot === "spotlight-teaser" && f.filename !== "__na__")} fields={{ slot: "spotlight-teaser", month: key }} />
+            <li><ReferenceDocsUpload /></li>
           </ul>
         </details>
 

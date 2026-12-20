@@ -1,4 +1,5 @@
 import { requireMember } from "@/lib/members/dal";
+import { SEATS } from "@/lib/members/seats";
 import { type MaterialRow } from "@/lib/members/db";
 import { addMonths, bookMonthKey, materialsList, todayCentral } from "@/lib/members/queries";
 import Link from "next/link";
@@ -37,6 +38,9 @@ export default async function MaterialsPage() {
   // Next month's appears on the 20th, same as everything else for next month.
   const thisMonth = today.slice(0, 7);
   const lastVisible = Number(today.slice(8, 10)) >= 20 ? addMonths(thisMonth, 1) : thisMonth;
+  const refMember = all.find((m) => m.slot === "ref-member");
+  const refLeadership = all.find((m) => m.slot === "ref-leadership");
+  const roles = SEATS.map((x) => all.find((m) => m.slot === "ref-role" && m.title === x.name)).filter((m): m is MaterialRow => !!m);
   const teaser = all.find((m) => m.slot === "spotlight-teaser" && m.filename !== "__na__");
   const months = all
     .filter((m) => m.slot === "packet" && m.filename !== "__na__" && m.month && (bookMonthKey(m.month) ?? "9999") <= lastVisible)
@@ -45,8 +49,11 @@ export default async function MaterialsPage() {
 
   return (
     <div className="space-y-6">
-      <Card eyebrow="Leadership" title="What is BusinessGPS chapter leadership?">
-        <p className="text-navy/70">Coming soon.</p>
+      <Card eyebrow="Expectations" title="What we expect of each other">
+        {refMember || refLeadership ? <List items={[refMember, refLeadership].filter((m): m is MaterialRow => !!m)} /> : <p className="text-navy/70">Coming soon.</p>}
+      </Card>
+      <Card eyebrow="Leadership" title="Chapter leadership roles">
+        {roles.length ? <List items={roles} /> : <p className="text-navy/70">Coming soon.</p>}
       </Card>
       <Card eyebrow="Spotlight" title="Spotlight teaser">
         {teaser ? <List items={[teaser]} /> : <p className="text-navy/60">Coming soon.</p>}
