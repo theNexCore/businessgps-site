@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireMember } from "@/lib/members/dal";
-import { chapterMeetingsInYear, todayCentral } from "@/lib/members/queries";
+import { requireMember, isLeader } from "@/lib/members/dal";
+import { chapterMeetingsInYear, leadershipMeetingsInYear, todayCentral } from "@/lib/members/queries";
 import { chapterWeekday, isOptionalWeek, monthPlan, slotsForYear } from "@/lib/members/curriculum";
 
 export const metadata: Metadata = { title: "Calendar & Training" };
@@ -53,10 +53,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const year: Year = YEARS.includes(y as Year) ? (y as Year) : (YEARS.includes(currentYear as Year) ? currentYear as Year : "2027");
 
   const weekday = chapterWeekday(me.chapter_id) ?? 4;
-  const [chapterMeetings, spill] = await Promise.all([
+  const leader = isLeader(me);
+  const [chapterMeetings, spill, leadMeetings] = await Promise.all([
     chapterMeetingsInYear(me.chapter_id, Number(year)),
     chapterMeetingsInYear(me.chapter_id, Number(year) - 1), // late-November dates can belong to December
+    leader ? leadershipMeetingsInYear(me.chapter_id, Number(year)) : Promise.resolve([]),
   ]);
+  const leadDates = new Set(leadMeetings.map((l) => l.meets_on));
   const rowsByDate = new Map([...spill, ...chapterMeetings].map((m) => [String(m.meets_on).slice(0, 10), m]));
   const plan = new Map<string, { date: string; week: number; cancelled: boolean }[]>();
   for (const s of slotsForYear(Number(year), weekday)) {
@@ -123,6 +126,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                         <p className="mt-0.5 text-xs opacity-70"><span className="font-semibold not-italic">Recommended Reading:</span> <span className="italic">{weekBook(month, w)}</span></p>
                       )}
                       <p className="mt-0.5 text-xs opacity-50">{fmtFull(date)}{cancelled ? " · no meeting" : optional ? " · optional" : ""}</p>
+                      {leadDates.has(date) && !cancelled && (
+                        <p className="mt-1 inline-block rounded-full bg-red px-2 py-0.5 text-[11px] font-bold text-white">+ Quarterly Leadership Meeting after</p>
+                      )}
                     </div>
                   </li>
                 );
@@ -133,6 +139,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       </div>
 
       <p className="mt-8 text-xs text-navy/40">Optional weeks each year: November week 4 and December weeks 4 and 5. Each chapter decides whether to meet, using the provided curriculum.</p>
+
+      {/* Leadership only: the quarterly leadership meetings */}
+      {leadMeetings.length > 0 && (
+        <div className="mt-12">
+          <h2 className="mb-1 text-lg font-extrabold text-navy">Leadership meetings · {year}</h2>
+          <p className="mb-6 text-sm text-navy/60">For chapter leadership. Held right after that day&rsquo;s chapter meeting, Week 3 of the second month of each quarter, to set the tone for the next quarter&rsquo;s objectives and goals.</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {leadMeetings.map((l) => (
+              <li key={l.id} className="rounded-xl border border-red/30 bg-red/5 px-3 py-2">
+                <p className="text-xs font-bold text-navy">{fmtFull(l.meets_on)}</p>
+                <p className="mt-0.5 text-xs font-semibold text-redink">{l.title}</p>
+                <p className="mt-0.5 text-xs text-navy/60">Right after the chapter meeting</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Chapter events (the weekly meetings are already in the pattern above) */}
       {events.length > 0 && (

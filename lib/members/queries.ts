@@ -713,3 +713,12 @@ export async function purgeOldWeeklyDocs(): Promise<number> {
   for (const r of rows) if (r.blob_url) await del(r.blob_url).catch(() => {});
   return rows.length;
 }
+
+/** A chapter's quarterly leadership meetings in one year (held right after that day's chapter meeting). */
+export function leadershipMeetingsInYear(chapterId: string, year: number) {
+  return sql<{ id: number; meets_on: string; title: string; note: string | null }>`
+    SELECT id, meets_on::text, title, note FROM leadership_meetings
+    WHERE chapter_id = ${chapterId} AND NOT cancelled
+      AND meets_on >= ${`${year}-01-01`}::date AND meets_on <= ${`${year}-12-31`}::date
+    ORDER BY meets_on`;
+}
