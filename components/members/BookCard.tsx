@@ -4,10 +4,12 @@ import { Card } from "./fields";
 import { BookAudio } from "./BookAudio";
 
 export function BookCard({ book, next = false, discussed, bare = false }: { book: Book; next?: boolean; discussed?: string | null; bare?: boolean }) {
+  // Links default to a store search for this exact book when none were saved.
+  const q = encodeURIComponent(`${book.title} ${book.author ?? ""}`.trim());
   const links = [
-    { href: book.kindle_url, label: "Kindle" },
-    { href: book.paperback_url, label: "Order the book" },
-    { href: book.audible_url, label: "Audible" },
+    { href: book.kindle_url || `https://www.amazon.com/s?k=${q}&i=digital-text`, label: "Kindle" },
+    { href: book.paperback_url || `https://www.amazon.com/s?k=${q}&i=stripbooks`, label: "Order the book" },
+    { href: book.audible_url || `https://www.audible.com/search?keywords=${q}`, label: "Audible" },
   ].filter((l): l is { href: string; label: string } => !!l.href);
 
   const body = (

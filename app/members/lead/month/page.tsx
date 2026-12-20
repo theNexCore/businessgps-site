@@ -7,9 +7,8 @@ import { VOICES } from "@/lib/members/book-audio";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
 import { BigUpload } from "@/components/members/BigUpload";
-import { ReferenceDocsUpload } from "@/components/members/ReferenceDocsUpload";
 import { AudiencePicker } from "@/components/members/AudiencePicker";
-import { Card, Field, Select, TextArea, fmtDate } from "@/components/members/fields";
+import { Card, Field, TextArea, fmtDate } from "@/components/members/fields";
 import type { MaterialRow } from "@/lib/members/db";
 
 export const metadata = { title: "Plan a month" };
@@ -99,7 +98,9 @@ function SlotRow({ label, hint, file, fields }: { label: string; hint: string; f
 export default async function MonthPlanner({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const me = await requireAdmin();
   const thisMonth = todayCentral().slice(0, 7);
-  const tabs = [0, 1, 2].map((n) => addMonths(thisMonth, n));
+  // Plan any month from this one through the end of the curriculum.
+  const tabs: string[] = [];
+  for (let t = thisMonth; t <= "2029-12"; t = addMonths(t, 1)) tabs.push(t);
   const { m } = await searchParams;
   const key = m && /^\d{4}-\d{2}$/.test(m) ? m : tabs[1];
   const label = monthLabel(key);
@@ -125,14 +126,13 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/members/lead" className="text-sm font-bold text-blue hover:underline">← Leadership</Link>
-        <nav className="flex gap-2">
-          {tabs.map((t) => (
-            <Link key={t} href={`/members/lead/month?m=${t}`}
-              className={`rounded-full px-4 py-2 text-sm font-bold ${t === key ? "bg-navy text-white" : "border-2 border-faint text-navy hover:border-navy"}`}>
-              {monthLabel(t)}
-            </Link>
-          ))}
-        </nav>
+        <form className="flex items-center gap-2" action="/members/lead/month">
+          <label htmlFor="month-pick" className="text-sm font-bold text-navy">Month you’re working on</label>
+          <select id="month-pick" name="m" defaultValue={key} className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy">
+            {tabs.map((t) => <option key={t} value={t}>{monthLabel(t)}</option>)}
+          </select>
+          <button className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-blue">Go</button>
+        </form>
       </div>
 
       <Card eyebrow={`Members see this ${opens}`} title={`${label}: what's ready`}>
@@ -156,46 +156,32 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           One slot per file. Weekly files land on each chapter's own meeting that week. Uploading into a filled slot replaces it.
         </p>
 
-        {/* Standing reference docs (not tied to a month) */}
-        <details className="group mb-1" open>
-          <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
-            <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
-            Reference docs (every month)
-          </summary>
-          <ul className="mt-1 divide-y divide-faint pl-2">
-            <SlotRow label="Spotlight materials" hint="For every member. Stays under Resources until you replace it." file={files.find((f) => f.slot === "spotlight-teaser" && f.filename !== "__na__")} fields={{ slot: "spotlight-teaser", month: key }} />
-            <li><ReferenceDocsUpload /></li>
-          </ul>
-        </details>
-
         {/* Monthly section */}
-        <details className="group mb-1" open>
-          <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
-            <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+        <section className="mb-4">
+          <h3 className="flex items-center gap-2 border-b-2 border-faint px-1 py-2 font-bold text-navy">
             Monthly docs
-          </summary>
+          </h3>
           <ul className="mt-1 divide-y divide-faint pl-2">
             <SlotRow label="Book summary (PDF)" hint='The written summary. Becomes "Read our summary" on the book card.' file={slotFile("book-summary")}
               fields={{ slot: "book-summary", month: key, ...(book ? { book: book.id } : {}) }} />
             <SlotRow label="Month at a glance (PDF)" hint="For every member. Shows under Materials." file={slotFile("packet")} fields={{ slot: "packet", month: key }} />
           </ul>
-        </details>
+        </section>
 
         {/* Per-week sections */}
         {Array.from({ length: weekCount }, (_, i) => i + 1).map((w) => (
-          <details key={w} className="group mb-1" open>
-            <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 font-bold text-navy hover:bg-faint select-none">
-              <span className="text-xs text-navy/40 transition-transform group-open:rotate-90">▶</span>
+          <section key={w} className="mb-4">
+            <h3 className="flex items-center gap-2 border-b-2 border-faint px-1 py-2 font-bold text-navy">
               Week {w}
               {weekDone(w) && <span className="ml-auto text-xs font-bold text-tealink">✓ ready</span>}
-            </summary>
+            </h3>
             <ul className="mt-1 divide-y divide-faint pl-2">
               {WEEK_DOCS.map((d) => (
                 <SlotRow key={d.slot} label={d.label} hint={d.who} file={slotFile(d.slot, w)} fields={{ slot: d.slot, month: key, week: w }} />
               ))}
               <SlotRow label="Additional docs (if applicable)" hint="Everybody" file={slotFile("handout", w)} fields={{ slot: "handout", month: key, week: w }} />
             </ul>
-          </details>
+          </section>
         ))}
       </Card>
       )}
@@ -209,10 +195,6 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
           <Field label="Title" name="title" required defaultValue={book?.title ?? ""} />
           <Field label="Author" name="author" defaultValue={book?.author ?? ""} />
           <Field label="Discussion week" hint="(any date that week; each chapter shows its own meeting that week)" name="discuss_on" type="date" min={`${key}-01`} defaultValue={book?.discuss_on ?? ""} />
-          <Select label="Our summary" name="summary" defaultValue={book?.summary_material_id ? String(book.summary_material_id) : ""}>
-            <option value="">None yet</option>
-            {files.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
-          </Select>
           <div className="md:col-span-2"><TextArea label="Why this book" name="why" defaultValue={book?.why ?? ""} /></div>
           <Field label="Kindle link" name="kindle_url" type="url" defaultValue={book?.kindle_url ?? ""} />
           <Field label="Order (paperback) link" name="paperback_url" type="url" defaultValue={book?.paperback_url ?? ""} />
@@ -237,10 +219,11 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
             <TextArea label="Or paste the summary text" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
             <Submit variant="navy">{book.summary_text ? "Save and remake audio" : "Save and make audio"}</Submit>
           </ActionForm>
-          <details className="mt-5 text-sm">
-            <summary className="cursor-pointer font-bold text-navy">Or upload your own recording</summary>
-            <div className="mt-3"><BigUpload bookMonth={key} label="Upload audio" /></div>
-          </details>
+          <div className="mt-6 border-t-2 border-faint pt-4">
+            <p className="font-bold text-navy">Upload an audio file</p>
+            <p className="mb-3 text-sm text-navy/65">Have your own recording (MP3, M4A or WAV, up to 200 MB)? Upload it here and it becomes this month’s book audio.</p>
+            <BigUpload bookMonth={key} label="Upload audio" />
+          </div>
         </Card>
       )}
 
