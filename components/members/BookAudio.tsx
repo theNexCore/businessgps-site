@@ -10,11 +10,12 @@ function fmtDuration(secs: number | null | undefined): string {
 }
 
 /** Our book summary as audio: the member picks a man's or a woman's voice. */
-export function BookAudio({ male, female, maleDuration, femaleDuration }: {
+export function BookAudio({ male, female, maleDuration, femaleDuration, femaleName = "Ava" }: {
   male: number | null;
   female: number | null;
   maleDuration?: number | null;
   femaleDuration?: number | null;
+  femaleName?: string;
 }) {
   const [pick, setPick] = useState<"male" | "female">(male ? "male" : "female");
   const id = pick === "male" ? male : female;
@@ -30,7 +31,7 @@ export function BookAudio({ male, female, maleDuration, femaleDuration }: {
             {(["male", "female"] as const).map((k) => (
               <button key={k} type="button" onClick={() => setPick(k)}
                 className={`rounded-full px-3 py-1.5 ${pick === k ? "bg-navy text-white" : "text-navy"}`}>
-                {k === "male" ? "Jesse" : "Laura"}
+                {k === "male" ? "Jesse" : femaleName}
               </button>
             ))}
           </div>
@@ -39,7 +40,7 @@ export function BookAudio({ male, female, maleDuration, femaleDuration }: {
       {id && <audio key={id} controls preload="none" src={`/members/files/${id}`} className="mt-2 w-full" />}
       <p className="mt-2 flex flex-wrap gap-4 text-sm font-bold">
         {male && <a href={`/members/files/${male}?download`} className="text-blue hover:underline">Download (Jesse)</a>}
-        {female && <a href={`/members/files/${female}?download`} className="text-blue hover:underline">Download (Laura)</a>}
+        {female && <a href={`/members/files/${female}?download`} className="text-blue hover:underline">Download ({femaleName})</a>}
       </p>
     </div>
   );

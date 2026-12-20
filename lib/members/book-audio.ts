@@ -8,7 +8,7 @@ import { sql } from "./db";
  */
 export const VOICES = {
   male: { id: process.env.ELEVENLABS_VOICE_MALE ?? "zD5RRa1ndly0YgnhdKgR", name: "Jesse" }, // Jesse – Natural Audiobook American Male
-  female: { id: process.env.ELEVENLABS_VOICE_FEMALE ?? "FGY2WhTYpPnrIDTdsKH5", name: "Laura" }, // Laura (ElevenLabs premade, American)
+  female: { id: "gJx1vCzNCD1EQHT212Ls", name: "Ava" }, // Ava – Eager, Helpful and Understanding (replaced Laura, Jan 2027)
 };
 const MODEL = "eleven_multilingual_v2";
 const CHUNK = 4000; // characters per request; stitched back together as one MP3
