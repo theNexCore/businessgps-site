@@ -1,6 +1,5 @@
 import { requireMember } from "@/lib/members/dal";
-import { canSeeMaterial } from "@/lib/members/db";
-import { addMonths, archiveBooks, bookMonthKey, todayCentral } from "@/lib/members/queries";
+import { archiveBooks, bookMonthKey, todayCentral } from "@/lib/members/queries";
 import { Card } from "@/components/members/fields";
 
 export const metadata = { title: "Archive" };
@@ -18,20 +17,15 @@ export default async function ArchivePage() {
   const today = todayCentral().slice(0, 7);
   const allBooks = await archiveBooks(me.chapter_id);
   // Only show months that have already started
-  // Only the book summary and its two audio versions stay forever. Every other doc shows for
-  // this month and last month only, and leadership docs only to the seats they're for. Admins see everything.
-  const recentFrom = addMonths(today, -1);
+  // The archive is the book archive: each past month's book summary and its two audio versions,
+  // kept forever. Weekly and leadership docs never show here.
   const books = allBooks.filter((b) => {
     const k = bookMonthKey(b.month);
     return k && k <= today;
   }).map((b) => ({
     ...b,
-    materials: b.materials.filter((m) => {
-      if (me.role === "admin") return true;
-      if (!canSeeMaterial(m.audience, me)) return false;
-      const keeper = m.slot === "book-summary" || m.id === b.summary_material_id || m.id === b.audio_material_id || m.id === b.audio_alt_material_id;
-      return keeper || (bookMonthKey(b.month) ?? "") >= recentFrom;
-    }),
+    materials: b.materials.filter((m) =>
+      m.slot === "book-summary" || m.id === b.summary_material_id || m.id === b.audio_material_id || m.id === b.audio_alt_material_id),
   }));
 
   if (!books.length) {

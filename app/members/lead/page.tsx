@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { canSeeMaterial } from "@/lib/members/db";
 import { requireLeader } from "@/lib/members/dal";
 import { upcomingSpotlightMeetings, deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, chapterAddRequests, posts, upcomingMeetings } from "@/lib/members/queries";
 import { MembersGlance } from "@/components/members/MembersGlance";
 import { chapters } from "@/data/chapters";
 import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, rejectDeactivation, decideChapterAdd, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
-import { pendingEvents, LAUNCH_PHASE } from "@/lib/members/queries";
+import { pendingEvents, LAUNCH_PHASE, addMonths, bookMonthKey } from "@/lib/members/queries";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
 import { BulkUpload } from "@/components/members/BulkUpload";
@@ -636,7 +637,13 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           <div className="md:col-span-2"><Submit variant="navy">Upload</Submit></div>
         </ActionForm>
         <ul className="mt-6 divide-y divide-faint border-t border-faint text-sm">
-          {files.map((f) => (
+          {files.filter((f) => {
+            // Leaders see the docs for their own seats, this month and last month only. Admins see everything.
+            if (admin) return true;
+            if (!canSeeMaterial(f.audience, me)) return false;
+            const key = (f.meets_on ? String(f.meets_on).slice(0, 7) : bookMonthKey(f.month ?? "")) ?? "";
+            return !key || key >= addMonths(todayCentral().slice(0, 7), -1);
+          }).map((f) => (
             <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
               <span><a href={`/members/files/${f.id}`} className="font-bold text-blue hover:underline">{f.title}</a> <span className="text-navy/55">· {f.meets_on ? `${fmtDate(f.meets_on)} · ` : ""}{f.audience.join(", ")}{!f.chapter_id ? " · all chapters" : ""}</span></span>
               {(admin || f.chapter_id) && <form action={deleteMaterial}><input type="hidden" name="id" value={f.id} /><button className="text-xs font-bold text-redink hover:underline">Delete</button></form>}
