@@ -18,9 +18,9 @@ export default async function ArchivePage() {
   const today = todayCentral().slice(0, 7);
   const allBooks = await archiveBooks(me.chapter_id);
   // Only show months that have already started
-  // Leadership docs (facilitator's guide and the rest) only show to the seats they're for,
-  // and only for this month and last month. Member docs stay for every month. Admins see everything.
-  const leaderFrom = addMonths(today, -1);
+  // Only the book summary and its two audio versions stay forever. Every other doc shows for
+  // this month and last month only, and leadership docs only to the seats they're for. Admins see everything.
+  const recentFrom = addMonths(today, -1);
   const books = allBooks.filter((b) => {
     const k = bookMonthKey(b.month);
     return k && k <= today;
@@ -29,8 +29,8 @@ export default async function ArchivePage() {
     materials: b.materials.filter((m) => {
       if (me.role === "admin") return true;
       if (!canSeeMaterial(m.audience, me)) return false;
-      const forEveryone = m.audience.includes("all");
-      return forEveryone || (bookMonthKey(b.month) ?? "") >= leaderFrom;
+      const keeper = m.slot === "book-summary" || m.id === b.summary_material_id || m.id === b.audio_material_id || m.id === b.audio_alt_material_id;
+      return keeper || (bookMonthKey(b.month) ?? "") >= recentFrom;
     }),
   }));
 
