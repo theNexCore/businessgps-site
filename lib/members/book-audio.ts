@@ -62,6 +62,14 @@ export async function generateBookAudio(bookId: number): Promise<void> {
   const book = claimed[0];
   if (!book) return;
   try {
+    // Check credits first: a run that runs out partway wastes everything it already used.
+    const key = process.env.ELEVENLABS_API_KEY;
+    const needed = 2 * (`${book.title}. Our summary.\n\n${book.summary_text}`).length;
+    const sub = key ? await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: { "xi-api-key": key } }).then((r) => r.ok ? r.json() : null).catch(() => null) : null;
+    if (sub && typeof sub.character_limit === "number" && typeof sub.character_count === "number") {
+      const left = sub.character_limit - sub.character_count;
+      if (left < needed) throw new Error(`Not enough ElevenLabs credits: both voices need about ${needed.toLocaleString()}, and ${left.toLocaleString()} are left. Nothing was spent. Add credits or shorten the script, then save again.`);
+    }
     const ids: Record<"male" | "female", number> = { male: 0, female: 0 };
     for (const kind of ["male", "female"] as const) {
       const v = VOICES[kind];
