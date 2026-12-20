@@ -207,17 +207,17 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
       </Card>}
 
       {me.role === "admin" && book && (
-        <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Make the summary audio"}>
+        <Card eyebrow="Book audio" title={book.audio_status === "ready" ? "Both audio versions are ready" : book.audio_status === "making" || book.audio_status === "queued" ? "Making the audio…" : "Audio script (read by Jesse and Ava)"}>
           {(book.audio_material_id || book.audio_alt_material_id) && <div className="-mt-5 mb-4"><BookAudio male={book.audio_material_id} female={book.audio_alt_material_id} maleDuration={book.audio_male_duration} femaleDuration={book.audio_female_duration} femaleName={(bookMonthKey(book.month) ?? "9999") < "2027-01" ? "Laura" : "Ava"} /></div>}
           {book.audio_status === "failed" && <p className="mb-4 rounded-xl bg-red/10 px-4 py-2.5 text-sm font-semibold text-redink">That didn't work: {book.audio_error}</p>}
           <p className="mb-3 text-sm text-navy/65">
-            Upload or paste the written summary and save. ElevenLabs reads it twice, in a man's voice ({VOICES.male.name}) and a woman's voice ({VOICES.female.name}), and members pick one on their home page. Takes a few minutes; saving again remakes both.
+            This is the narrative script, separate from the visible PDF summary above. Upload it (or paste it) and save: it goes to ElevenLabs automatically and comes back read twice, by {VOICES.male.name} and by {VOICES.female.name}. Members pick a voice on their home page. Takes a few minutes; saving again remakes both.
           </p>
           <ActionForm action={saveBookSummary} className="space-y-3">
             <input type="hidden" name="book" value={book.id} />
-            <Field label="Upload the summary document" hint="(PDF, Word or text; or paste below)" name="summary_doc" type="file" accept=".pdf,.docx,.txt,.md" />
-            <TextArea label="Or paste the summary text" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
-            <Submit variant="navy">{book.summary_text ? "Save and remake audio" : "Save and make audio"}</Submit>
+            <Field label="Upload the audio script" hint="(PDF, Word or text; or paste below)" name="summary_doc" type="file" accept=".pdf,.docx,.txt,.md" />
+            <TextArea label="Or paste the script" name="summary_text" defaultValue={book.summary_text ?? ""} rows={10} />
+            <Submit variant="navy">{book.summary_text ? "Save and remake Jesse + Ava audio" : "Save and make Jesse + Ava audio"}</Submit>
           </ActionForm>
           <div className="mt-6 border-t-2 border-faint pt-4">
             <p className="font-bold text-navy">Upload an audio file</p>
