@@ -1,0 +1,28 @@
+name: Android app (Play Store bundle)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Build unsigned release bundle
+        env: { VERSION_CODE: "${{ github.run_number }}" }
+        run: gradle -p android :app:bundleRelease --no-daemon
+      - name: Publish bundle to the android-build branch
+        run: |
+          mkdir out && cp android/app/build/outputs/bundle/release/app-release.aab out/businessgps-unsigned.aab
+          echo "${{ github.run_number }}" > out/VERSION_CODE
+          cd out && git init -q && git checkout -q -b android-build
+          git -c user.name=ci -c user.email=ci@ourbizgps.com add -A
+          git -c user.name=ci -c user.email=ci@ourbizgps.com commit -qm "Bundle from run ${{ github.run_number }} (${{ github.sha }})"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" android-build

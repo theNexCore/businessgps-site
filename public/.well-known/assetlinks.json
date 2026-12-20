@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ourbizgps.app",
+      "sha256_cert_fingerprints": [
+        "42:1A:40:8E:96:D6:F0:97:2B:8F:06:8C:74:BE:90:B7:40:F8:D0:2E:16:B8:9F:70:F4:74:8A:8C:5A:6E:5F:FD"
+      ]
+    }
+  }
+]
