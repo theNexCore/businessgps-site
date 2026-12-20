@@ -604,3 +604,20 @@ export function deactivationRequests() {
     WHERE m.deactivate_requested_at IS NOT NULL AND m.status = 'active'
     ORDER BY m.deactivate_requested_at`;
 }
+
+/** Existing members a leader asked to add to their chapter, waiting on an admin. */
+export function chapterAddRequests() {
+  return sql<{ member_id: number; name: string; email: string; chapter_id: string; requested_by: string | null }>`
+    SELECT r.member_id, m.name, m.email, r.chapter_id, q.name AS requested_by
+    FROM chapter_add_requests r JOIN members m ON m.id = r.member_id LEFT JOIN members q ON q.id = r.requested_by
+    ORDER BY r.requested_at`;
+}
+
+/** How many approvals are waiting on admins: new accounts, chapter adds, deactivations. */
+export async function adminApprovalsWaiting(): Promise<number> {
+  const r = await sql<{ n: number }>`
+    SELECT ((SELECT count(*) FROM members WHERE status = 'pending')
+          + (SELECT count(*) FROM chapter_add_requests)
+          + (SELECT count(*) FROM members WHERE deactivate_requested_at IS NOT NULL AND status = 'active'))::int AS n`;
+  return r[0]?.n ?? 0;
+}

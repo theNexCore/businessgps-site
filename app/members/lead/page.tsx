@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireLeader } from "@/lib/members/dal";
-import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, posts, upcomingMeetings } from "@/lib/members/queries";
+import { deniedMembers, chapterStates, lastSpotlights, spotlightsBetween, todayCentral, recentMeetings, chapterReferrals, paymentTotals, allMembers, chapterAttendance, chapterMembers, currentBook, materialsList, membershipsFor, membersAtAGlance, deactivationRequests, chapterAddRequests, posts, upcomingMeetings } from "@/lib/members/queries";
 import { MembersGlance } from "@/components/members/MembersGlance";
 import { chapters } from "@/data/chapters";
-import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, rejectDeactivation, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
+import { launchChapter, addSpotlight, removeSpotlight, setPaymentStatus, addMember, addToChapter, removeFromChapter, deleteMaterial, deletePost, saveMeeting, savePost, setMemberStatus, rejectDeactivation, decideChapterAdd, setRole, setSeat, uploadMaterial, approveEvent, rejectEvent } from "@/lib/members/leader-actions";
 import { pendingEvents } from "@/lib/members/queries";
 import { SPOTLIGHT_FORMATS, seatNames as SEAT_NAMES } from "@/lib/members/seats";
 import { ActionForm, Submit } from "@/components/members/ActionForm";
@@ -39,7 +39,9 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
   const spotBy = new Map(lastSpots.map((s) => [s.member_id, s]));
   const weekOptions = weekRows.filter((m) => !m.cancelled).sort((a, b) => a.meets_on.localeCompare(b.meets_on));
   // Admins see every chapter's waiting sign-ups; leaders see their own chapter's.
-  const pending = admin ? (await allMembers(true)).filter((p) => p.status === "pending") : people.filter((p) => p.status === "pending");
+  // Only admins approve new accounts.
+  const pending = admin ? (await allMembers(true)).filter((p) => p.status === "pending") : [];
+  const chapterAdds = admin ? await chapterAddRequests() : [];
   const allActive = people.filter((p) => p.status === "active");
   const counts = Object.fromEntries(PAYMENT_STATUSES.map((s) => [s, allActive.filter((p) => p.payment_status === s).length]));
   const active = statusFilter && PAYMENT_STATUSES.includes(statusFilter as never) ? allActive.filter((p) => p.payment_status === statusFilter) : allActive;
@@ -65,6 +67,23 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           Preview as member →
         </Link>
       </div>
+      {chapterAdds.length > 0 && (
+        <Card eyebrow="Waiting on you" title={`Added to a chapter (${chapterAdds.length})`}>
+          <ul className="divide-y divide-faint">
+            {chapterAdds.map((r) => (
+              <li key={`${r.member_id}-${r.chapter_id}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <p><span className="font-bold">{r.name}</span> <span className="text-navy/60">· {r.email} · to {chapterName(r.chapter_id)} · by {r.requested_by ?? "a leader"}</span></p>
+                <div className="flex gap-2">
+                  <form action={decideChapterAdd}><input type="hidden" name="id" value={r.member_id} /><input type="hidden" name="chapter" value={r.chapter_id} /><input type="hidden" name="decision" value="approve" />
+                    <button className="rounded-full bg-tealink px-4 py-2 text-sm font-bold text-white">Approve</button></form>
+                  <form action={decideChapterAdd}><input type="hidden" name="id" value={r.member_id} /><input type="hidden" name="chapter" value={r.chapter_id} /><input type="hidden" name="decision" value="deny" />
+                    <button className="rounded-full border-2 border-navy/20 px-4 py-2 text-sm font-bold text-navy hover:border-navy">Turn down</button></form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {deactivations.length > 0 && (
         <Card eyebrow="Waiting on you" title={`Deactivation requests (${deactivations.length})`}>
           <ul className="divide-y divide-faint">
@@ -239,15 +258,16 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                     </span>
                   </summary>
                   <ul className="divide-y divide-faint">
-                    {cMembers.map((p) => {
+                    {cMembers.map((p, i) => {
                       const mine = memberships.filter((x) => x.member_id === p.id);
                       return (
-                        <li key={p.id} className="py-5 px-5">
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <Link href={`/members/lead/member/${p.id}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
-                              <p className="text-sm text-navy/60">{p.email}</p>
-                            </div>
+                        <li key={p.id} className="mx-3 my-3 overflow-hidden rounded-2xl border border-faint pb-4">
+                          <div className={`mb-3 px-5 py-3 ${i % 2 ? "bg-blue" : "bg-navy"}`}>
+                            <Link href={`/members/lead/member/${p.id}`} className="text-lg font-bold text-white hover:underline">{p.name}</Link>
+                            <p className="text-sm text-white/80">{p.email}</p>
+                          </div>
+                          <div className="flex flex-wrap items-start justify-between gap-3 px-5">
+                            <div />
                             <div className="flex items-center gap-4">
                               {p.id !== me.id && (
                                 <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="inactive" />
@@ -255,7 +275,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                               )}
                             </div>
                           </div>
-                          <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                          <div className="mt-3 grid items-start gap-3 px-5 md:grid-cols-2 xl:grid-cols-3">
                             {admin && (
                               <form action={setRole} className="flex items-end gap-2">
                                 <input type="hidden" name="id" value={p.id} />
@@ -326,16 +346,18 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
           );
         })() : (
         <ul className="divide-y divide-faint">
-          {active.map((p) => {
+          {active.map((p, i) => {
             const a = attBy.get(p.id);
             const pct = a && a.held ? Math.round((a.attended / a.held) * 100) : null;
             const mine = memberships.filter((x) => x.member_id === p.id);
             return (
-              <li key={p.id} className="py-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <li key={p.id} className="my-3 overflow-hidden rounded-2xl border border-faint pb-4">
+                <div className={`px-5 py-3 text-white ${i % 2 ? "bg-blue" : "bg-navy"}`}>
+                  <Link href={`/members/lead/member/${p.id}${showAll ? "" : `?chapter=${filter}`}`} className="text-lg font-bold text-white hover:underline">{p.name}</Link>
+                  <p className="text-sm text-white/80">{p.email}</p>
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-3">
                   <div>
-                    <Link href={`/members/lead/member/${p.id}${showAll ? "" : `?chapter=${filter}`}`} className="text-lg font-bold text-navy hover:text-blue hover:underline">{p.name}</Link>
-                    <p className="text-sm text-navy/60">{p.email}</p>
                     {!showAll && (() => {
                       const sp = spotBy.get(p.id);
                       const today = todayCentral();
@@ -371,7 +393,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
 
-                <div className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-3 grid items-start gap-3 px-5 md:grid-cols-2 xl:grid-cols-3">
                   {!showAll && <form action={setSeat} className="flex items-end gap-2">
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="chapter" value={filter} />

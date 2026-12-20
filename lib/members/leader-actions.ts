@@ -30,7 +30,16 @@ export async function addMember(_: FormState, form: FormData): Promise<FormState
   if (!first || !last || !email) return { error: "First name, last name and email are required." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email doesn’t look right." };
   const existing = await sql<{ id: number }>`SELECT id FROM members WHERE lower(email) = ${email}`;
+  const isAdmin = me.role === "admin";
   if (existing[0]) {
+    if (!isAdmin) {
+      // Leaders can't add on their own: an admin approves it.
+      await sql`INSERT INTO chapter_add_requests (member_id, chapter_id, requested_by) VALUES (${existing[0].id}, ${me.chapter_id}, ${me.id})
+                ON CONFLICT (member_id, chapter_id) DO NOTHING`;
+      await routeNotice({ source: "chapter-add-request", _subject: `Approval needed: ${email} added to a chapter by ${me.name}`, email, chapter: me.chapter_id, requested_by: me.name }).catch(() => undefined);
+      done();
+      return { ok: "Sent to BusinessGPS for approval. They’ll be added once it’s approved." };
+    }
     await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${existing[0].id}, ${me.chapter_id}) ON CONFLICT DO NOTHING`;
     done();
     return { ok: "They already had an account, so they’re now in this chapter too." };
@@ -38,11 +47,15 @@ export async function addMember(_: FormState, form: FormData): Promise<FormState
   await sql`
     WITH m AS (
       INSERT INTO members (email, name, business, phone, chapter_id, status)
-      VALUES (${email}, ${`${first} ${last}`}, ${orNull(clean(form.get("business")))}, ${orNull(clean(form.get("phone")))}, ${me.chapter_id}, 'active')
+      VALUES (${email}, ${`${first} ${last}`}, ${orNull(clean(form.get("business")))}, ${orNull(clean(form.get("phone")))}, ${me.chapter_id}, ${isAdmin ? "active" : "pending"})
       RETURNING id, chapter_id
     )
     INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`;
   done();
+  if (!isAdmin) {
+    await routeNotice({ source: "member-add-request", _subject: `Approval needed: ${first} ${last} added by ${me.name}`, name: `${first} ${last}`, email, chapter: me.chapter_id, requested_by: me.name }).catch(() => undefined);
+    return { ok: `Sent to BusinessGPS for approval. ${first} goes on the roster once it’s approved.` };
+  }
   return { ok: `${first} is on the roster. When they sign up with ${email}, it links to this account.` };
 }
 
@@ -63,6 +76,8 @@ export async function setMemberStatus(form: FormData) {
     done();
     return;
   }
+  // Approving or denying a new account is admin-only.
+  if ((status === "active" || status === "denied") && me.role !== "admin") return;
   const denied = status === "denied";
   const before = (await sql<{ status: string; name: string; email: string }>`SELECT status, name, email FROM members WHERE id = ${id}`)[0];
   const rows = await sql<{ id: number }>`
@@ -618,5 +633,17 @@ export async function rejectDeactivation(form: FormData) {
   await requireAdmin();
   const id = Number(clean(form.get("id")));
   await sql`UPDATE members SET deactivate_requested_by = NULL, deactivate_requested_at = NULL WHERE id = ${id}`;
+  done();
+}
+
+
+/** Admin approves or turns down a leader's request to add an existing member to their chapter. */
+export async function decideChapterAdd(form: FormData) {
+  await requireAdmin();
+  const id = Number(clean(form.get("id")));
+  const chapter = clean(form.get("chapter"));
+  if (clean(form.get("decision")) === "approve")
+    await sql`INSERT INTO member_chapters (member_id, chapter_id) VALUES (${id}, ${chapter}) ON CONFLICT DO NOTHING`;
+  await sql`DELETE FROM chapter_add_requests WHERE member_id = ${id} AND chapter_id = ${chapter}`;
   done();
 }
