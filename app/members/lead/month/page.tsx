@@ -163,7 +163,7 @@ export default async function MonthPlanner({ searchParams }: { searchParams: Pro
             Reference docs (every month)
           </summary>
           <ul className="mt-1 divide-y divide-faint pl-2">
-            <SlotRow label="Spotlight teaser" hint="For every member. Stays under Materials until you replace it." file={files.find((f) => f.slot === "spotlight-teaser" && f.filename !== "__na__")} fields={{ slot: "spotlight-teaser", month: key }} />
+            <SlotRow label="Spotlight format and prep materials" hint="For every member. Stays under Resources until you replace it." file={files.find((f) => f.slot === "spotlight-teaser" && f.filename !== "__na__")} fields={{ slot: "spotlight-teaser", month: key }} />
             <li><ReferenceDocsUpload /></li>
           </ul>
         </details>

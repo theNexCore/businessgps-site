@@ -515,7 +515,7 @@ export async function saveBookSummary(_: FormState, form: FormData): Promise<For
 const SLOTS = {
   "book-summary": { audience: ["all"], label: "Book summary" },
   packet: { audience: ["all"], label: "Month at a glance" },
-  "spotlight-teaser": { audience: ["all"], label: "Spotlight teaser" }, // standing doc, not tied to a month
+  "spotlight-teaser": { audience: ["all"], label: "Spotlight format and prep materials" }, // standing doc, not tied to a month
   handout: { audience: ["all"], label: "Additional docs" }, // optional, for everybody
   // Weekly leadership docs (each week of the month).
   cover: { audience: ["leaders"], label: "Cover sheet · Week at a glance" },
@@ -684,7 +684,16 @@ export async function uploadReferenceDoc(form: FormData): Promise<{ ok?: string;
   const lower = name.toLowerCase();
   const { seatNames } = await import("./seats");
   let slot: string, title: string;
-  if (lower.includes("member expectations")) { slot = "ref-member"; title = "Member Expectations"; }
+  // A chosen section wins; otherwise it's worked out from the file name.
+  const section = clean(form.get("section"));
+  if (section) {
+    if (section === "ref-member") { slot = section; title = "Member Expectations"; }
+    else if (section === "ref-leadership") { slot = section; title = "General Leadership Expectations"; }
+    else if (section.startsWith("ref-role:") && seatNames.includes(section.slice(9))) { slot = "ref-role"; title = section.slice(9); }
+    else if (section === "spotlight-teaser") { slot = section; title = "Spotlight format and prep materials"; }
+    else if (section === "ref-general") { slot = section; title = clean(form.get("title")) || name; }
+    else return { error: "Pick a section." };
+  } else if (lower.includes("member expectations")) { slot = "ref-member"; title = "Member Expectations"; }
   else if (lower.includes("leadership expectations")) { slot = "ref-leadership"; title = "General Leadership Expectations"; }
   else {
     const seat = seatNames.find((s) => lower.includes(s.toLowerCase()));
