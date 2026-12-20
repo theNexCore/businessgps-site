@@ -1,5 +1,6 @@
 import { requireMember } from "@/lib/members/dal";
-import { archiveBooks, bookMonthKey, todayCentral } from "@/lib/members/queries";
+import { canSeeMaterial } from "@/lib/members/db";
+import { addMonths, archiveBooks, bookMonthKey, todayCentral } from "@/lib/members/queries";
 import { Card } from "@/components/members/fields";
 
 export const metadata = { title: "Archive" };
@@ -8,9 +9,8 @@ const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB
 
 const SLOT_LABEL: Record<string, string> = {
   "book-summary": "Book summary",
-  packet: "Member packet",
-  handout: "Member handout",
-  facilitator: "Facilitator guide",
+  packet: "Month at a glance",
+  handout: "Additional docs",
 };
 
 export default async function ArchivePage() {
@@ -18,10 +18,21 @@ export default async function ArchivePage() {
   const today = todayCentral().slice(0, 7);
   const allBooks = await archiveBooks(me.chapter_id);
   // Only show months that have already started
+  // Leadership docs (facilitator's guide and the rest) only show to the seats they're for,
+  // and only for this month and last month. Member docs stay for every month. Admins see everything.
+  const leaderFrom = addMonths(today, -1);
   const books = allBooks.filter((b) => {
     const k = bookMonthKey(b.month);
     return k && k <= today;
-  });
+  }).map((b) => ({
+    ...b,
+    materials: b.materials.filter((m) => {
+      if (me.role === "admin") return true;
+      if (!canSeeMaterial(m.audience, me)) return false;
+      const forEveryone = m.audience.includes("all");
+      return forEveryone || (bookMonthKey(b.month) ?? "") >= leaderFrom;
+    }),
+  }));
 
   if (!books.length) {
     return (
