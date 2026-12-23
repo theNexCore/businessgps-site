@@ -722,3 +722,29 @@ export function leadershipMeetingsInYear(chapterId: string, year: number) {
       AND meets_on >= ${`${year}-01-01`}::date AND meets_on <= ${`${year}-12-31`}::date
     ORDER BY meets_on`;
 }
+
+export type FeedPost = { id: number; kind: "win" | "question" | "announcement"; body: string; created_at: string; member_id: number; name: string; business: string | null; photo_url: string | null; parent_id: number | null };
+
+/** A chapter's feed: the newest posts with their replies. */
+export async function chapterFeed(chapterId: string, limit = 60) {
+  const posts = await sql<FeedPost>`
+    SELECT f.id, f.kind, f.body, f.created_at::text, f.member_id, m.name, m.business, m.photo_url, f.parent_id
+    FROM feed_posts f JOIN members m ON m.id = f.member_id
+    WHERE f.chapter_id = ${chapterId} AND f.parent_id IS NULL
+    ORDER BY f.created_at DESC LIMIT ${limit}`;
+  const replies = posts.length ? await sql<FeedPost>`
+    SELECT f.id, f.kind, f.body, f.created_at::text, f.member_id, m.name, m.business, m.photo_url, f.parent_id
+    FROM feed_posts f JOIN members m ON m.id = f.member_id
+    WHERE f.parent_id = ANY(${posts.map((p) => p.id)}) ORDER BY f.created_at` : [];
+  return posts.map((p) => ({ ...p, replies: replies.filter((r) => r.parent_id === p.id) }));
+}
+
+/** New feed posts (and replies) in this chapter since the member last looked, not their own. */
+export function unseenFeed(memberId: number, chapterId: string) {
+  return sql<FeedPost>`
+    SELECT f.id, f.kind, f.body, f.created_at::text, f.member_id, m.name, m.business, m.photo_url, f.parent_id
+    FROM feed_posts f JOIN members m ON m.id = f.member_id
+    JOIN member_chapters mc ON mc.member_id = ${memberId} AND mc.chapter_id = ${chapterId}
+    WHERE f.chapter_id = ${chapterId} AND f.member_id <> ${memberId} AND f.created_at > mc.feed_seen_at
+    ORDER BY f.created_at DESC LIMIT 5`;
+}

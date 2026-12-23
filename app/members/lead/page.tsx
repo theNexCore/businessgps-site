@@ -79,7 +79,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         </Link>
       </div>
       {chapterAdds.length > 0 && (
-        <Card eyebrow="Waiting on you" title={`Added to a chapter (${chapterAdds.length})`}>
+        <Card urgent eyebrow="Waiting on you" title={`Added to a chapter (${chapterAdds.length})`}>
           <ul className="divide-y divide-faint">
             {chapterAdds.map((r) => (
               <li key={`${r.member_id}-${r.chapter_id}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -96,7 +96,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
         </Card>
       )}
       {deactivations.length > 0 && (
-        <Card eyebrow="Waiting on you" title={`Deactivation requests (${deactivations.length})`}>
+        <Card urgent eyebrow="Waiting on you" title={`Deactivation requests (${deactivations.length})`}>
           <ul className="divide-y divide-faint">
             {deactivations.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -114,7 +114,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       )}
       {admin && glance.length > 0 && <MembersGlance rows={glance} chapterName={chapterName} />}
       {pending.length > 0 && (
-        <Card eyebrow="Waiting on you" title={`Approve new accounts (${pending.length})`}>
+        <Card urgent eyebrow="Waiting on you" title={`Approve new accounts (${pending.length})`}>
           <ul className="divide-y divide-faint">
             {pending.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -133,7 +133,7 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
       )}
 
       {pendingEvts.length > 0 && (
-        <Card eyebrow="Waiting on you" title={`Review submitted events (${pendingEvts.length})`}>
+        <Card urgent eyebrow="Waiting on you" title={`Review submitted events (${pendingEvts.length})`}>
           <ul className="divide-y divide-faint">
             {pendingEvts.map((e) => (
               <li key={e.id} className="flex flex-wrap items-start justify-between gap-3 py-4">

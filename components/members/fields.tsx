@@ -39,14 +39,16 @@ export function Select({ label, hint, children, ...props }: { label: string; hin
   );
 }
 
-export function Card({ title, eyebrow, children, className = "", action }: { title?: string; eyebrow?: string; children: ReactNode; className?: string; action?: ReactNode }) {
+export function Card({ title, eyebrow, children, className = "", action, urgent = false }: { title?: string; eyebrow?: string; children: ReactNode; className?: string; action?: ReactNode; urgent?: boolean }) {
   return (
-    <section className={`rounded-[var(--radius-panel)] border border-faint bg-white p-6 sm:p-7 ${className}`}>
+    <section className={`rounded-[var(--radius-panel)] bg-white p-6 sm:p-7 ${urgent ? "border-4 border-red shadow-lg shadow-red/20" : "border border-faint"} ${className}`}>
       {(title || eyebrow) && (
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue">{eyebrow}</p>}
-            {title && <h2 className="mt-1 text-xl font-bold tracking-tight text-navy">{title}</h2>}
+            {eyebrow && (urgent
+              ? <p className="inline-block rounded-full bg-red px-3 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-white">{eyebrow}</p>
+              : <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue">{eyebrow}</p>)}
+            {title && <h2 className={`mt-1 text-xl font-bold tracking-tight ${urgent ? "text-redink" : "text-navy"}`}>{title}</h2>}
           </div>
           {action}
         </div>

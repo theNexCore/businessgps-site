@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { MemberNav } from "@/components/members/MemberNav";
 import { requireMember, isLeader } from "@/lib/members/dal";
-import { activePopupVideo, adminApprovalsWaiting, roleDocId, spotlightDocId, ensureAllChapterMeetings, markLapsedMembers, mySpotlight, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
+import { activePopupVideo, adminApprovalsWaiting, roleDocId, spotlightDocId, ensureAllChapterMeetings, markLapsedMembers, unseenFeed, mySpotlight, retireLaunchCoaches, todaysMeeting } from "@/lib/members/queries";
 import { sql } from "@/lib/members/db";
 import Link from "next/link";
 import { ReferralAlert } from "@/components/members/ReferralAlert";
@@ -16,6 +16,7 @@ import { SpotlightPopup } from "@/components/members/SpotlightPopup";
 import { VideoPopup } from "@/components/members/VideoPopup";
 import { ApprovalsPopup } from "@/components/members/ApprovalsPopup";
 import { SeatPopup } from "@/components/members/SeatPopup";
+import { FeedPopup } from "@/components/members/FeedPopup";
 import { RoleDuties } from "@/components/members/RoleDuties";
 import { SPOTLIGHT_FORMATS } from "@/lib/members/seats";
 import { fmtDate } from "@/components/members/fields";
@@ -38,6 +39,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const spotlight = await mySpotlight(me.id);
   const approvals = me.role === "admin" ? await adminApprovalsWaiting() : 0;
   const video = await activePopupVideo();
+  const freshFeed = await unseenFeed(me.id, me.chapter_id).catch(() => []);
   // A new seat pops up until they acknowledge it.
   // New seats pop up until acknowledged (stored as "Seat A + Seat B").
   const mySeats = me.seats ?? (me.seat ? [me.seat] : []);
@@ -59,6 +61,10 @@ export default async function MembersLayout({ children }: { children: React.Reac
       {approvals > 0 && <ApprovalsPopup count={approvals} />}
       {!owes && !approvals && video && <VideoPopup title={video.title} src={`/members/files/${video.material_id}`} />}
       {!owes && !approvals && !video && seatToAck && <SeatPopup seat={seatToAck}><div className="space-y-6">{await Promise.all(mySeats.map(async (st) => <RoleDuties key={st} seat={st} docId={await roleDocId(st)} />))}</div></SeatPopup>}
+      {!owes && !approvals && !video && !seatToAck && !spotlight && freshFeed.length > 0 && (
+        <FeedPopup chapter={chapters.find((c) => c.id === me.chapter_id)?.name ?? "Your chapter"}
+          items={freshFeed.map((f) => ({ id: f.id, kind: f.kind, name: f.name, body: f.body, reply: !!f.parent_id }))} />
+      )}
       {!owes && !approvals && !video && !seatToAck && spotlight && <SpotlightPopup when={fmtDate(spotlight.meets_on, { weekday: "long", month: "long", day: "numeric" })} format={spotlight.format} formats={SPOTLIGHT_FORMATS} prepDoc={await spotlightDocId()} />}
       <div className="on-navy bg-navy text-white">
         <Container className="pt-8 pb-4">
