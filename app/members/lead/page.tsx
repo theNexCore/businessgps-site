@@ -119,12 +119,13 @@ export default async function LeadPage({ searchParams }: { searchParams: Promise
             {pending.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <p><span className="font-bold">{p.name}</span> <span className="text-navy/60">· {p.email}{p.phone ? ` · ${p.phone}` : ""}{p.business ? ` · ${p.business}` : ""} · {chapterName(p.chapter_id)}</span></p>
-                <div className="flex gap-2">
-                  <form action={setMemberStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="active" />
-                    <button className="rounded-full bg-tealink px-4 py-2 text-sm font-bold text-white">Approve</button></form>
-                  <form action={setMemberStatus} className="flex gap-2"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="denied" />
-                    <input name="reason" placeholder="Reason (leaders only)" aria-label="Reason for declining" className={`${small} w-44`} />
-                    <button className="rounded-full border-2 border-faint px-4 py-2 text-sm font-bold text-navy hover:border-redink">Decline</button></form>
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={setMemberStatus} className="flex items-center"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="active" />
+                    <button className="h-10 rounded-full bg-tealink px-5 text-sm font-bold leading-none text-white hover:brightness-110">Approve</button></form>
+                  <form action={setMemberStatus} className="flex items-center gap-2"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="denied" />
+                    <input name="reason" placeholder="Reason (leaders only)" aria-label="Reason for declining"
+                      className="h-10 w-48 rounded-full border-2 border-faint bg-white px-4 text-sm text-navy focus:border-blue focus:outline-none" />
+                    <button className="h-10 rounded-full border-2 border-red px-5 text-sm font-bold leading-none text-redink hover:bg-red hover:text-white">Decline</button></form>
                 </div>
               </li>
             ))}
