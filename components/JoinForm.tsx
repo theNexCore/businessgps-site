@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { chapterSelectLabel, chapters, START_YOUR_OWN } from "@/data/chapters";
+import { recordApplication } from "@/lib/members/auth-actions";
 
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/maeydybz";
 
@@ -206,6 +207,8 @@ export function JoinForm() {
         body: formData,
       });
       if (!response.ok) throw new Error(`Formspree responded ${response.status}`);
+      // Also put the applicant in the back office for approval.
+      await recordApplication(formData).catch(() => {});
       router.push("/thanks");
     } catch {
       setStatus("failed");

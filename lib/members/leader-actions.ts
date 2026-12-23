@@ -79,7 +79,7 @@ export async function setMemberStatus(form: FormData) {
   // Approving or denying a new account is admin-only.
   if ((status === "active" || status === "denied") && me.role !== "admin") return;
   const denied = status === "denied";
-  const before = (await sql<{ status: string; name: string; email: string }>`SELECT status, name, email FROM members WHERE id = ${id}`)[0];
+  const before = (await sql<{ status: string; name: string; email: string; password_hash: string | null }>`SELECT status, name, email, password_hash FROM members WHERE id = ${id}`)[0];
   const rows = await sql<{ id: number }>`
     UPDATE members SET status = ${status},
       denied_reason = CASE WHEN ${denied} THEN ${orNull(clean(form.get("reason")))} ELSE NULL END,
@@ -99,7 +99,9 @@ export async function setMemberStatus(form: FormData) {
         "",
         "Your BusinessGPS membership has been approved. Here's what to do next:",
         "",
-        "1. Sign in at https://www.ourbizgps.com/login with the email and password you signed up with.",
+        before.password_hash
+          ? "1. Sign in at https://www.ourbizgps.com/login with the email and password you signed up with."
+          : `1. Create your password at https://www.ourbizgps.com/signup using this email (${before.email}), then sign in.`,
         "2. Start your membership: go to Profile and add your card. Square is the only way we take membership payments.",
         "3. Finish your profile: your business, your industry and what a great referral looks like for you. Members find you by industry.",
         "4. Check Home before each meeting for this week's work and the book of the month.",

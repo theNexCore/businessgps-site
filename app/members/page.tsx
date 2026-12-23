@@ -134,12 +134,7 @@ export default async function MembersHome() {
         <ReadingPicker panels={[
           { key: "this", label: "This month", node: book ? <BookCard bare book={book} discussed={discussed} /> : <p className="text-navy/60">This month’s book hasn’t been posted yet.</p> },
           { key: "next", label: "Next month", node: upcomingBook ? <BookCard bare book={upcomingBook} next discussed={discussedNext} /> : <p className="text-navy/60">Next month’s book hasn’t been posted yet.</p> },
-          ...(() => {
-            const past = archive.filter((b) => b.id !== book?.id);
-            return past.length
-              ? past.map((b) => ({ key: `past-${b.id}`, label: `Archived · ${b.month}`, node: <BookCard bare book={b} /> }))
-              : [{ key: "archive", label: "Archived months", node: <p className="text-navy/60">Past months’ books will show up here once this month ends.</p> }];
-          })(),
+          { key: "archive", label: "Archived months", href: "/members/archive" },
         ]} />
 
         <Card eyebrow="Chapter news" title="Announcements, events and giveback">

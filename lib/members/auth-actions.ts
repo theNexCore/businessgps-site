@@ -16,7 +16,7 @@ function received(first: string, email: string, chapterName: string) {
     text: `Hi ${first},\n\nThanks for signing up for BusinessGPS (${chapterName}).\n\nBusinessGPS is by approval. A chapter leader will review your sign-up, and you'll get a notice by email once your membership has been approved. You won't be able to sign in until then.\n\nQuestions? Reply to this email or write join@ourbizgps.com.\nBusinessGPS`,
   });
 }
-import { chapters } from "@/data/chapters";
+import { chapters, chapterSelectLabel } from "@/data/chapters";
 
 /** crm: when set, the browser also sends these fields to the site's Formspree form, which feeds the NexCore CRM. */
 export type FormState = { error?: string; ok?: string; crm?: Record<string, string> } | undefined;
@@ -148,4 +148,28 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   if (password !== confirm) return { error: "The two new passwords don’t match." };
   await sql`UPDATE members SET password_hash = ${await hashPassword(password)}, must_change_password = false WHERE id = ${me.id}`;
   return { ok: "Password changed." };
+}
+
+/**
+ * The public membership application (Join page). Besides the email it already sends, it puts the
+ * applicant on the site as a pending account so admins see it in Approvals. Once approved, they
+ * create their password at /signup with the same email.
+ */
+export async function recordApplication(form: FormData): Promise<void> {
+  const v = (k: string) => String(form.get(k) ?? "").trim().slice(0, 500);
+  const email = v("email").toLowerCase();
+  const name = v("name");
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return;
+  const chapter = chapters.find((c) => chapterSelectLabel(c) === v("chapter") || c.id === v("chapter"));
+  if (!chapter) return; // "Start your own" goes by email only
+  const note = [`Applied ${new Date().toLocaleDateString("en-US", { timeZone: "America/Chicago" })}.`,
+    v("referral") && `Referred by: ${v("referral")}.`, v("why") && `Why: ${v("why")}`].filter(Boolean).join(" ");
+  await sql`
+    WITH m AS (
+      INSERT INTO members (email, name, business, phone, chapter_id, industry, bio, status)
+      SELECT ${email}, ${name}, ${v("business") || null}, ${v("mobile") || null}, ${chapter.id}, ${v("industry") || null}, ${note}, 'pending'
+      WHERE NOT EXISTS (SELECT 1 FROM members WHERE lower(email) = ${email})
+      RETURNING id, chapter_id
+    )
+    INSERT INTO member_chapters (member_id, chapter_id) SELECT id, chapter_id FROM m`.catch(() => {});
 }
